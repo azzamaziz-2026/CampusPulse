@@ -49,6 +49,8 @@ public class StudentPreferences {
         return "";
     }
 
+    public String getTheme() { return values[4]; }
+
     public String get(int index) { return values[index]; }
 
     public void load(String[] fields) {

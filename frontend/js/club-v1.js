@@ -169,17 +169,29 @@ const ClubUI = (() => {
     }
 
     function applyTheme() {
-        document.documentElement.classList.toggle("dark", state.profile.theme === "dark");
+        CampusPulseTheme.restore(state.profile.theme);
         const mode = state.profile.backgroundMode === "solid" ? "solid" : "gradient";
         document.body.classList.toggle("workspace-gradient", mode === "gradient");
         for (const option of all("[data-background-mode]")) {
             option.setAttribute("aria-pressed", String(option.dataset.backgroundMode === mode));
         }
-        const toggle = q("#theme-toggle span");
-        text(toggle, state.profile.theme === "dark" ? "light_mode" : "bedtime");
+        syncThemeControl();
     }
 
-    async function save(values) {
+    function syncThemeControl() {
+        const toggle = q("#theme-toggle");
+        toggle?.setAttribute("aria-checked", String(CampusPulseTheme.current === "dark"));
+        text(toggle?.querySelector(".material-symbols-outlined"), CampusPulseTheme.current === "dark" ? "light_mode" : "bedtime");
+    }
+
+    document.addEventListener("campuspulse-theme", syncThemeControl);
+
+    function save(values) {
+        if (values.theme) return CampusPulseTheme.save(values.theme, () => saveWorkspace(values));
+        return saveWorkspace(values);
+    }
+
+    async function saveWorkspace(values) {
         state = await call("workspace", "PUT", values);
         applyTheme();
         return state;
@@ -232,6 +244,8 @@ const ClubUI = (() => {
         const actions = node("div", null, "workspace-nav workspace-header-actions");
         const theme = q("#theme-toggle", oldHeader);
         theme.className = "workspace-appearance-option";
+        theme.setAttribute("role", "switch");
+        theme.setAttribute("aria-label", "Dark Mode");
         theme.append(node("span", "Dark Mode"));
         const appearance = [theme];
         for (const [mode, label] of [["solid", "Classic Solid"], ["gradient", "Ambient Gradient"]]) {
@@ -296,8 +310,7 @@ const ClubUI = (() => {
         }
         const theme = q("#theme-toggle");
         if (theme) theme.onclick = () => run(async () => {
-            await save({ theme: state.profile.theme === "dark" ? "light" : "dark" });
-            document.dispatchEvent(new Event("club-theme"));
+            await save({ theme: CampusPulseTheme.opposite() });
         }, theme);
         for (const button of all("aside button, header button, main button")) {
             const icon = q(".material-symbols-outlined", button);

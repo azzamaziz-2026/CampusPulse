@@ -1113,7 +1113,7 @@
                 });
             };
             stylePair(langButtons, pref.language === "ms" ? 1 : 0);
-            stylePair(themeButtons, pref.theme === "dark" ? 1 : 0);
+            stylePair(themeButtons, CampusPulseTheme.current === "dark" ? 1 : 0);
             stylePair(bgButtons, pref.backgroundMode === "solid" ? 0 : 1);
             reminder.value = pref.reminder in reminders ? pref.reminder : "1D";
             checkboxes.forEach((input, index) => { input.checked = pref[keys[index]] === true || pref[keys[index]] === "true"; });
@@ -1128,6 +1128,7 @@
             button.addEventListener("click", () => update({ backgroundMode: index ? "gradient" : "solid" }));
         });
         document.addEventListener("student-preferences-saved", draw);
+        document.addEventListener("campuspulse-theme", draw);
         draw();
     });
 

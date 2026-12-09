@@ -270,7 +270,7 @@ window.LoginPage = (() => {
         function paint() {
           const radius = layout.classList.contains("login-welcome") ? 145 : 155;
           ctx.clearRect(0, 0, width, height);
-          var isDark = document.body.classList.contains("login-dark");
+          var isDark = CampusPulseTheme.current === "dark";
           var baseR = isDark ? 200 : 24;
           var baseG = isDark ? 211 : 49;
           var baseB = isDark ? 236 : 120;
@@ -347,7 +347,7 @@ window.LoginPage = (() => {
         resize.observe(canvas);
         const modes = new MutationObserver(refreshGrid);
         modes.observe(layout, { attributes: true, attributeFilter: ["class"] });
-        modes.observe(document.body, { attributes: true, attributeFilter: ["class"] });
+        modes.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
         refreshGrid();
         if (!motion.matches) window.requestAnimationFrame(drawFrame);
     }
@@ -377,14 +377,15 @@ window.LoginPage = (() => {
 
         const bar = el("div", "login-utility");
         const themeBtn = el("button", "login-icon-btn material-symbols-outlined",
-            "bedtime");
+            CampusPulseTheme.current === "dark" ? "light_mode" : "bedtime");
         themeBtn.setAttribute("type", "button");
         themeBtn.setAttribute("id", "login-theme-toggle");
         themeBtn.setAttribute("aria-label", "Toggle dark mode");
+        themeBtn.setAttribute("aria-pressed", String(CampusPulseTheme.current === "dark"));
         themeBtn.addEventListener("click", () => {
-            document.body.classList.toggle("login-dark");
-            themeBtn.textContent =
-                document.body.classList.contains("login-dark") ? "light_mode" : "bedtime";
+            CampusPulseTheme.chooseGuest(CampusPulseTheme.opposite());
+            themeBtn.textContent = CampusPulseTheme.current === "dark" ? "light_mode" : "bedtime";
+            themeBtn.setAttribute("aria-pressed", String(CampusPulseTheme.current === "dark"));
         });
         bar.appendChild(themeBtn);
 

@@ -412,3 +412,17 @@ EVA weekly cards (9 Dec 2026): Phase6BTest passed 55/55, including the exact req
 - Edge rendered 29 role screen URLs and both login states without page exceptions or missing CSS, JavaScript or font assets in the smoke run. Verified login submission, Quick Setup skip confirmation and cancellation, Explore grid and list, administrator submenu navigation and dark mode, both administrator background modes and reload persistence, and the narrow login and administrator viewports.
 - Captured both login states and 29 role screen states beside their source HTML at 1440 × 1024. The login card widths matched at 380 px. Screenshot review identified spacing and header differences, which were corrected in the login and System Admin shell. Exhaustive visual parity across all states and interaction-by-interaction verification remain open.
 - The live text data matches the pre-migration backup byte for byte. Appearance writes and restarts were tested with isolated data.
+
+
+### Application-wide dark mode
+
+| Check | Result |
+|---|---|
+| Compile all Java sources with JDK 25; run Phases 3, 4, 5.5, 6A–6D and 7–9 | PASS, 359 checks |
+| Load legacy user records, save dark for each role, retain light for a second student, restart Java and switch back to light | PASS, isolated HTTP fixtures |
+| Apply the saved appearance from the initial HTML response; retain guest selection after refresh and logout | PASS, HTTP and Edge |
+| Switch without reloading, then refresh and navigate all 29 workspace URLs | PASS, headless Edge with no uncaught JavaScript exceptions |
+| Compare sampled light-mode component colors, gradients, borders, type and padding with Git HEAD | PASS, Sign In, Quick Setup, Club Settings and System Admin Settings |
+| Open Welcome, Quick Setup faculty and programme dropdowns, skip confirmation, validation errors, experience, interests and completion | PASS, headless Edge |
+| Open paid registration for a real fixture event and synchronize each role's Settings and header appearance controls | PASS, headless Edge |
+| Verify exact rendered equivalence for all archive states | Open, screenshots captured for the live routes and source palette inspected across the archive |

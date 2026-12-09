@@ -399,8 +399,9 @@ const AdminUI = (() => {
         theme.type = "button";
         theme.id = "theme-toggle";
         theme.setAttribute("role", "switch");
+        theme.setAttribute("aria-label", "Dark Mode");
         theme.addEventListener("click", () => run(async () => {
-            await saveAppearance({ theme: account.theme === "dark" ? "light" : "dark" });
+            await saveAppearance({ theme: CampusPulseTheme.opposite() });
         }, theme));
         appearance.appendChild(theme);
         for (const [mode, label] of [["solid", "Classic Solid"], ["gradient", "Ambient Gradient"]]) {
@@ -509,16 +510,20 @@ const AdminUI = (() => {
 
     // ---- theme + language ----
     function applyTheme() {
-        document.documentElement.classList.toggle("dark", account.theme === "dark");
+        CampusPulseTheme.restore(account.theme);
         document.documentElement.classList.toggle("reduce-motion", account.reduceMotion === "true");
         const mode = account.backgroundMode === "solid" ? "solid" : "gradient";
         document.body.classList.toggle("workspace-gradient", mode === "gradient");
-        document.getElementById("theme-toggle")?.setAttribute("aria-checked", String(account.theme === "dark"));
         for (const option of document.querySelectorAll("[data-admin-background]")) {
             option.setAttribute("aria-pressed", String(option.dataset.adminBackground === mode));
         }
+        syncThemeControls();
+    }
+
+    function syncThemeControls() {
+        document.getElementById("theme-toggle")?.setAttribute("aria-checked", String(CampusPulseTheme.current === "dark"));
         for (const option of document.querySelectorAll("[data-pill-group='theme']")) {
-            const selected = option.dataset.value === account.theme;
+            const selected = option.dataset.value === CampusPulseTheme.current;
             option.setAttribute("aria-pressed", String(selected));
             option.className = selected
                 ? "rounded-lg bg-navy-brand text-on-navy px-3 py-1.5 font-label text-label-sm"
@@ -526,7 +531,14 @@ const AdminUI = (() => {
         }
     }
 
-    async function saveAppearance(changes) {
+    document.addEventListener("campuspulse-theme", syncThemeControls);
+
+    function saveAppearance(changes) {
+        if (changes.theme) return CampusPulseTheme.save(changes.theme, () => saveAccount(changes));
+        return saveAccount(changes);
+    }
+
+    async function saveAccount(changes) {
         account = await api.put("/api/admin/account", changes);
         applyTheme();
         return account;
@@ -554,7 +566,7 @@ const AdminUI = (() => {
                 location.replace("/index.html#/login");
                 return;
             }
-            account = { language: "en", theme: "light" };
+            account = { language: "en", theme: CampusPulseTheme.current };
         }
         if (account && account.mustChangePassword && page !== "settings" && page !== "profile") {
             // temporary password in use: force the change first

@@ -19,7 +19,6 @@
     let categories;
     let active = false;
     let prefilledMatric = "";
-    let theme;
     let validationTimer;
     let validationVersion = 0;
     const pickerControls = [];
@@ -33,10 +32,14 @@
             .some((child) => child.textContent.trim() === label) || item.textContent.trim() === label);
     }
 
+    document.addEventListener("campuspulse-theme", useTheme);
+
     function useTheme() {
-        document.documentElement.classList.toggle("dark", theme === "dark");
+        document.querySelectorAll("[data-theme-toggle]").forEach((control) => {
+            control.setAttribute("aria-pressed", String(CampusPulseTheme.current === "dark"));
+        });
         document.querySelectorAll("[data-theme-toggle] span").forEach((icon) => {
-            icon.textContent = theme === "dark" ? "light_mode" : "bedtime";
+            icon.textContent = CampusPulseTheme.current === "dark" ? "light_mode" : "bedtime";
         });
     }
 
@@ -324,14 +327,12 @@
             if (account.appExperience) draft.appExperience = account.appExperience;
             prefilledMatric = account.matric ? "" : account.suggestedMatric;
             draft.matric = account.matric || prefilledMatric;
-            theme = account.theme;
+            CampusPulseTheme.restore(account.theme);
             useTheme();
             document.querySelectorAll("[data-theme-toggle]").forEach((control) => {
                 control.onclick = () => action(control, async () => {
-                    const account = await api.request("PUT", "/api/me/student-account",
-                        { theme: theme === "dark" ? "light" : "dark" });
-                    theme = account.theme;
-                    useTheme();
+                    const theme = CampusPulseTheme.opposite();
+                    await CampusPulseTheme.save(theme, () => api.request("PUT", "/api/me/student-account", { theme }));
                 });
             });
             wireSkip();

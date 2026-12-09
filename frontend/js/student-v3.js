@@ -94,7 +94,7 @@ const StudentV3 = (() => {
 
     // ---------- theme / background preferences (backend-authoritative) ----------
     function applyTheme(dark) {
-        document.documentElement.classList.toggle("dark", dark);
+        CampusPulseTheme.restore(dark ? "dark" : "light");
     }
 
     function applyBackground(mode) {
@@ -131,11 +131,20 @@ const StudentV3 = (() => {
 
     let preferenceSave = Promise.resolve();
 
+    document.addEventListener("campuspulse-theme", () => {
+        applyDarkSwitch(CampusPulseTheme.current === "dark");
+    });
+
     function persistPreferences(values) {
+        if (values.theme) return CampusPulseTheme.save(values.theme, () => savePreferences(values));
+        return savePreferences(values);
+    }
+
+    function savePreferences(values) {
         const save = preferenceSave.then(async () => {
             state.preferences = await api.request("PUT", "/api/me/student-account", values);
             applyTheme(state.preferences.theme === "dark");
-            applyDarkSwitch(state.preferences.theme === "dark");
+            applyDarkSwitch(CampusPulseTheme.current === "dark");
             applyBackground(state.preferences.backgroundMode);
             document.dispatchEvent(new Event("student-preferences-saved"));
             return state.preferences;
@@ -478,7 +487,7 @@ const StudentV3 = (() => {
         q("#dark-mode-switch")?.addEventListener("click", (event) => {
             event.stopPropagation();
             run(async () => {
-                const dark = !document.documentElement.classList.contains("dark");
+                const dark = CampusPulseTheme.opposite() === "dark";
                 await persistPreferences({ theme: dark ? "dark" : "light" });
             }, event.currentTarget);
         });
@@ -559,7 +568,7 @@ const StudentV3 = (() => {
             // no theme flicker)
             applyTheme(state.preferences.theme === "dark");
             applyBackground(state.preferences.backgroundMode === "solid" ? "solid" : "gradient");
-            applyDarkSwitch(state.preferences.theme === "dark");
+            applyDarkSwitch(CampusPulseTheme.current === "dark");
             updateBadge(state.preferences.unreadCount);
 
             // breadcrumb row with optional right-side actions

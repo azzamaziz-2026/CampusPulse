@@ -1,0 +1,190 @@
+﻿/* DarkMode.zip palette. Existing light utilities keep their light values. */
+html.dark {
+    color-scheme: dark;
+    --theme-surface: #000;
+    --theme-card: #121212;
+    --theme-subtle: #1c1c1c;
+    --theme-text: #ebebeb;
+    --theme-muted: #b3b3b3;
+    --theme-outline: #6e6e6e;
+    --theme-border: #2b2b2b;
+    --theme-link: #8ba0ff;
+    --theme-navy: #183178;
+    --theme-gold: #ffd43b;
+    --theme-on-gold: #141414;
+    --theme-badge: #1f2438;
+    --theme-danger: #fb7185;
+    --theme-danger-surface: #3a1218;
+    --theme-success: #4ade80;
+    --theme-success-surface: #0f2a24;
+    --theme-ambient: linear-gradient(135deg, #000 0%, #070b1f 55%, #121006 100%);
+    --theme-mist-navy: radial-gradient(circle, rgb(24 49 120 / 55%), rgb(255 212 59 / 30%) 50%, transparent 74%);
+    --theme-mist-gold: radial-gradient(circle, rgb(255 212 59 / 45%), rgb(24 49 120 / 25%) 50%, transparent 74%);
+    --theme-glass: linear-gradient(135deg, rgb(28 28 28 / 78%), rgb(12 12 12 / 62%));
+    --theme-glass-border: rgb(235 235 235 / 14%);
+    --theme-glass-shadow: 0 12px 32px rgb(0 0 0 / 55%), inset 0 1px 0 rgb(235 235 235 / 8%);
+    /* The hand-written Tailwind utility layer and shared components also
+       consume these original variables directly. */
+    --navy-brand: var(--theme-navy);
+    --gold-accent: var(--theme-gold);
+    --on-gold: var(--theme-on-gold);
+    --gold-soft: rgb(255 212 59 / 14%);
+    --hibiscus-red: var(--theme-danger);
+    --hibiscus-bg: var(--theme-danger-surface);
+    --success-green: var(--theme-success);
+    --success-bg: var(--theme-success-surface);
+    --light-surface: var(--theme-surface);
+    --light-surface-card: var(--theme-card);
+    --light-surface-subtle: var(--theme-subtle);
+    --light-on-surface: var(--theme-text);
+    --light-on-surface-variant: var(--theme-muted);
+    --light-outline: var(--theme-outline);
+    --light-outline-variant: var(--theme-border);
+    --color-bg: var(--theme-surface);
+    --color-surface: var(--theme-card);
+    --color-surface-alt: var(--theme-subtle);
+    --color-text: var(--theme-text);
+    --color-text-muted: var(--theme-muted);
+    --color-border: var(--theme-border);
+    --color-border-strong: var(--theme-outline);
+    --color-error: var(--theme-danger);
+    --color-error-bg: var(--theme-danger-surface);
+    --color-success: var(--theme-success);
+    --color-success-bg: var(--theme-success-surface);
+    --color-warning: var(--theme-gold);
+    --color-warning-bg: var(--gold-soft);
+    background-color: var(--theme-surface);
+    scrollbar-color: var(--theme-outline) var(--theme-surface);
+}
+
+html.dark body, html.dark .bg-light-surface {
+    background-color: var(--theme-surface);
+    color: var(--theme-text);
+}
+html.dark :is(.bg-light-surface-card, .hover\:bg-light-surface-card:hover) { background-color: var(--theme-card); }
+html.dark :is(.bg-light-surface-subtle, .hover\:bg-light-surface-subtle:hover) { background-color: var(--theme-subtle); }
+html.dark .hover\:bg-light-surface:hover { background-color: var(--theme-surface); }
+html.dark :is(.bg-light-outline-variant, .hover\:bg-light-outline-variant:hover) { background-color: var(--theme-border); }
+html.dark .hover\:bg-light-outline-variant\/40:hover { background-color: rgb(43 43 43 / 40%); }
+html.dark .bg-light-outline { background-color: var(--theme-outline); }
+html.dark .bg-light-outline\/50 { background-color: rgb(110 110 110 / 50%); }
+html.dark :is(.text-light-on-surface, .hover\:text-light-on-surface:hover) { color: var(--theme-text); }
+html.dark .text-light-on-surface-variant { color: var(--theme-muted); }
+html.dark .text-light-outline { color: var(--theme-outline); }
+html.dark .text-navy-brand { color: var(--theme-link); }
+html.dark .border-light-outline { border-color: var(--theme-outline); }
+html.dark .border-light-outline-variant,
+html.dark .divide-light-outline-variant > :not([hidden]) ~ :not([hidden]) { border-color: var(--theme-border); }
+html.dark :is(.text-gold-accent, .bg-gold-soft, .bg-gold-soft .text-on-gold, .bg-gold-soft.text-on-gold) { color: var(--theme-gold); }
+html.dark :is(.bg-gold-soft, .hover\:bg-gold-soft:hover) { background-color: rgb(255 212 59 / 14%); }
+html.dark :is(.bg-gold-soft\/45, .bg-gold-soft\/50, .bg-gold-soft\/55, .bg-gold-soft\/60, .bg-gold-soft\/70) {
+    background-color: rgb(255 212 59 / 10%);
+}
+html.dark .hover\:bg-gold-soft\/80:hover { background-color: rgb(255 212 59 / 18%); }
+html.dark .bg-hibiscus-bg\/25 { background-color: rgb(251 113 133 / 10%); }
+html.dark .bg-gold-accent {
+    background-color: var(--theme-gold);
+    background-image: linear-gradient(135deg, #ffe473, #ffd43b 50%, #f5b800);
+    box-shadow: 0 4px 16px rgb(255 212 59 / 28%), inset 0 1px 0 rgb(255 255 255 / 55%);
+}
+html.dark .text-on-gold, html.dark .bg-gold-accent .text-navy-brand { color: var(--theme-on-gold); }
+html.dark .bg-navy-brand:is(button, a, span) { color: #fff; }
+html.dark :is(.bg-blue-50, .bg-orange-50, .bg-orange-100, .bg-pink-50, .bg-purple-50, .bg-purple-100,
+              .bg-sky-50, .bg-teal-50, .bg-teal-100) {
+    background-color: var(--theme-badge);
+    color: var(--theme-gold);
+}
+html.dark :is(.bg-blue-50, .bg-orange-50, .bg-orange-100, .bg-pink-50, .bg-purple-50, .bg-purple-100,
+              .bg-sky-50, .bg-teal-50, .bg-teal-100) :is(.text-navy-brand, .material-symbols-outlined) {
+    color: var(--theme-gold);
+}
+
+html.dark :is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="hidden"]), select, textarea),
+html.dark #eva-message {
+    background-color: var(--theme-subtle);
+    color: var(--theme-text);
+    border-color: var(--theme-border);
+}
+html.dark :is(input, textarea)::placeholder { color: var(--theme-muted); }
+html.dark :is(input, select, textarea):focus-visible { border-color: var(--theme-gold); }
+html.dark :is(input, textarea):autofill {
+    box-shadow: inset 0 0 0 100px var(--theme-subtle);
+    -webkit-text-fill-color: var(--theme-text);
+    caret-color: var(--theme-text);
+}
+html.dark .cp-scroll::-webkit-scrollbar-thumb { background: var(--theme-outline); }
+html.dark :is(.bg-success-bg, .club-feedback, .toast-success) { background-color: var(--theme-success-surface); }
+html.dark :is(.text-success-green, .club-feedback) { color: var(--theme-success); }
+html.dark :is(.bg-hibiscus-bg, .hover\:bg-hibiscus-bg:hover, .club-feedback-error, .toast-error) {
+    background-color: var(--theme-danger-surface);
+}
+html.dark :is(.text-hibiscus-red, .club-feedback-error, #onboarding-feedback) { color: var(--theme-danger); }
+html.dark [aria-invalid="true"] { border-color: var(--theme-danger); }
+html.dark :is(.shadow-card, .shadow-modal) { box-shadow: 0 4px 16px rgb(0 0 0 / 55%); }
+html.dark :is(dialog.cp-modal, #bg-style-popover) {
+    background-color: var(--theme-card);
+    color: var(--theme-text);
+    border-color: var(--theme-border);
+}
+html.dark .club-trend > span, html.dark .chart-bar:not(.muted, .current) { background-color: var(--theme-link); }
+html.dark .chart-bar.muted { background-color: var(--theme-border); }
+
+html.dark body.cp-gradient-bg .bg-light-surface { background-color: transparent; }
+html.dark body.cp-gradient-bg #cp-ambient-backdrop,
+html.dark .workspace-gradient .workspace-backdrop { background: var(--theme-ambient); }
+html.dark :is(#cp-ambient-backdrop > div:not(#cp-ambient-sheen), .workspace-mist) {
+    mix-blend-mode: screen;
+    opacity: .42;
+    filter: blur(60px) saturate(1.2);
+}
+html.dark :is(#cp-ambient-backdrop > div:nth-child(odd), .workspace-mist:nth-child(odd)) { background: var(--theme-mist-navy); }
+html.dark :is(#cp-ambient-backdrop > div:nth-child(even), .workspace-mist:nth-child(even)) { background: var(--theme-mist-gold); }
+html.dark #cp-ambient-sheen { opacity: 0; }
+html.dark body.cp-gradient-bg .bg-light-surface-card,
+html.dark .workspace-gradient main .bg-light-surface-card {
+    background-color: rgb(18 18 18 / 72%) !important;
+    background-image: var(--theme-glass) !important;
+    border-color: var(--theme-glass-border) !important;
+    box-shadow: var(--theme-glass-shadow) !important;
+}
+html.dark body.cp-gradient-bg .bg-light-surface-subtle {
+    background-color: rgb(28 28 28 / 75%);
+    border-color: var(--theme-glass-border);
+}
+html.dark body.cp-gradient-bg .sticky.top-0.z-30 > header,
+html.dark .workspace-gradient .workspace-header {
+    background-color: rgb(24 49 120 / 90%);
+    border-color: rgb(255 212 59 / 42%);
+}
+html.dark body.cp-gradient-bg :is([data-rec-card]:hover, [data-rec-card][aria-current="true"],
+                                  [data-rec-card].border-gold-accent, .explore-grid > article:hover,
+                                  .explore-grid > article[aria-current="true"]) {
+    background-color: rgb(20 20 20 / 92%) !important;
+    background-image: linear-gradient(135deg, rgb(30 30 30 / 96%), rgb(16 16 16 / 90%)) !important;
+    box-shadow: 0 16px 38px rgb(0 0 0 / 65%), 0 0 24px rgb(255 212 59 / 14%),
+        inset 0 1px 0 rgb(255 212 59 / 38%) !important;
+}
+html.dark .via-white\/25 { --tw-gradient-stops: var(--tw-gradient-from), rgb(18 18 18 / 25%) var(--tw-gradient-via-position), var(--tw-gradient-to); }
+html.dark .to-white\/55 { --tw-gradient-to: rgb(18 18 18 / 55%) var(--tw-gradient-to-position); }
+
+html.dark .admin-toast.toast-info { color: var(--theme-gold); }
+html.dark .login-card .field label { color: var(--theme-text); }
+html.dark .login-card .input:focus { border-color: var(--theme-gold); }
+html.dark :is(.exp-card, .interest-card)[data-selected="true"] { border-color: var(--theme-gold); }
+
+html.dark #quick-setup {
+    isolation: isolate;
+    background: var(--theme-ambient) fixed;
+}
+html.dark #quick-setup .workspace-backdrop { background: var(--theme-ambient); }
+html.dark #quick-setup [data-step] main.bg-light-surface-card {
+    background-color: rgb(18 18 18 / 72%);
+    background-image: var(--theme-glass);
+    border-color: var(--theme-glass-border);
+    box-shadow: var(--theme-glass-shadow);
+}
+html.dark #quick-setup [data-combobox][data-open="true"] input:not([aria-invalid="true"]) {
+    border-color: var(--theme-gold);
+    box-shadow: 0 0 0 1px var(--theme-gold) inset, 0 0 0 4px rgb(255 212 59 / 25%);
+}
+html.dark #quick-setup [role="option"][data-highlighted] { outline-color: var(--theme-gold); }

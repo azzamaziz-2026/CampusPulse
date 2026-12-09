@@ -350,3 +350,13 @@ never be rejected; only individual student events require approval.**
 - [x] Back up the text data and test the backward-compatible preference additions.
 - [x] Run the Java regression suites and the Edge route smoke checks.
 - [ ] Complete visual comparison and interaction-by-interaction verification for all supplied states.
+
+
+### Application-wide dark mode
+
+- [x] Extract and inspect all 40 HTML references in `DarkMode.zip`.
+- [x] Apply the reference palette to the live auth, Quick Setup and three role workspaces.
+- [x] Connect the existing appearance controls and apply the account theme before rendering.
+- [x] Reuse the existing per-role settings endpoints and legacy-compatible text storage.
+- [x] Run Java regression suites and Edge route, persistence and light-mode baseline checks.
+- [ ] Complete pixel-by-pixel comparisons for all 40 reference states.

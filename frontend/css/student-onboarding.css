@@ -1,3 +1,5 @@
+@import url("/css/workspace-shell.css");
+
 .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
 [hidden] { display: none !important; }
 body { min-height: 100dvh; }
@@ -40,18 +42,10 @@ body[data-onboarding-step="interests"] { padding-block: 24px; }
 }
 #skip-confirm-modal:not([open]) { display: none; }
 #skip-confirm-modal::backdrop { background: transparent; }
-.dark { color-scheme: dark; }
-.dark body { background: #101830; }
-.dark .bg-light-surface-card { background-color: #192541; }
-.dark .bg-light-surface-subtle { background-color: #23314f; }
-.dark .text-light-on-surface { color: #eef2ff; }
-.dark .text-light-on-surface-variant { color: #bcc8df; }
-.dark .text-navy-brand { color: #aabef7; }
-.dark .border-light-outline-variant { border-color: #415477; }
 .dark .exp-card[data-selected="true"], .dark .interest-card[data-selected="true"] {
-    background-color: #233452;
+    background-color: var(--theme-subtle);
 }
-.dark [role="option"][data-highlighted] { background-color: #233452; }
+.dark [role="option"][data-highlighted] { background-color: var(--theme-subtle); }
 @media (min-width: 768px) and (max-height: 700px) {
     body[data-onboarding-step] { padding-block: 12px; }
     [data-step] { gap: 16px; }

@@ -20,34 +20,6 @@ input:focus-visible, textarea:focus-visible {
     outline-offset: 2px;
 }
 
-/* ---------- dark mode (class on <html>, shared with student pages) ---------- */
-.dark { color-scheme: dark; }
-.dark body, .dark.bg-light-surface { background-color: #101830; }
-.dark .bg-light-surface { background-color: #101830; }
-.dark .bg-light-surface-card { background-color: #192541; }
-.dark .bg-light-surface-subtle { background-color: #23314f; }
-.dark .text-light-on-surface { color: #eef2ff; }
-.dark .text-light-on-surface-variant { color: #bcc8df; }
-.dark .text-navy-brand { color: #aabef7; }
-.dark .border-light-outline-variant { border-color: #415477; }
-.dark .border-navy-hover { border-color: #415477; }
-.dark .hover\:bg-light-surface-subtle:hover { background-color: #2a3a5d; }
-.dark .hover\:bg-light-outline-variant:hover { background-color: #2a3a5d; }
-.dark .bg-light-surface-card input:not([type="checkbox"]):not([type="radio"]),
-.dark .bg-light-surface-card select,
-.dark .bg-light-surface-card textarea {
-    background-color: #192541;
-    color: #eef2ff;
-    border-color: #415477;
-}
-.dark .bg-gold-soft { background-color: #574b20; }
-.dark .bg-hibiscus-bg { background-color: #57252a; }
-.dark .bg-success-bg { background-color: #1d3a2c; }
-.dark .shadow-card, .dark .shadow-modal { box-shadow: 0 4px 16px rgb(0 0 0 / .3); }
-.dark .divide-light-outline-variant > * + * { border-color: #415477; }
-.dark thead tr { border-color: #415477; }
-.dark .text-gold-accent { color: #f2c51b; }
-
 /* ---------- reduce motion (also disables CSS transitions) ---------- */
 html.reduce-motion *, html.reduce-motion *::before, html.reduce-motion *::after {
     transition-duration: 0.01ms !important;

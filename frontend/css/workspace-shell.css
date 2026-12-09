@@ -91,7 +91,7 @@
     color: var(--gold-accent, #f2c51b);
 }
 .workspace-backdrop { display: none; }
-.workspace-gradient .workspace-backdrop {
+:is(.workspace-gradient, html.dark #quick-setup) .workspace-backdrop {
     position: fixed;
     inset: 0;
     display: block;
@@ -99,9 +99,6 @@
     pointer-events: none;
     z-index: -1;
     background: linear-gradient(135deg, #c4d6fc, #eaeffc, #fce4a6);
-}
-.dark .workspace-gradient .workspace-backdrop {
-    background: linear-gradient(135deg, #101830, #192541, #392637);
 }
 .workspace-mist {
     position: absolute;
@@ -151,9 +148,6 @@
 .workspace-gradient main .bg-light-surface-card {
     background-color: rgb(255 255 255 / 72%);
     backdrop-filter: blur(10px);
-}
-.dark .workspace-gradient main .bg-light-surface-card {
-    background-color: rgb(25 37 65 / 76%);
 }
 
 .workspace-header button.workspace-nav-link { background-color: transparent; }

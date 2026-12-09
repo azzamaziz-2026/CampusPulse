@@ -316,3 +316,11 @@ optional external payment instructions and supports CANCELLED. FileManager loads
 older records with defaults for the appended text fields.
 
 `ClubPreferences.getBackgroundMode()` and `AdminPreferences.isBackgroundMode(String)` support the administrator appearance menus. `ClubPreferences.setSettings(..., String backgroundMode)` stores the validated club preference. The administrator preference formats add `backgroundMode` immediately before the optional security flags (zero-based field 14 for CLUB and 15 for SYS). `FileManager` detects the new field by its enum value and loads legacy flag positions when it is absent.
+
+
+### Appearance bootstrap
+
+`StudentPreferences.getTheme()` exposes the persisted student theme, matching
+the accessor on `ClubPreferences` and `AdminPreferences`.
+`ApiRouter.getPageTheme(HttpExchange)` reads the preference for the current
+session. `CampusPulseServer` uses that value when serving HTML.

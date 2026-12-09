@@ -4796,6 +4796,20 @@ public class ApiRouter {
         return json;
     }
 
+    /** Reads the saved appearance using the same session as the account APIs. */
+    String getPageTheme(HttpExchange exchange) {
+        String token = getSessionToken(exchange);
+        User user = token == null ? null : sessionManager.getUser(token);
+        String theme = switch (user) {
+            case Student student -> student.getPreferences().getTheme();
+            case ClubAdmin club -> club.getPreferences().getTheme();
+            case campuspulse.model.SystemAdmin admin -> admin.getPreferences().getTheme();
+            case null, default -> "";
+        };
+        if (theme.isEmpty()) return "";
+        return "dark".equals(theme) ? "dark" : "light";
+    }
+
     private String getSessionToken(HttpExchange exchange) {
         String cookieHeader = exchange.getRequestHeaders().getFirst("Cookie");
         if (cookieHeader == null) {

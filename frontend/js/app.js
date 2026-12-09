@@ -126,11 +126,6 @@
     function renderShell() {
         app.replaceChildren();
 
-        document.body.classList.remove("login-dark");
-        if (darkMode) {
-            document.body.classList.add("cp-dark");
-        }
-
         const shell = el("div", "cp-shell cp-page");
         shell.appendChild(buildSidebar());
         const mainCol = el("div", "cp-main");
@@ -139,9 +134,6 @@
         shell.appendChild(mainCol);
         app.appendChild(shell);
     }
-
-    /** Dark-mode state, persisted across pages. */
-    let darkMode = false;
 
     function buildSidebar() {
         const sidebar = el("aside", "cp-sidebar");
@@ -263,13 +255,12 @@
         const right = el("div", "cp-topbar-actions");
 
         const themeBtn = el("button", "cp-icon-btn material-symbols-outlined",
-            darkMode ? "light_mode" : "bedtime");
+            CampusPulseTheme.current === "dark" ? "light_mode" : "bedtime");
         themeBtn.setAttribute("type", "button");
         themeBtn.setAttribute("aria-label", "Toggle dark mode");
         themeBtn.addEventListener("click", () => {
-            darkMode = !darkMode;
-            document.body.classList.toggle("cp-dark", darkMode);
-            themeBtn.textContent = darkMode ? "light_mode" : "bedtime";
+            CampusPulseTheme.chooseGuest(CampusPulseTheme.opposite());
+            themeBtn.textContent = CampusPulseTheme.current === "dark" ? "light_mode" : "bedtime";
         });
         right.appendChild(themeBtn);
 
@@ -378,8 +369,6 @@
      * js/pages/login.js. On success the app shell takes over.
      */
     function renderLoginView() {
-        document.body.classList.remove("login-dark");
-        document.body.classList.remove("cp-dark");
         window.LoginPage.show({
             onSuccess: (user) => {
                 currentUser = user;
@@ -395,7 +384,6 @@
                     openAdminPage();
                     return;
                 }
-                document.body.classList.remove("login-dark");
                 toast("Welcome, " + user.name + "!", "success");
                 CampusPulseRouter.replace(homePathFor(user.role));
                 renderShell();

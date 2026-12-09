@@ -25,7 +25,7 @@
         document.querySelectorAll("[data-pill-group='lang']").forEach((b) =>
             stylePill(b, b.dataset.value === account.language));
         document.querySelectorAll("[data-pill-group='theme']").forEach((b) =>
-            stylePill(b, b.dataset.value === account.theme));
+            stylePill(b, b.dataset.value === CampusPulseTheme.current));
         document.querySelectorAll("[data-setting]").forEach((b) =>
             styleToggle(b, String(b.dataset.setting !== "reduceMotion"
                 ? account[b.dataset.setting] : account.reduceMotion) === "true"));

@@ -334,7 +334,7 @@ const ClubTools = (() => {
         function draw() {
             const { profile, account } = S.state;
             fill(all("strong", personal), [account.name + " (" + account.id + ")", profile.club, "Club Admin"]);
-            for (const [buttons, active] of [[languages, profile.language === "ms" ? 1 : 0], [themes, profile.theme === "dark" ? 1 : 0]]) {
+            for (const [buttons, active] of [[languages, profile.language === "ms" ? 1 : 0], [themes, CampusPulseTheme.current === "dark" ? 1 : 0]]) {
                 buttons.forEach((button, i) => {
                     button.className = style[i === active ? 0 : 1];
                     button.setAttribute("aria-pressed", String(i === active));
@@ -373,7 +373,7 @@ const ClubTools = (() => {
         });
         S.action(personal, "Change Password", change);
         if (S.query.get("password") === "1") change();
-        document.addEventListener("club-theme", draw);
+        document.addEventListener("campuspulse-theme", draw);
         draw();
     }
 

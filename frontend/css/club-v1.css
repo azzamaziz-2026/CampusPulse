@@ -7,13 +7,5 @@ button:disabled { opacity: .65; cursor: not-allowed; }
 [role="dialog"] > div { max-height: calc(100dvh - 2rem); overflow-y: auto; }
 .club-feedback { position: fixed; right: 1rem; bottom: 1rem; z-index: 70; max-width: 30rem; background: #e8f6ef; color: #147a4b; }
 .club-feedback-error { background: #fdecef; color: #b8141c; }
-.dark { color-scheme: dark; }
-.dark .bg-light-surface { background: #101830; }
-.dark .bg-light-surface-card { background: #192541; }
-.dark .bg-light-surface-subtle { background: #23314f; }
-.dark .text-light-on-surface { color: #eef2ff; }
-.dark .text-light-on-surface-variant { color: #bcc8df; }
-.dark .text-navy-brand { color: #aabef7; }
-.dark .border-light-outline-variant { border-color: #415477; }
 .club-trend { display: flex; gap: 4px; align-items: flex-end; height: 100px; }
 .club-trend > span { background: #183178; flex: 1; border-radius: 3px 3px 0 0; }

@@ -321,3 +321,19 @@ and input, and records an audit entry for each administrative action.
 `frontend/index.html` and `frontend/js/pages/login.js` host Sign In and Create Account. Java restores the session, assigns the role and enforces API access. The Student onboarding screen uses `/api/me/onboarding`; the student workspace uses the event, registration, calendar, inbox, profile and EVA endpoints.
 
 The Club Admin and System Admin shells share `frontend/css/workspace-shell.css`. Club pages use `/api/club/workspace` and the related event and registration endpoints. System Admin pages use `/api/admin/account` and the role-scoped moderation, user, club and audit endpoints. The server persists each administrator's appearance through the existing accounts and reloads the setting with the legacy format defaults.
+
+
+### Shared appearance
+
+Every page loads `frontend/js/theme.js` in its head and uses the shared dark
+palette in `frontend/css/theme.css`. The stylesheet maps the existing utility
+and component styles to the supplied black, charcoal, navy and gold palette.
+Light styles and spacing continue to come from the existing page stylesheets.
+
+For signed-in requests, `CampusPulseServer` tags the HTML with the current
+session's saved theme before sending it. These responses use private, no-store
+caching. The controller applies the theme before rendering and updates both
+the page and its controls immediately on selection. The existing student,
+club and system-admin account APIs save their preferences in `users.txt`.
+Theme writes are queued per page, and a failed save restores the last saved
+selection. Browser storage holds the guest appearance used by the auth page.

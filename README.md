@@ -240,3 +240,11 @@ restarts. Audit data lives in `data/audit_logs.txt`.
 The five reference folders under `design-reference/` contain the 39 source HTML files from the design archives. Sign In and Create Account share the root login screen. Student Quick Setup opens after sign-in for eligible accounts and can be reopened from My Profile. The Student, Club Admin and System Admin workspaces use the same Java server and text files.
 
 Club Admin and System Admin can choose Classic Solid or Ambient Gradient from the appearance menu. The server saves the choice to the signed-in account. Older accounts default to Ambient Gradient. Run the application with Java 25 using `powershell -ExecutionPolicy Bypass -File scripts/run-web.ps1` and open `http://localhost:8080`.
+
+
+### Appearance
+
+Use the moon button on Sign In, Create Account, or Quick Setup. In a workspace,
+Appearance & Colors and Settings control the same theme. CampusPulse saves
+each account's selection across devices and restarts. The sign-in screen
+remembers its appearance in the browser.

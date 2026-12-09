@@ -118,7 +118,12 @@ const CampusPulseApi = (() => {
     // body shape { name, email, password, role: "STUDENT"|"CLUB_ADMIN" }
     const registerAccount = (name, email, password, role) =>
         post("/api/auth/register", { name, email, password, role });
-    const logout = ()             => post("/api/auth/logout", {});
+    async function logout() {
+        await CampusPulseTheme.whenSaved();
+        const result = await post("/api/auth/logout", {});
+        CampusPulseTheme.chooseGuest(CampusPulseTheme.current);
+        return result;
+    }
     const me     = ()             => get("/api/auth/me");
     const health = ()             => get("/api/health");
 
