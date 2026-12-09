@@ -306,90 +306,112 @@ const AdminUI = (() => {
 
     // ---- shell rendering ----
     function renderShell() {
-        const shell = node("div", null, "admin-shell");
-        const aside = buildSidebar();
-        const main = node("div", null, "admin-main");
-        main.append(buildTopbar(), document.querySelector("main"));
-        shell.append(aside, main);
+        const shell = node("div", null, "workspace-shell");
+        const main = document.querySelector("main");
+        const header = buildTopbar();
+        const breadcrumb = node("nav", null, "workspace-breadcrumb");
+        breadcrumb.setAttribute("aria-label", "Breadcrumb");
+        const current = NAV.find((item) => item.key === page);
+        const titleText = page === "dashboard" ? (lang === "ms" ? "Papan Pemuka" : "Dashboard")
+            : current ? t(current.tid) : "";
+        breadcrumb.append(node("span", t("topbar.breadcrumb")), icon("chevron_right"),
+            node("span", titleText));
+        const heading = node("div", null, "flex flex-col gap-gutter-xs");
+        heading.append(node("h1", titleText, "workspace-page-title font-headline text-headline-lg"));
+        if (page === "dashboard" && account.name) {
+            const date = new Intl.DateTimeFormat(lang === "ms" ? "ms-MY" : "en-MY", {
+                dateStyle: "full", timeZone: "Asia/Kuala_Lumpur"
+            }).format(new Date());
+            const greeting = lang === "ms" ? "Selamat kembali, " : "Welcome back, ";
+            heading.append(node("p", greeting + account.name + " \u00b7 " + date,
+                "font-body text-body-md text-light-on-surface-variant"));
+        }
+        main.prepend(heading);
+        const backdrop = node("div", null, "workspace-backdrop");
+        backdrop.setAttribute("aria-hidden", "true");
+        for (let i = 0; i < 6; i++) backdrop.appendChild(node("div", null, "workspace-mist"));
+        shell.append(backdrop, header, breadcrumb, main);
+        window.addEventListener("scroll", () => {
+            header.classList.toggle("workspace-header-scrolled", window.scrollY > 24);
+        }, { passive: true });
         const app = document.getElementById("app") || document.body;
         app.prepend(shell);
         applyTheme();
         refreshNotifications();
     }
 
-    function buildSidebar() {
-        const aside = node("aside", null, null);
-        const top = node("div", null, "flex flex-col gap-gutter-xl");
-        const brandBlock = node("div", null, "flex flex-col gap-gutter-sm");
-        const brand = node("a", null, "inline-flex items-center gap-gutter-sm font-headline text-headline-md rounded-sm");
-        brand.href = "/admin/dashboard.html";
-        brand.append(icon("school", "text-[22px] text-gold-accent"));
-        const wordmark = node("span", null, null);
-        wordmark.append(node("span", "Campus", "text-on-navy"), node("span", "Pulse", "text-gold-accent"));
-        brand.appendChild(wordmark);
-        const chipRow = node("div", null, "pl-8");
-        const chip = node("span", t("role.chip"),
-            "rounded-full bg-navy-deep text-gold-accent border border-navy-hover px-2.5 py-0.5 font-label text-label-sm");
-        chipRow.appendChild(chip);
-        brandBlock.append(brand, chipRow);
-        top.appendChild(brandBlock);
+    function navLink(item, label) {
+        const link = node("a", null, "workspace-nav-link");
+        link.href = item.path;
+        if (page === item.key) link.setAttribute("aria-current", "page");
+        link.append(icon(item.icon, "text-[16px]"), node("span", label || t(item.tid)));
+        return link;
+    }
 
-        const nav = node("nav", null, "flex flex-col gap-gutter-xs");
-        nav.setAttribute("aria-label", "System admin navigation");
-        for (const item of NAV) {
-            const link = node("a", null, "flex items-center gap-gutter-md rounded-lg px-3 py-2.5 font-label text-label-md transition-colors");
-            link.href = item.path;
-            if (page === item.key) {
-                link.className += " bg-navy-hover text-on-navy";
-                link.style.borderLeft = "4px solid var(--gold-accent)";
-                link.appendChild(icon(item.icon, "text-[18px] text-gold-accent"));
-                link.setAttribute("aria-current", "page");
-            } else {
-                link.className += " text-on-navy-muted hover:bg-navy-hover hover:text-on-navy";
-                link.appendChild(icon(item.icon, "text-[18px]"));
-            }
-            link.appendChild(node("span", t(item.tid)));
-            nav.appendChild(link);
+    function dropdown(label, symbol, panel) {
+        const wrap = node("div", null, "workspace-menu");
+        const button = node("button", null, "workspace-nav-link");
+        button.type = "button";
+        button.append(icon(symbol, "text-[18px]"), label ? node("span", label) : icon("expand_more", "text-[14px]"));
+        if (!label) button.setAttribute("aria-label", "Appearance and colors");
+        button.setAttribute("aria-expanded", "false");
+        panel.classList.add("workspace-menu-panel");
+        panel.hidden = true;
+        function setOpen(open) {
+            panel.hidden = !open;
+            button.setAttribute("aria-expanded", String(open));
         }
-        top.appendChild(nav);
-        aside.appendChild(top);
-
-        const footer = node("div", null, "pt-gutter-lg border-t border-navy-hover flex flex-col gap-gutter-xs");
-        const logout = node("button", null, "w-full flex items-center gap-gutter-md rounded-lg text-on-navy-muted px-3 py-2 font-label text-label-md hover:bg-navy-hover hover:text-on-navy text-left");
-        logout.type = "button";
-        logout.append(icon("logout", "text-[18px]"), node("span", t("nav.logout")));
-        logout.addEventListener("click", confirmLogout);
-        footer.appendChild(logout);
-        aside.appendChild(footer);
-        return aside;
+        button.addEventListener("click", () => setOpen(panel.hidden));
+        document.addEventListener("click", (event) => {
+            if (!wrap.contains(event.target)) setOpen(false);
+        });
+        wrap.addEventListener("keydown", (event) => {
+            if (event.key === "Escape" && !panel.hidden) {
+                setOpen(false);
+                button.focus();
+            }
+        });
+        wrap.append(button, panel);
+        return wrap;
     }
 
     function buildTopbar() {
-        const header = node("header", null,
-            "bg-light-surface-card border-b border-light-outline-variant px-gutter-lg py-gutter-md flex flex-wrap items-center justify-between gap-gutter-md");
-        const titles = node("div", null, "flex flex-col gap-0.5 min-w-0");
-        const breadcrumb = node("nav", null, "flex items-center gap-1.5 font-label text-label-sm text-light-on-surface-variant");
-        breadcrumb.setAttribute("aria-label", "Breadcrumb");
-        breadcrumb.append(node("span", t("topbar.breadcrumb")), icon("chevron_right", "text-[14px]"));
-        const current = NAV.find((n) => n.key === page);
-        breadcrumb.appendChild(node("span", t(current ? current.tid : "nav.dashboard"), "text-navy-brand"));
-        const h1 = document.querySelector("h1");
-        titles.append(breadcrumb, h1 || node("h1", "", "font-headline text-headline-lg text-light-on-surface"));
-        header.appendChild(titles);
-
-        const actions = node("div", null, "flex items-center gap-gutter-md shrink-0");
-        const themeBtn = node("button", null, "inline-flex items-center justify-center w-9 h-9 rounded-full bg-light-surface-card text-light-on-surface border border-light-outline-variant hover:bg-light-surface-subtle");
-        themeBtn.type = "button";
-        themeBtn.id = "theme-toggle";
-        themeBtn.setAttribute("aria-label", "Toggle dark mode");
-        themeBtn.appendChild(icon("bedtime", "text-[18px]"));
-        themeBtn.addEventListener("click", () => run(async () => {
-            const next = account && account.theme === "dark" ? "light" : "dark";
-            account = await api.put("/api/admin/account", { theme: next });
-            applyTheme();
-        }, themeBtn));
-        actions.appendChild(themeBtn);
-
+        const header = node("header", null, "workspace-header");
+        const brand = node("a", null, "workspace-brand font-headline text-headline-md");
+        brand.href = "/admin/dashboard.html";
+        const wordmark = node("span");
+        wordmark.append(node("span", "Campus"), node("span", "Pulse", "text-gold-accent"));
+        brand.append(icon("school", "text-gold-accent"), wordmark,
+            node("span", t("role.chip"), "workspace-role-chip"));
+        const nav = node("nav", null, "workspace-nav");
+        nav.setAttribute("aria-label", "System admin navigation");
+        const management = node("div");
+        for (const item of NAV.slice(2, 5)) management.appendChild(navLink(item));
+        const system = node("div");
+        for (const item of NAV.slice(5, 7)) system.appendChild(navLink(item));
+        nav.append(navLink(NAV[0], lang === "ms" ? "Papan Pemuka" : "Dashboard"), navLink(NAV[1]),
+            dropdown(lang === "ms" ? "Pengurusan" : "Management", "manage_accounts", management),
+            dropdown(lang === "ms" ? "Sistem" : "System", "shield", system), navLink(NAV[7]));
+        const actions = node("div", null, "workspace-nav workspace-header-actions");
+        const appearance = node("div");
+        appearance.appendChild(node("strong", "Appearance & Colors"));
+        const theme = node("button", "Dark Mode", "workspace-appearance-option");
+        theme.type = "button";
+        theme.id = "theme-toggle";
+        theme.setAttribute("role", "switch");
+        theme.addEventListener("click", () => run(async () => {
+            await saveAppearance({ theme: account.theme === "dark" ? "light" : "dark" });
+        }, theme));
+        appearance.appendChild(theme);
+        for (const [mode, label] of [["solid", "Classic Solid"], ["gradient", "Ambient Gradient"]]) {
+            const button = node("button", label, "workspace-appearance-option");
+            button.type = "button";
+            button.dataset.adminBackground = mode;
+            button.addEventListener("click", () => run(() => saveAppearance({ backgroundMode: mode }), button));
+            appearance.appendChild(button);
+        }
+        actions.appendChild(dropdown("", "palette", appearance));
+        header.append(brand, nav);
         // notification bell + panel
         const bellWrap = node("div", null, "relative");
         const bell = node("button", null, "relative inline-flex items-center justify-center w-9 h-9 rounded-full bg-light-surface-card text-light-on-surface border border-light-outline-variant hover:bg-light-surface-subtle");
@@ -410,13 +432,14 @@ const AdminUI = (() => {
         });
         actions.appendChild(bellWrap);
 
-        // profile pill
-        const pill = node("button", null, "inline-flex items-center gap-gutter-sm rounded-full bg-light-surface-subtle border border-light-outline-variant pl-1.5 pr-3 py-1");
-        pill.type = "button";
-        const avatar = node("span", initials(account && account.name), "w-7 h-7 rounded-full bg-navy-brand text-on-navy inline-flex items-center justify-center font-label text-label-sm");
-        pill.append(avatar, node("span", (account && account.name) || "", "font-label text-label-md text-light-on-surface"));
-        pill.addEventListener("click", () => { location.href = "/admin/profile.html"; });
-        actions.appendChild(pill);
+        const profile = node("div");
+        profile.append(navLink(NAV[6]), navLink(NAV[7]));
+        const logout = node("button", null, "workspace-nav-link");
+        logout.type = "button";
+        logout.append(icon("logout", "text-[16px]"), node("span", t("nav.logout")));
+        logout.addEventListener("click", confirmLogout);
+        profile.appendChild(logout);
+        actions.appendChild(dropdown(account.name || t("nav.profile"), "account_circle", profile));
         header.appendChild(actions);
         return header;
     }
@@ -486,11 +509,27 @@ const AdminUI = (() => {
 
     // ---- theme + language ----
     function applyTheme() {
-        document.documentElement.classList.toggle("dark", !!(account && account.theme === "dark"));
-        const btn = document.getElementById("theme-toggle");
-        if (btn) {
-            btn.replaceChildren(icon(account && account.theme === "dark" ? "light_mode" : "bedtime", "text-[18px]"));
+        document.documentElement.classList.toggle("dark", account.theme === "dark");
+        document.documentElement.classList.toggle("reduce-motion", account.reduceMotion === "true");
+        const mode = account.backgroundMode === "solid" ? "solid" : "gradient";
+        document.body.classList.toggle("workspace-gradient", mode === "gradient");
+        document.getElementById("theme-toggle")?.setAttribute("aria-checked", String(account.theme === "dark"));
+        for (const option of document.querySelectorAll("[data-admin-background]")) {
+            option.setAttribute("aria-pressed", String(option.dataset.adminBackground === mode));
         }
+        for (const option of document.querySelectorAll("[data-pill-group='theme']")) {
+            const selected = option.dataset.value === account.theme;
+            option.setAttribute("aria-pressed", String(selected));
+            option.className = selected
+                ? "rounded-lg bg-navy-brand text-on-navy px-3 py-1.5 font-label text-label-sm"
+                : "rounded-lg bg-light-surface-card text-light-on-surface border border-light-outline-variant px-3 py-1.5 font-label text-label-sm hover:bg-light-surface-subtle";
+        }
+    }
+
+    async function saveAppearance(changes) {
+        account = await api.put("/api/admin/account", changes);
+        applyTheme();
+        return account;
     }
 
     function applyLanguage() {
@@ -540,7 +579,7 @@ const AdminUI = (() => {
     return {
         t, node, icon, initials, toast, friendly, run,
         modal, confirmModal, reasonModal,
-        refreshNotifications, applyTheme, applyLanguage,
+        refreshNotifications, applyTheme, applyLanguage, saveAppearance,
         boot, onPageReady,
         get account() { return account; },
         get language() { return lang; },

@@ -293,13 +293,13 @@ value so old lines (with or without security flags) keep working.
 
 System Admin sign-in routes to the eight static pages in `frontend/admin/`,
 built from the SystemAdmin-v2 reference designs. A shared shell
-(`frontend/js/admin.js`) renders the sidebar, topbar, notification panel and
+(`frontend/js/admin.js`) renders the top navigation, notification panel and
 profile pill from the authenticated session, enforces the client-side route
 guard (backend re-checks every request), applies light/dark themes and
 English/Bahasa Malaysia translations, and persists all preferences
 per-administrator through `PUT /api/admin/account` (text-file backed, not
 localStorage). Styles are locally compiled token utilities
-(`frontend/css/admin-tailwind.css` + `admin.css`) — no CDN, offline-safe.
+(`frontend/css/admin-tailwind.css` + `admin.css`) ï¿½ no CDN, offline-safe.
 
 Moderation rules (v2, override older docs): official club events publish
 immediately, never appear in the approval queue, and can never be rejected
@@ -313,5 +313,11 @@ atomic writes to `data/audit_logs.txt`, CSV export with formula-injection
 guard), `AdminPreferences` on SystemAdmin (persisted in users.txt),
 account-security flags on `User` (suspension, mandatory password change)
 enforced at login and in the API router, and a new `/api/admin/*` endpoint
-family — every endpoint validates session, SYSTEM_ADMIN role, record state
+family ï¿½ every endpoint validates session, SYSTEM_ADMIN role, record state
 and input, and records an audit entry for each administrative action.
+
+## Design integration
+
+`frontend/index.html` and `frontend/js/pages/login.js` host Sign In and Create Account. Java restores the session, assigns the role and enforces API access. The Student onboarding screen uses `/api/me/onboarding`; the student workspace uses the event, registration, calendar, inbox, profile and EVA endpoints.
+
+The Club Admin and System Admin shells share `frontend/css/workspace-shell.css`. Club pages use `/api/club/workspace` and the related event and registration endpoints. System Admin pages use `/api/admin/account` and the role-scoped moderation, user, club and audit endpoints. The server persists each administrator's appearance through the existing accounts and reloads the setting with the legacy format defaults.

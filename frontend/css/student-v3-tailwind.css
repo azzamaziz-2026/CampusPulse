@@ -246,7 +246,7 @@ table { display: table; }
 .border-2 { border-width: 2px; }
 .border-b { border-bottom-width: 1px; }
 .border-t { border-top-width: 1px; }
-.divide-y > :not([hidden]) ~ :not([hidden]) { border-top-width: 1px; border-style: solid; }
+.divide-y > :not([hidden]) ~ :not([hidden]) { border-top: 1px solid; }
 .rounded { border-radius: 8px; }
 .rounded-sm { border-radius: 6px; }
 .rounded-md { border-radius: 10px; }
@@ -291,11 +291,11 @@ table { display: table; }
 .bg-sky-50 { background-color: #F0F9FF; }
 .bg-teal-50 { background-color: #F0FDFA; }
 /* gradient colors (ambient mist) */
-.bg-gradient-to-br { background-image: linear-gradient(to bottom right, var(--tw-grad-stops)); }
-.bg-gradient-to-tr { background-image: linear-gradient(to top right, var(--tw-grad-stops)); }
-.bg-gradient-to-bl { background-image: linear-gradient(to bottom left, var(--tw-grad-stops)); }
+.bg-gradient-to-br { background-image: linear-gradient(to bottom right, var(--tw-gradient-stops)); }
+.bg-gradient-to-tr { background-image: linear-gradient(to top right, var(--tw-gradient-stops)); }
+.bg-gradient-to-bl { background-image: linear-gradient(to bottom left, var(--tw-gradient-stops)); }
 .from-navy-brand\/35 { --tw-gradient-from: rgb(24 49 120 / 0.35); --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to, rgb(24 49 120 / 0)); }
-.from-indigo-500\/25 { --tw-gradient-from: rgb(99 102 241 / 0.25); --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to, rgb(99 102 241 / 0)); }
+.via-indigo-500\/25 { --tw-gradient-stops: var(--tw-gradient-from), rgb(99 102 241 / 0.25), var(--tw-gradient-to, rgb(99 102 241 / 0)); }
 .to-sky-400\/25 { --tw-gradient-to: rgb(56 189 248 / 0.25); }
 .from-blue-500\/25 { --tw-gradient-from: rgb(59 130 246 / 0.25); --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to, rgb(59 130 246 / 0)); }
 .via-indigo-400\/20 { --tw-gradient-via: rgb(129 140 248 / 0.20); --tw-gradient-stops: var(--tw-gradient-from), rgb(129 140 248 / 0.20), var(--tw-gradient-to, rgb(59 130 246 / 0)); }
@@ -310,7 +310,7 @@ table { display: table; }
 .via-gold-accent\/25 { --tw-gradient-via: rgb(242 197 27 / 0.25); --tw-gradient-stops: var(--tw-gradient-from), rgb(242 197 27 / 0.25), var(--tw-gradient-to, rgb(252 211 77 / 0)); }
 .to-teal-300\/25 { --tw-gradient-to: rgb(94 234 212 / 0.25); }
 .from-sky-300\/30 { --tw-gradient-from: rgb(125 211 252 / 0.30); --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to, rgb(125 211 252 / 0)); }
-.to-rose-400\/25bg { --tw-gradient-to: rgb(251 113 133 / 0.25); }
+.to-rose-400\/25 { --tw-gradient-to: rgb(251 113 133 / 0.25); }
 .from-\[\#C4D6FC\] { --tw-gradient-from: #C4D6FC; --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to, rgb(196 214 252 / 0)); }
 .via-\[\#EAEFFC\] { --tw-gradient-via: #EAEFFC; --tw-gradient-stops: var(--tw-gradient-from), #EAEFFC, var(--tw-gradient-to, rgb(252 228 166 / 0)); }
 .to-\[\#FCE4A6\] { --tw-gradient-to: #FCE4A6; }

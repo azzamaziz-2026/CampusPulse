@@ -7,6 +7,7 @@ public class ClubPreferences {
     private String faculty = "";
     private String language = "en";
     private String theme = "light";
+    private String backgroundMode = "gradient";
     private boolean registrations = true;
     private boolean reminders = true;
     private final StudentPreferences noticeState = new StudentPreferences();
@@ -26,6 +27,9 @@ public class ClubPreferences {
                 if (!id.isEmpty()) noticeState.mark(id, false);
             }
         }
+        if (fields.length > 14 && AdminPreferences.isBackgroundMode(fields[14])) {
+            backgroundMode = fields[14];
+        }
     }
 
     private String readIds = "";
@@ -42,6 +46,7 @@ public class ClubPreferences {
     public String getFaculty() { return faculty; }
     public String getLanguage() { return language; }
     public String getTheme() { return theme; }
+    public String getBackgroundMode() { return backgroundMode; }
     public boolean hasRegistrations() { return registrations; }
     public boolean hasReminders() { return reminders; }
 
@@ -52,15 +57,16 @@ public class ClubPreferences {
         this.contact = contact;
     }
 
-    public void setSettings(String language, String theme, boolean registrations, boolean reminders) {
+    public void setSettings(String language, String theme, boolean registrations, boolean reminders, String backgroundMode) {
         this.language = language;
         this.theme = theme;
+        this.backgroundMode = backgroundMode;
         this.registrations = registrations;
         this.reminders = reminders;
     }
 
     public String fileFields() {
         return "|" + description + "|" + contact + "|" + faculty + "|" + language + "|" + theme
-                + "|" + registrations + "|" + reminders + "|" + readIds;
+                + "|" + registrations + "|" + reminders + "|" + readIds + "|" + backgroundMode;
     }
 }

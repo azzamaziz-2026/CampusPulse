@@ -243,6 +243,9 @@ public class Phase5CTest {
             // only public fields were put in the prompt
             check("chatbot prompt contains title", bot.lastUser.contains("Coding Night 2.0"));
             check("chatbot prompt contains deadline", bot.lastUser.contains("register by"));
+            check("chatbot prompt includes the campus date and week boundaries",
+                    bot.lastUser.contains("Campus date (Asia/Kuala_Lumpur): ")
+                    && bot.lastUser.contains("This week (Monday to Sunday): "));
             // untrusted description is included as plain text, and the
             // system instruction tells the model to treat it as text
             check("chatbot prompt includes untrusted description as text",

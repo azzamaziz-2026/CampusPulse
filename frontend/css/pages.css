@@ -1,4 +1,4 @@
-﻿/* ============================================================
+/* ============================================================
    CampusPulse Phase 6B feature styles (student screens)
    Event feed grid, filters, weekly summary, event details,
    calendar, chat, dashboard stats, login password toggle.
@@ -408,117 +408,165 @@
 
 
 /* ============================================================
-   Login page (Phase 7) - "navy/gold editorial" design
-   (design-references/Login Page/sign_in_to_campuspulse_navy_gold)
-   Two-panel layout: navy hero on the left, auth card on the right.
-   Colours/spacing follow the original code.html tokens exactly:
-   navy #183178, gold #F2C51B, surface #F4F6FA, text #13234E.
-   Fonts: Playfair Display (headings) + Inter (everything else),
-   self-hosted via css/fonts.css.
+   Login and Create Account — navy/gold design references
    ============================================================ */
 
-/* ----- page + panel layout (41.667% / 58.333%) ----- */
-
-.login-page {
-    display: grid;
-    grid-template-columns: 41.667% 58.333%;
-    min-height: 100vh;
-}
-
-/* ----- left hero panel (solid navy, no gradient) ----- */
-
-.login-hero {
+.login-main {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
     display: flex;
     flex-direction: column;
-    justify-content: space-between;
-    gap: 24px;
-    padding: 24px;
-    background: #183178;
-    color: #ffffff;
+    align-items: center;
+    min-height: 100dvh;
+    padding: 16px;
+    background: linear-gradient(to bottom right, #eaf0fb, #f4f6fa, #fdf6df);
 }
 
-@media (min-width: 640px) {
-    .login-hero { padding: 56px; }
+.login-backdrop, .login-grid {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+}
+
+.login-backdrop { z-index: -1; }
+
+.login-glow {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(40px);
+}
+
+.login-glow.navy-top {
+    top: -80px;
+    right: -64px;
+    width: 480px;
+    height: 480px;
+    background: rgb(24 49 120 / 25%);
+}
+
+.login-glow.navy-middle {
+    top: 25%;
+    left: 33.333%;
+    width: 320px;
+    height: 320px;
+    background: rgb(24 49 120 / 15%);
+}
+
+.login-glow.gold-bottom {
+    bottom: -80px;
+    left: -64px;
+    width: 420px;
+    height: 420px;
+    background: rgb(242 197 27 / 35%);
+}
+
+.login-ribbon {
+    position: absolute;
+    top: 50%;
+    width: 100%;
+    transform: translateY(-50%);
+    overflow: hidden;
+    padding: 10px 0;
+    border-block: 1px solid rgb(24 49 120 / 15%);
+    background: rgb(24 49 120 / 7%);
+    backdrop-filter: blur(4px);
+    color: rgb(24 49 120 / 80%);
+    font: 600 13px/18px Inter, sans-serif;
+    letter-spacing: .025em;
+    white-space: nowrap;
+}
+
+.login-ribbon-track {
+    display: flex;
+    width: max-content;
+    animation: campus-marquee 18s linear infinite;
+}
+
+.login-ribbon-group {
+    display: flex;
+    gap: 32px;
+    padding-right: 32px;
+}
+
+.login-ribbon-dot { color: #e0b410; }
+
+@keyframes campus-marquee {
+    to { transform: translateX(-50%); }
+}
+
+.login-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    width: 100%;
+    padding-bottom: 16px;
 }
 
 .login-brand {
     display: inline-flex;
     align-items: center;
     gap: 10px;
-    font-family: "Playfair Display", Georgia, serif;
-    font-size: 24px;
-    font-weight: 700;
-    line-height: 30px;
-    letter-spacing: -0.2px;
+    border: 1px solid #d6dce8;
+    border-radius: 9999px;
+    padding: 6px 14px;
+    background: rgb(255 255 255 / 90%);
+    color: #183178;
+    font: 700 24px/30px "Playfair Display", Georgia, serif;
+    letter-spacing: -.2px;
+    text-decoration: none;
 }
 
-.login-brand-mark {
-    font-family: "Material Symbols Outlined";
-    font-size: 24px;
-    font-weight: normal;
-    color: #f2c51b;
-    line-height: 1;
-}
-
-.login-brand-campus { color: #ffffff; }
-
+.login-brand-mark { font-size: 24px; }
 .login-brand-pulse { color: #f2c51b; }
 
-.login-hero-copy {
-    max-width: 448px;
-    margin: auto 0;
-    padding: 24px 0;
+.login-utility {
     display: flex;
-    flex-direction: column;
-    gap: 16px;
-}
-
-.login-hero-title {
-    font-family: "Playfair Display", Georgia, serif;
-    font-size: 44px;
-    font-weight: 700;
-    line-height: 50px;
-    letter-spacing: -0.6px;
-    color: #ffffff;
-    margin: 0;
-    text-wrap: balance;
-}
-
-.login-hero-subtitle {
-    font-family: "Inter", sans-serif;
-    font-size: 16px;
-    line-height: 24px;
-    color: #c8d3ec;
-    margin: 0;
-    text-wrap: pretty;
-}
-
-/* ----- right panel (light surface #F4F6FA) ----- */
-
-.login-main {
-    display: flex;
-    flex-direction: column;
     align-items: center;
-    padding: 24px;
-    background: #f4f6fa;
-    min-height: 100vh;
+    gap: 8px;
 }
 
 @media (min-width: 640px) {
-    .login-main { padding: 36px; }
+    .login-main { padding: 24px 56px; }
 }
 
-/* ----- top utility bar (same 448px column as the card) ----- */
-
-.login-utility {
-    width: 100%;
-    max-width: 448px;
-    display: flex;
-    justify-content: flex-end;
-    gap: 8px;
-    flex: 0 0 auto;
+@media (min-width: 1024px) and (min-height: 560px) {
+    .login-header {
+        position: absolute;
+        top: 24px;
+        inset-inline: 32px;
+        width: auto;
+    }
 }
 
+.login-page button:not(:disabled), .login-brand {
+    transition: translate 150ms ease-out, scale 150ms ease-out,
+        box-shadow 150ms ease-out, background-color 150ms ease-out,
+        border-color 150ms ease-out, color 150ms ease-out;
+}
+
+.login-page button:not(:disabled):hover, .login-brand:hover {
+    translate: 0 -2px;
+    scale: 1.03;
+    box-shadow: 0 6px 16px rgb(24 49 120 / 16%);
+}
+
+.login-page button:not(:disabled):active, .login-brand:active {
+    translate: none;
+    scale: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .login-ribbon-track { animation: none; }
+    .login-page button:not(:disabled):hover, .login-brand:hover {
+        translate: none;
+        scale: none;
+    }
+}
 /* theme icon button: 36x36 circle (original w-9 h-9) */
 
 .login-icon-btn {
@@ -571,38 +619,37 @@
     color: #ffffff;
 }
 
-/* ----- the auth card (448px max, 36px padding, 16px radius) ----- */
-
 .login-card {
     width: 100%;
-    max-width: 448px;
+    max-width: 360px;
     margin: auto 0;
-    flex: 1 0 auto;
     display: flex;
     flex-direction: column;
-    gap: 16px;
-    background: #ffffff;
-    border: 1px solid #d6dce8;
-    border-radius: 16px;
-    box-shadow: 0 12px 32px rgba(24, 49, 120, 0.08);
-    padding: 24px;
+    gap: 10px;
+    background: rgb(255 255 255 / 60%);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgb(255 255 255 / 80%);
+    border-radius: 12px;
+    box-shadow: 0 16px 40px rgb(24 49 120 / 12%), inset 0 1px 0 rgb(255 255 255 / 85%);
+    padding: 16px;
+}
+
+.login-welcome .login-card {
+    background: rgb(255 255 255 / 35%);
+    border-color: rgb(255 255 255 / 60%);
 }
 
 @media (min-width: 640px) {
-    .login-card { padding: 36px; }
+    .login-card { max-width: 380px; padding: 20px; }
 }
 
 .login-card-heading {
-    font-family: "Playfair Display", Georgia, serif;
-    font-size: 28px;
-    font-weight: 700;
-    line-height: 34px;
-    letter-spacing: -0.3px;
+    font: 700 24px/30px "Playfair Display", Georgia, serif;
+    letter-spacing: -.2px;
     color: #13234e;
     margin: 0;
 }
-
-.login-alert-box { min-height: 0; }
+.login-alert-box:empty { display: none; }
 
 /* ----- form spacing: 12px between fields, 4px label-to-input ----- */
 
@@ -610,7 +657,7 @@
 .login-form {
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: 8px;
 }
 
 .login-card .field {
@@ -620,8 +667,8 @@
 
 .login-card .field label {
     font-family: "Inter", sans-serif;
-    font-size: 13px;
-    line-height: 18px;
+    font-size: 12px;
+    line-height: 16px;
     font-weight: 600;
     color: #13234e;
 }
@@ -635,13 +682,13 @@
 
 .login-card .input {
     font-family: "Inter", sans-serif;
-    font-size: 14px;
-    line-height: 20px;
+    font-size: 13px;
+    line-height: 18px;
     color: #13234e;
     background: #ffffff;
     border: 1px solid #d6dce8;
-    border-radius: 10px;
-    padding: 10px 14px;
+    border-radius: 8px;
+    padding: 6px 12px;
 }
 
 .login-card .input:focus {
@@ -659,18 +706,18 @@
     grid-template-columns: 1fr 1fr;
     gap: 4px;
     padding: 4px;
-    border-radius: 12px;
+    border-radius: 8px;
     background: #eef2f8;
 }
 
 .login-tab {
     font-family: "Inter", sans-serif;
-    font-size: 13px;
-    line-height: 18px;
+    font-size: 12px;
+    line-height: 16px;
     font-weight: 600;
-    padding: 8px 12px;
+    padding: 5px 10px;
     border: 0;
-    border-radius: 10px;
+    border-radius: 8px;
     background: transparent;
     color: #52607d;
     cursor: pointer;
@@ -692,18 +739,18 @@
     grid-template-columns: 1fr 1fr;
     gap: 4px;
     padding: 4px;
-    border-radius: 12px;
+    border-radius: 8px;
     background: #eef2f8;
 }
 
 .login-role-btn {
     font-family: "Inter", sans-serif;
-    font-size: 13px;
-    line-height: 18px;
+    font-size: 12px;
+    line-height: 16px;
     font-weight: 600;
-    padding: 8px 12px;
+    padding: 5px 10px;
     border: 0;
-    border-radius: 10px;
+    border-radius: 8px;
     background: transparent;
     color: #52607d;
     cursor: pointer;
@@ -727,12 +774,12 @@
     gap: 8px;
     width: 100%;
     font-family: "Inter", sans-serif;
-    font-size: 14px;
-    line-height: 20px;
+    font-size: 13px;
+    line-height: 18px;
     font-weight: 600;
-    padding: 12px 20px;
+    padding: 8px 16px;
     border: 0;
-    border-radius: 10px;
+    border-radius: 8px;
     background: #f2c51b;
     color: #13234e;
     cursor: pointer;
@@ -807,9 +854,25 @@
 
 /* ----- dark mode (scoped to the login page via body class) ----- */
 
-body.login-dark .login-main { background: #0d1324; }
+body.login-dark .login-main {
+    background: linear-gradient(to bottom right, #0b1226, #0d1324, #181d2b);
+}
+body.login-dark .navy-top { background: rgb(24 49 120 / 45%); }
+body.login-dark .navy-middle { background: rgb(24 49 120 / 30%); }
+body.login-dark .gold-bottom { background: rgb(242 197 27 / 20%); }
+body.login-dark .login-brand {
+    background: rgb(21 29 51 / 90%);
+    color: #edf1fa;
+    border-color: #2a3657;
+}
+body.login-dark .login-brand-mark, body.login-dark .login-ribbon-dot { color: #f2c51b; }
+body.login-dark .login-ribbon {
+    background: rgb(255 255 255 / 6%);
+    border-color: rgb(255 255 255 / 10%);
+    color: rgb(255 255 255 / 80%);
+}
 
-body.login-dark .login-hero { background: #102154; }
+
 
 body.login-dark .login-icon-btn,
 body.login-dark .login-lang-btn,
@@ -884,32 +947,26 @@ body.login-dark .login-password-toggle:hover {
     color: #edf1fa;
 }
 
-/* ----- responsive: single column under 960px ----- */
+.login-onboarding-notice { margin-bottom: 12px; font-size: 14px; }
 
-@media (max-width: 960px) {
-    .login-page {
-        grid-template-columns: 1fr;
-    }
-
-    .login-hero {
-        padding: 24px;
-        gap: 16px;
-    }
-
-    .login-hero-title {
-        font-size: 32px;
-        line-height: 38px;
-        letter-spacing: -0.4px;
-    }
-
-    .login-hero-copy {
-        margin: 0;
-        padding: 0;
-    }
-
-    .login-main { padding: 16px; }
-
-    .login-card { padding: 24px; }
+.login-welcome .login-tabs, .login-welcome .login-roles {
+    border: 1px solid rgb(255 255 255 / 40%);
+    background: rgb(255 255 255 / 35%);
+}
+.login-welcome .login-card .input {
+    background: rgb(255 255 255 / 60%);
+    border-color: rgb(255 255 255 / 60%);
+}
+.login-card .field .field-hint { font-size: 11px; }
+.login-card .input::placeholder { color: #8492ad; }
+body.login-dark .login-welcome .login-tabs,
+body.login-dark .login-welcome .login-roles,
+body.login-dark .login-welcome .login-card .input {
+    background: rgb(29 39 66 / 60%);
+    border-color: rgb(255 255 255 / 10%);
 }
 
-.login-onboarding-notice { margin-bottom: 12px; font-size: 14px; }
+.login-page:not(.login-welcome) .login-main::after {
+    content: "";
+    flex: 0 0 16px;
+}

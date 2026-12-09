@@ -151,11 +151,10 @@ public class Phase5_5Test {
                     "Same Day Event", null, "DK5", "Club Activity",
                     LocalDate.now(), LocalTime.of(23, 0), 20,
                     LocalDate.now(), Event.STATUS_PENDING, "-")).getId();
-            // 1H reminder: event at 23:00 tonight is always >1h away
-            rm.register(student, em, todayId, Registration.REMINDER_1H,
+            rm.register(student, em, todayId, Registration.REMINDER_NONE,
                     "-", "-", 0);
-            check("same-day event with today deadline is registrable "
-                    + "(1H reminder)", rm.getRegistrationCount() == 1);
+            check("same-day event with today deadline is registrable",
+                    rm.getRegistrationCount() == 1);
 
             // same-day event with YESTERDAY deadline -> deadline rule fires
             String closedId = em.createEvent(admin, new FreeEvent(em.generateEventId(),
@@ -254,6 +253,17 @@ public class Phase5_5Test {
             }
         }
         check("chatbot context never includes PENDING events", pendingHidden);
+        Event[] thisWeek = em.getChatbotContext("What events are happening this week?", t);
+        int daysUntilSunday = 7 - t.getDayOfWeek().getValue();
+        int expected = 0;
+        for (int offset : offsets) {
+            if (offset <= daysUntilSunday) expected++;
+        }
+        boolean currentWeekOnly = thisWeek.length == expected;
+        for (Event event : thisWeek) {
+            if (event.getDate().isAfter(t.plusDays(daysUntilSunday))) currentWeekOnly = false;
+        }
+        check("chatbot this-week context includes only remaining events through Sunday", currentWeekOnly);
     }
 
     // ---------------------------------------------------------------

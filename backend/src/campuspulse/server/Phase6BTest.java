@@ -186,6 +186,13 @@ public class Phase6BTest {
                     askEscapesHtml(base, student));
             test("chat history grows on the server",
                     chatHistoryGrows(base, student));
+            test("EVA only returns recommendation cards for event discovery requests",
+                    evaRecommendationIntent(base, student));
+            HttpResponse<String> weeklyCards = send("POST", base + "/api/ai/ask",
+                    "{\"question\":\"list all events for this week\"}", student);
+            test("EVA handles a weekly event list using the calendar and returns card data",
+                    weeklyCards.statusCode() == 200 && weeklyCards.body().contains("\"recommendationsRequested\":true")
+                    && weeklyCards.body().contains("\"events\":[") && !weeklyCards.body().contains("Alpha Workshop"));
             test("AI endpoints still enforce login (401)",
                     aiAuthRequired(base));
             test("AI call did not block ordinary requests",
@@ -771,6 +778,40 @@ public class Phase6BTest {
         // the response must still be parseable as strict JSON and
         // contain the escaped quote sequence
         return r.body().contains("\\\"hi\\\"") && r.body().contains("\\\\");
+    }
+
+    private static boolean evaRecommendationIntent(String base, String cookie) throws Exception {
+        fakeAi.cannedReply = "Alpha Workshop is at DK1.";
+        try {
+            HttpResponse<String> greeting = send("POST", base + "/api/ai/ask",
+                    "{\"question\":\"hello\"}", cookie);
+            HttpResponse<String> factual = send("POST", base + "/api/ai/ask",
+                    "{\"question\":\"Where is Alpha Workshop?\"}", cookie);
+            HttpResponse<String> introduction = send("POST", base + "/api/ai/ask",
+                    "{\"question\":\"Who are you?\"}", cookie);
+            HttpResponse<String> declined = send("POST", base + "/api/ai/ask",
+                    "{\"question\":\"Where is Alpha Workshop? Please don't recommend events.\"}", cookie);
+            HttpResponse<String> discovery = send("POST", base + "/api/ai/ask",
+                    "{\"question\":\"Recommend Alpha Workshop or similar events\"}", cookie);
+            HttpResponse<String> history = send("GET", base + "/api/me/eva-chat", null, cookie);
+            return greeting.statusCode() == 200 && greeting.body().contains("\"events\":[]")
+                    && greeting.body().contains("\"recommendationsRequested\":false")
+                    && !greeting.body().contains("Alpha Workshop")
+                    && factual.statusCode() == 200 && factual.body().contains("\"events\":[]")
+                    && factual.body().contains("\"recommendationsRequested\":false")
+                    && introduction.statusCode() == 200 && introduction.body().contains("\"events\":[]")
+                    && !introduction.body().contains("Alpha Workshop")
+                    && declined.statusCode() == 200 && declined.body().contains("\"recommendationsRequested\":false")
+                    && discovery.statusCode() == 200 && discovery.body().contains("\"events\":[{")
+                    && discovery.body().contains("\"recommendationsRequested\":true")
+                    && history.statusCode() == 200
+                    && history.body().contains("\"question\":\"Where is Alpha Workshop?\","
+                        + "\"answer\":\"Alpha Workshop is at DK1.\",\"events\":[]")
+                    && history.body().contains("\"question\":\"Recommend Alpha Workshop or similar events\","
+                        + "\"answer\":\"Alpha Workshop is at DK1.\",\"events\":[{");
+        } finally {
+            fakeAi.cannedReply = "Simulated answer about events.";
+        }
     }
 
     private static boolean chatHistoryGrows(String base, String cookie)

@@ -225,15 +225,15 @@
         const upcomingList = el("div", "flex flex-col divide-y divide-light-outline-variant flex-1 justify-center");
         if (upcoming.length) {
             upcoming.slice(0, 3).forEach((row) => {
-                const item = el("div", "py-5 first:pt-1 flex flex-wrap items-center justify-between gap-gutter-md");
+                const item = el("div", "py-5 first:pt-1 last:pb-1 flex flex-wrap items-center justify-between gap-gutter-md");
                 const text = el("div");
                 text.append(el("h3", "font-body text-[18px] leading-[24px] font-semibold text-light-on-surface", row.title));
                 const lines = el("div", "font-body text-body-md text-light-on-surface-variant mt-1 flex flex-col gap-0.5");
                 for (const line of [row.club || "", date(row.eventDate), clock(row.eventTime), row.venue]) {
-                    lines.append(el("p", null, line));
+                    if (line) lines.append(el("p", null, line));
                 }
                 text.append(lines);
-                const badges = el("div", "flex items-center gap-2.5 mt-2");
+                const badges = el("div", "flex flex-wrap items-center gap-2.5 mt-2");
                 badges.append(el("span", "rounded-full bg-light-surface-subtle text-navy-brand px-3 py-1 font-label text-label-sm tabular-nums",
                     countdown(row.eventDate)));
                 const reminder = el("span", "inline-flex items-center gap-1 font-label text-label-sm text-success-green");
@@ -260,7 +260,7 @@
         dlHead.append(el("h2", "font-headline text-headline-md text-light-on-surface", "Register Soon!"));
         dlHead.append(el("span", "rounded-full bg-gold-soft text-on-gold px-3 py-1 font-label text-label-sm", "Approaching Deadlines"));
         deadlineSection.append(dlHead);
-        const deadlineList = el("div", "flex flex-col gap-4 flex-1 justify-center");
+        const deadlineList = el("div", "flex flex-col gap-4");
         const deadlines = events.filter((event) => !registered.has(event.id)
             && (availability(event) === "Closing Soon" || (days(event.deadline) >= 0 && days(event.deadline) <= 7)))
             .sort((a, b) => a.deadline.localeCompare(b.deadline)).slice(0, 3);

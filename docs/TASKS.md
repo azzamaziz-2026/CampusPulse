@@ -320,6 +320,12 @@ never be rejected; only individual student events require approval.**
 
 ### Student Account v3 (9 Dec 2026) — see docs/STUDENT_V3_INTEGRATION_REPORT.md
 
+- [x] Align upcoming-event dividers and spacing, the appearance switch, and dark-mode request fields with the V3 reference.
+- [x] Apply saved appearance settings immediately, restore the light ambient gradient, restrict the calendar highlight to future registered events, and show EVA cards on discovery and recommendation requests.
+- [x] Show the request confirmation only after successful submission, fix the EVA loading text and dark-mode input, and require an affirmative recommendation flag before rendering cards.
+- [x] Give EVA the campus date and week boundaries, limit this-week event context through Sunday, and preserve line breaks in replies.
+- [x] Return the full weekly event list as individual cards when asked for all events this week.
+
 - [x] Replace the ten Student V2 pages with the eleven V3 reference layouts (explore grid + list are one page with two view modes) at the existing URLs; onboarding untouched.
 - [x] Implement the shared V3 shell: floating rounded nav bar with 380 ms scroll expansion, animated ambient mist backdrop (4 drift keyframes), glassmorphism card treatment, breadcrumbs, quick-guide popovers, profile dropdown with domino animation, unread badge.
 - [x] Implement every reference animation: entrance headline/card, domino, mist drift 6.5/8/9/7.5 s, cp-bar-grow + shimmer seat bars, event-date-pop with 75 ms stagger, carousel scale/opacity, explore hover dimming, typing dots; all disabled under prefers-reduced-motion.
@@ -334,3 +340,13 @@ never be rejected; only individual student events require approval.**
 - [x] Connect immediate publishing, club-owned event and participant management, registration history, and student notices.
 - [x] Connect Club Calendar, Ask EVA, analytics, notifications, profile, settings, and exports to Java.
 - [x] Compare the ten pages in Edge and verify club ownership, student visibility, moderation, and persisted data using isolated fixtures.
+
+## Supplied design integration (9 Dec 2026)
+
+- [x] Verify all 39 supplied HTML files against the five archives.
+- [x] Integrate the centered Sign In and Create Account design states with existing Java authentication.
+- [x] Reuse the Java-connected Quick Setup and Student workspace on their existing routes.
+- [x] Apply the shared top navigation and persistent appearance controls to Club Admin and System Admin.
+- [x] Back up the text data and test the backward-compatible preference additions.
+- [x] Run the Java regression suites and the Edge route smoke checks.
+- [ ] Complete visual comparison and interaction-by-interaction verification for all supplied states.

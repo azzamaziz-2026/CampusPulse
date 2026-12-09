@@ -107,6 +107,15 @@ body.cp-gradient-bg .sticky.top-0.z-30 > header {
 body.cp-gradient-bg .bg-light-surface {
     background-color: transparent;
 }
+#bg-style-popover {
+    background: #FFFFFF;
+}
+html.dark #bg-style-popover {
+    background: #132147;
+}
+.cp-settings-row {
+    padding-block: 16px;
+}
 
 /* ============ dark mode ============ */
 html.dark body,
@@ -228,8 +237,62 @@ html.dark input::placeholder,
 html.dark textarea::placeholder {
     color: #94A3B8;
 }
+.cp-registration-search {
+    background-color: #FFFFFF;
+    color: #13234E;
+}
+.cp-registration-search::placeholder {
+    color: #52607D;
+    opacity: 1;
+}
+html.dark .cp-registration-search {
+    appearance: none;
+    background: #132147;
+    color: #FFFFFF;
+}
+html.dark .cp-registration-search:-webkit-autofill {
+    box-shadow: inset 0 0 0 100px #132147;
+    -webkit-text-fill-color: #FFFFFF;
+    caret-color: #FFFFFF;
+}
+html.dark .cp-registration-search::placeholder {
+    color: #CBD5E1;
+}
 html.dark {
     color-scheme: dark;
+}
+html.dark #eva-message {
+    background-color: #132147;
+    color: #F8FAFC;
+}
+.cp-eva-answer {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+#dark-mode-switch {
+    appearance: none;
+    border: 0;
+    padding: 0;
+}
+#dark-mode-knob {
+    background-color: #FFFFFF;
+}
+html.dark .divide-light-outline-variant > :not([hidden]) ~ :not([hidden]) {
+    border-top-color: rgba(148, 163, 184, 0.28);
+}
+
+/* Keep editable fields solid even when the surrounding card uses the ambient backdrop. */
+#request-form :is(input, select, textarea) {
+    min-width: 0;
+    padding: 10px 14px;
+}
+html.dark #request-form :is(input, select, textarea) {
+    background-color: #132147;
+    border-color: #22356B;
+}
+html.dark #request-form :is(input, select, textarea):focus-visible {
+    border-color: #F2C51B;
 }
 
 /* ============ ambient mist drift animations ============ */
@@ -456,7 +519,7 @@ html.dark .animate-event-date-pop {
     }
     18%, 72% {
         box-shadow: 0 0 0 2px #F2C51B;
-        background-color: rgba(254, 247, 214, 0.94);
+        background-color: rgba(242, 197, 27, 0.24);
     }
 }
 .calendar-date-grid > div {
@@ -480,7 +543,7 @@ html.dark .calendar-date-grid > div:hover {
         transform: none;
     }
     .animate-event-date-pop {
-        animation: none !important;
+        animation: event-date-pop-shadow 1.5s ease-out forwards !important;
     }
 }
 

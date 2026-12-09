@@ -1,18 +1,6 @@
 /**
- * CampusPulse login page (Phase 7).
- *
- * Implementation of the "sign_in_to_campuspulse_navy_gold" design
- * reference (design-references/Login Page/): a two-panel editorial
- * layout - navy hero panel on the left, a card with Sign In /
- * Create Account tabs on the right, plus a language switcher and a
- * dark-mode toggle.
- *
- * Adapted to the project rules: no Tailwind CDN, no external fonts
- * or icon fonts - plain HTML/CSS built on the global.css tokens,
- * and all data calls go through CampusPulseApi.
- *
- * SECURITY: no innerHTML with user content anywhere; error messages
- * from the server are inserted with textContent only.
+ * Centers the two supplied navy/gold account forms on the interactive
+ * canvas backdrop. Authentication and registration use CampusPulseApi.
  */
 
 /* global window, document, CampusPulseApi */
@@ -215,9 +203,9 @@ window.LoginPage = (() => {
         app.replaceChildren();
 
         const layout = el("div", "login-page");
-        layout.appendChild(buildHeroPanel());
         layout.appendChild(buildCardPanel());
         app.appendChild(layout);
+        startProximityGrid(layout.querySelector("canvas"));
 
         applyLanguage();
         applyMode();
@@ -227,19 +215,9 @@ window.LoginPage = (() => {
         }
     }
 
-    /** Left navy editorial panel (brand + hero copy). */
-    function buildHeroPanel() {
-        const panel = el("aside", "login-hero");
-        panel.appendChild(buildBrand());
-        const copy = el("div", "login-hero-copy");
-        copy.appendChild(el("h1", "login-hero-title", t("heroTitle")));
-        copy.appendChild(el("p", "login-hero-subtitle", t("heroSubtitle")));
-        panel.appendChild(copy);
-        return panel;
-    }
-
     function buildBrand() {
-        const brand = el("div", "login-brand");
+        const brand = el("a", "login-brand");
+        brand.href = "/";
         const mark = el("span", "login-brand-mark material-symbols-outlined",
             "school");
         mark.setAttribute("aria-hidden", "true");
@@ -251,9 +229,151 @@ window.LoginPage = (() => {
         return brand;
     }
 
-    /** Right panel: utility bar (theme + language) and the auth card. */
+    function startProximityGrid(canvas) {
+        const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return;
+        const layout = canvas.closest(".login-page");
+        var pointer = { x: -9999, y: -9999, active: false };
+        var points = [];
+        var width = 0;
+        var height = 0;
+
+        function buildGrid() {
+          const spacing = layout.classList.contains("login-welcome") ? 22 : 38;
+          var rect = canvas.getBoundingClientRect();
+          var dpr = Math.min(window.devicePixelRatio || 1, 2);
+          width = rect.width;
+          height = rect.height;
+          canvas.width = Math.max(1, Math.floor(width * dpr));
+          canvas.height = Math.max(1, Math.floor(height * dpr));
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+          points = [];
+          var cols = Math.ceil(width / spacing) + 1;
+          var rows = Math.ceil(height / spacing) + 1;
+          var offsetX = (width - (cols - 1) * spacing) / 2;
+          var offsetY = (height - (rows - 1) * spacing) / 2;
+
+          for (var r = 0; r < rows; r++) {
+            for (var c = 0; c < cols; c++) {
+              points.push({
+                x: offsetX + c * spacing,
+                y: offsetY + r * spacing,
+                scale: 1,
+                alpha: 0
+              });
+            }
+          }
+        }
+
+        function paint() {
+          const radius = layout.classList.contains("login-welcome") ? 145 : 155;
+          ctx.clearRect(0, 0, width, height);
+          var isDark = document.body.classList.contains("login-dark");
+          var baseR = isDark ? 200 : 24;
+          var baseG = isDark ? 211 : 49;
+          var baseB = isDark ? 236 : 120;
+          var activeR = isDark ? 242 : 24;
+          var activeG = isDark ? 197 : 49;
+          var activeB = isDark ? 27 : 120;
+
+          for (var i = 0; i < points.length; i++) {
+            var p = points[i];
+            var targetScale = 1;
+            var targetGlow = 0;
+
+            if (pointer.active) {
+              var dx = p.x - pointer.x;
+              var dy = p.y - pointer.y;
+              var dist = Math.sqrt(dx * dx + dy * dy);
+              if (dist < radius) {
+                var t = 1 - dist / radius;
+                var eased = t * t * (3 - 2 * t);
+                targetScale = 1 + eased * 1.45;
+                targetGlow = eased;
+              }
+            }
+
+            p.scale += (targetScale - p.scale) * 0.16;
+            p.alpha += (targetGlow - p.alpha) * 0.16;
+
+            var arm = 4 * p.scale;
+            var opacity = 0.16 + p.alpha * 0.72;
+            var rCol = Math.round(baseR + (activeR - baseR) * p.alpha);
+            var gCol = Math.round(baseG + (activeG - baseG) * p.alpha);
+            var bCol = Math.round(baseB + (activeB - baseB) * p.alpha);
+
+            ctx.strokeStyle = 'rgba(' + rCol + ',' + gCol + ',' + bCol + ',' + opacity.toFixed(3) + ')';
+            ctx.lineWidth = 1.25 + p.alpha * 0.9;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.moveTo(p.x - arm, p.y);
+            ctx.lineTo(p.x + arm, p.y);
+            ctx.moveTo(p.x, p.y - arm);
+            ctx.lineTo(p.x, p.y + arm);
+            ctx.stroke();
+          }
+
+
+        }
+
+        canvas.parentElement.addEventListener('pointermove', function (e) {
+          var rect = canvas.getBoundingClientRect();
+          pointer.x = e.clientX - rect.left;
+          pointer.y = e.clientY - rect.top;
+          pointer.active = true;
+        });
+
+        canvas.parentElement.addEventListener('pointerleave', function () {
+          pointer.active = false;
+        });
+
+        function drawFrame() {
+            if (!canvas.isConnected) {
+                resize.disconnect();
+                modes.disconnect();
+                return;
+            }
+            paint();
+            if (!motion.matches) window.requestAnimationFrame(drawFrame);
+        }
+
+        function refreshGrid() {
+            buildGrid();
+            paint();
+        }
+        const resize = new ResizeObserver(refreshGrid);
+        resize.observe(canvas);
+        const modes = new MutationObserver(refreshGrid);
+        modes.observe(layout, { attributes: true, attributeFilter: ["class"] });
+        modes.observe(document.body, { attributes: true, attributeFilter: ["class"] });
+        refreshGrid();
+        if (!motion.matches) window.requestAnimationFrame(drawFrame);
+    }
+
+    /** Utility bar (theme + language) and the auth card. */
     function buildCardPanel() {
         const panel = el("main", "login-main");
+        const backdrop = el("div", "login-backdrop");
+        backdrop.setAttribute("aria-hidden", "true");
+        for (const shape of ["navy-top", "navy-middle", "gold-bottom"]) {
+            backdrop.appendChild(el("div", "login-glow " + shape));
+        }
+        backdrop.appendChild(el("canvas", "login-grid"));
+        const ribbon = el("div", "login-ribbon");
+        const track = el("div", "login-ribbon-track");
+        for (let copy = 0; copy < 2; copy++) {
+            const group = el("div", "login-ribbon-group");
+            for (let item = 0; item < 4; item++) {
+                group.append(el("span", null, "All Your Campus Events in One Place"),
+                    el("span", "login-ribbon-dot", "\u2022"));
+            }
+            track.appendChild(group);
+        }
+        ribbon.appendChild(track);
+        backdrop.appendChild(ribbon);
+        panel.appendChild(backdrop);
 
         const bar = el("div", "login-utility");
         const themeBtn = el("button", "login-icon-btn material-symbols-outlined",
@@ -284,7 +404,9 @@ window.LoginPage = (() => {
             langGroup.appendChild(btn);
         }
         bar.appendChild(langGroup);
-        panel.appendChild(bar);
+        const header = el("header", "login-header");
+        header.append(buildBrand(), bar);
+        panel.appendChild(header);
 
         const card = el("article", "login-card");
         const heading = el("h2", "login-card-heading", t("headingSignIn"));
@@ -527,6 +649,7 @@ window.LoginPage = (() => {
             return;
         }
         const isCreate = mode === "create";
+        document.querySelector(".login-page").classList.toggle("login-welcome", isCreate);
         tabCreate.classList.toggle("active", isCreate);
         tabCreate.setAttribute("aria-selected", isCreate ? "true" : "false");
         tabCreate.setAttribute("tabindex", isCreate ? "0" : "-1");
@@ -573,8 +696,6 @@ window.LoginPage = (() => {
     /** Re-renders all translated text in place (keeps typed values). */
     function applyLanguage() {
         const map = [
-            [".login-hero-title", "heroTitle"],
-            [".login-hero-subtitle", "heroSubtitle"],
             ["#login-card-heading", mode === "create" ? "headingCreate" : "headingSignIn"],
             ["#login-tab-create", "tabCreate"],
             ["#login-tab-signin", "tabSignIn"]

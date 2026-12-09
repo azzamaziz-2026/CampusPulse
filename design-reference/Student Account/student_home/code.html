@@ -1,0 +1,1277 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CampusPulse — Student Home</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">
+    globalThis.tailwind = globalThis.tailwind || {};
+    globalThis.tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            'navy-brand': '#183178',
+            'navy-deep': '#102154',
+            'navy-hover': '#223E8F',
+            'on-navy': '#FFFFFF',
+            'on-navy-muted': '#B8C6E4',
+            'gold-accent': '#F2C51B',
+            'gold-hover': '#E0B410',
+            'gold-soft': '#FEF7D6',
+            'on-gold': '#13234E',
+            'hibiscus-red': '#B8141C',
+            'hibiscus-bg': '#FDECEF',
+            'success-green': '#147A4B',
+            'success-bg': '#E8F6EF',
+            'light-surface': '#F4F6FA',
+            'light-surface-card': '#FFFFFF',
+            'light-surface-subtle': '#EEF2F8',
+            'light-on-surface': '#13234E',
+            'light-on-surface-variant': '#52607D',
+            'light-outline': '#8A96B0',
+            'light-outline-variant': '#DCE2EE'
+          },
+          borderRadius: {
+            'sm': '6px',
+            'DEFAULT': '8px',
+            'md': '10px',
+            'lg': '12px',
+            'xl': '16px',
+            'full': '9999px'
+          },
+          spacing: {
+            'gutter-xs': '4px',
+            'gutter-sm': '8px',
+            'gutter-md': '12px',
+            'gutter-lg': '16px',
+            'gutter-xl': '24px',
+            'card-pad': '24px',
+            'page-pad': '32px'
+          },
+          fontFamily: {
+            'headline': ['"Playfair Display"', 'Georgia', 'serif'],
+            'body': ['"Inter"', 'sans-serif'],
+            'label': ['"Inter"', 'sans-serif']
+          },
+          fontSize: {
+            'headline-lg': ['26px', { lineHeight: '32px', letterSpacing: '-0.3px', fontWeight: '700' }],
+            'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '700' }],
+            'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+            'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+            'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+            'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+            'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+            'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }]
+          },
+          transitionDuration: {
+            'state-change': '150ms'
+          },
+          transitionTimingFunction: {
+            'state-change': 'ease-out'
+          }
+        }
+      }
+    };
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Playfair+Display:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style data-stitch-css-vh="b41ba36e1f7813d3===
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+@media (prefers-reduced-motion: reduce) {
+      
+    }
+      /* global-button-pop */
+    button:not(:disabled):not([aria-disabled=&#34;true&#34;]),
+    [role=&#34;button&#34;]:not([aria-disabled=&#34;true&#34;]),
+    a[class*=&#34;bg-&#34;]:not(nav a),
+    a[class*=&#34;border-&#34;]:not(nav a) {
+      transition: transform 150ms ease-out, translate 150ms ease-out, scale 150ms ease-out, box-shadow 150ms ease-out, background-color 150ms ease-out, border-color 150ms ease-out, color 150ms ease-out;
+    }
+    button:not(:disabled):not([aria-disabled=&#34;true&#34;]):hover,
+    [role=&#34;button&#34;]:not([aria-disabled=&#34;true&#34;]):hover,
+    a[class*=&#34;bg-&#34;]:not(nav a):hover,
+    a[class*=&#34;border-&#34;]:not(nav a):hover {
+      translate: 0 -2px;
+      scale: 1.03;
+      box-shadow: 0 6px 16px rgba(24, 49, 120, 0.16);
+    }
+    button:not(:disabled):not([aria-disabled=&#34;true&#34;]):active,
+    [role=&#34;button&#34;]:not([aria-disabled=&#34;true&#34;]):active,
+    a[class*=&#34;bg-&#34;]:not(nav a):active,
+    a[class*=&#34;border-&#34;]:not(nav a):active {
+      translate: 0 0;
+      scale: 1;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      button:not(:disabled):not([aria-disabled=&#34;true&#34;]):hover,
+      [role=&#34;button&#34;]:not([aria-disabled=&#34;true&#34;]):hover,
+      a[class*=&#34;bg-&#34;]:not(nav a):hover,
+      a[class*=&#34;border-&#34;]:not(nav a):hover {
+        translate: none;
+        scale: none;
+      }
+    }
+
+    /* cp-transitions-and-domino */
+    @keyframes cp-headline-in {
+      0% { opacity: 0; transform: translateY(10px); filter: blur(3px); }
+      100% { opacity: 1; transform: translateY(0); filter: blur(0); }
+    }
+    @keyframes cp-card-in {
+      0% { opacity: 0; transform: translateY(14px) scale(0.985); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes cp-domino-item {
+      0% { opacity: 0; transform: translateY(-6px) scale(0.97); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .cp-anim-headline {
+      animation: cp-headline-in 380ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    .cp-anim-card {
+      animation: cp-card-in 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    .cp-page-exiting main {
+      opacity: 0;
+      transform: translateY(-6px);
+      transition: opacity 150ms ease-out, transform 150ms ease-out;
+    }
+    .cp-domino-open &gt; * {
+      opacity: 0;
+      animation: cp-domino-item 240ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .cp-domino-open &gt; *:nth-child(1) { animation-delay: 0ms; }
+    .cp-domino-open &gt; *:nth-child(2) { animation-delay: 55ms; }
+    .cp-domino-open &gt; *:nth-child(3) { animation-delay: 110ms; }
+    .cp-domino-open &gt; *:nth-child(4) { animation-delay: 165ms; }
+    .cp-domino-open &gt; *:nth-child(5) { animation-delay: 220ms; }
+    .cp-domino-open &gt; *:nth-child(6) { animation-delay: 275ms; }
+    @media (prefers-reduced-motion: reduce) {
+      .cp-anim-headline, .cp-anim-card, .cp-domino-open &gt; * { animation: none !important; opacity: 1 !important; transform: none !important; filter: none !important; }
+      .cp-page-exiting main { transition: none !important; opacity: 1 !important; transform: none !important; }
+    }
+
+    /* cp-ambient-gradient-toggle */
+    body.cp-gradient-bg #cp-ambient-backdrop {
+      display: block;
+    }
+    body.cp-gradient-bg .bg-light-surface-card {
+      background-color: rgba(255, 255, 255, 0.35);
+      background-image: linear-gradient(135deg, rgba(255, 255, 255, 0.45) 0%, rgba(255, 255, 255, 0.25) 100%);
+      backdrop-filter: blur(24px) saturate(150%);
+      -webkit-backdrop-filter: blur(24px) saturate(150%);
+      border-color: rgba(255, 255, 255, 0.75) !important;
+      box-shadow: 0 8px 32px rgba(16, 33, 84, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+    }
+    body.cp-gradient-bg .bg-light-surface-subtle {
+      background-color: rgba(255, 255, 255, 0.48);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-color: rgba(255, 255, 255, 0.65);
+    }
+    body.cp-gradient-bg .sticky.top-0.z-30 &gt; header {
+      background-color: rgba(24, 49, 120, 0.85);
+      backdrop-filter: blur(24px) saturate(150%);
+      -webkit-backdrop-filter: blur(24px) saturate(150%);
+      border-color: rgba(255, 255, 255, 0.25);
+      box-shadow: 0 12px 32px rgba(16, 33, 84, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+    }
+    body.cp-gradient-bg .bg-light-surface {
+      background-color: transparent;
+    }
+    html.dark body,
+    html.dark .bg-light-surface {
+      background-color: #0B1530;
+      color: #F4F6FA;
+    }
+    html.dark #cp-ambient-backdrop {
+      background: linear-gradient(135deg, #050914 0%, #091229 50%, #100C24 100%);
+    }
+    html.dark #cp-ambient-backdrop &gt; div:not(#cp-ambient-sheen) {
+      mix-blend-mode: screen;
+      opacity: 0.48;
+      filter: blur(56px) saturate(1.15) brightness(0.75);
+    }
+    html.dark #cp-ambient-backdrop &gt; div:nth-child(1) {
+      background: radial-gradient(circle, rgba(125, 211, 252, 0.80) 0%, rgba(129, 140, 248, 0.50) 50%, transparent 74%);
+    }
+    html.dark #cp-ambient-backdrop &gt; div:nth-child(2) {
+      background: radial-gradient(circle, rgba(196, 181, 253, 0.72) 0%, rgba(96, 165, 250, 0.45) 50%, transparent 74%);
+    }
+    html.dark #cp-ambient-backdrop &gt; div:nth-child(3) {
+      background: radial-gradient(circle, rgba(253, 224, 71, 0.72) 0%, rgba(253, 164, 175, 0.48) 50%, transparent 74%);
+    }
+    html.dark #cp-ambient-backdrop &gt; div:nth-child(4) {
+      background: radial-gradient(circle, rgba(253, 164, 175, 0.72) 0%, rgba(253, 186, 116, 0.45) 50%, transparent 74%);
+    }
+    html.dark #cp-ambient-backdrop &gt; div:nth-child(5) {
+      background: radial-gradient(circle, rgba(94, 234, 212, 0.68) 0%, rgba(253, 224, 71, 0.45) 50%, transparent 74%);
+    }
+    html.dark #cp-ambient-backdrop &gt; div:nth-child(6) {
+      background: radial-gradient(circle, rgba(147, 197, 253, 0.75) 0%, rgba(249, 168, 212, 0.48) 50%, transparent 74%);
+    }
+    html.dark #cp-ambient-sheen {
+      opacity: 0;
+    }
+    html.dark .bg-light-surface-card {
+      background-color: #132147;
+      border-color: #22356B;
+    }
+    html.dark body.cp-gradient-bg .bg-light-surface-card {
+      background-color: rgba(19, 33, 71, 0.45);
+      background-image: linear-gradient(135deg, rgba(22, 39, 86, 0.52) 0%, rgba(16, 29, 68, 0.36) 100%);
+      backdrop-filter: blur(24px) saturate(150%);
+      -webkit-backdrop-filter: blur(24px) saturate(150%);
+      border-color: rgba(184, 198, 228, 0.22) !important;
+      box-shadow: 0 12px 32px rgba(5, 10, 26, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+    }
+    html.dark body.cp-gradient-bg .bg-light-surface-subtle {
+      background-color: rgba(25, 43, 89, 0.48);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+    }
+    html.dark .bg-light-surface-subtle {
+      background-color: #192B59;
+    }
+    html.dark .text-light-on-surface {
+      color: #F8FAFC;
+    }
+    html.dark .text-light-on-surface-variant {
+      color: #CBD5E1;
+    }
+    html.dark .border-light-outline-variant {
+      border-color: rgba(148, 163, 184, 0.28);
+    }
+    html.dark .text-navy-brand {
+      color: #93C5FD;
+    }
+    html.dark .bg-gold-soft .text-navy-brand,
+    html.dark .bg-gold-accent .text-navy-brand,
+    html.dark .bg-white .text-navy-brand,
+    html.dark .bg-blue-50.text-navy-brand,
+    html.dark .bg-purple-50.text-navy-brand,
+    html.dark .bg-amber-50.text-navy-brand {
+      color: #183178;
+    }
+    html.dark div.bg-gold-soft {
+      background-color: rgba(242, 197, 27, 0.14);
+      border-color: rgba(242, 197, 27, 0.34);
+    }
+    html.dark span.bg-gold-soft,
+    html.dark a.bg-gold-soft {
+      color: #13234E;
+    }
+    html.dark .text-success-green {
+      color: #4ADE80;
+    }
+    html.dark .bg-success-bg.text-success-green,
+    html.dark .bg-success-bg .text-success-green {
+      color: #147A4B;
+    }
+    html.dark .text-hibiscus-red {
+      color: #FB7185;
+    }
+    html.dark .bg-hibiscus-bg.text-hibiscus-red,
+    html.dark .bg-hibiscus-bg .text-hibiscus-red {
+      color: #B8141C;
+    }
+    html.dark .text-on-gold {
+      color: #FDE047;
+    }
+    html.dark .bg-gold-accent.text-on-gold,
+    html.dark .bg-gold-accent .text-on-gold,
+    html.dark .bg-gold-soft.text-on-gold,
+    html.dark .bg-gold-soft .text-on-gold {
+      color: #13234E;
+    }
+    html.dark .text-purple-700 {
+      color: #D8B4FE;
+    }
+    html.dark .bg-purple-50.text-purple-700,
+    html.dark .bg-purple-5 .text-purple-700 {
+      color: #7E22CE;
+    }
+    html.dark input,
+    html.dark select,
+    html.dark textarea {
+      color: #F8FAFC;
+    }
+    html.dark input::placeholder,
+    html.dark textarea::placeholder {
+      color: #94A3B8;
+    }
+
+  
+    /* cp-ambient-drift */
+    @keyframes mist-drift-1 { 0% { transform: translate3d(0, 0, 0) scale(1); } 33% { transform: translate3d(30vw, -26vh, 0) scale(1.22); } 66% { transform: translate3d(48vw, -10vh, 0) scale(0.92); } 100% { transform: translate3d(20vw, -40vh, 0) scale(1.16); } }
+    @keyframes mist-drift-2 { 0% { transform: translate3d(0, 0, 0) scale(1); } 35% { transform: translate3d(-32vw, 22vh, 0) scale(1.24); } 70% { transform: translate3d(-16vw, -28vh, 0) scale(0.9); } 100% { transform: translate3d(-42vw, -6vh, 0) scale(1.15); } }
+    @keyframes mist-drift-3 { 0% { transform: translate3d(0, 0, 0) scale(0.92); } 40% { transform: translate3d(34vw, 24vh, 0) scale(1.2); } 75% { transform: translate3d(14vw, 38vh, 0) scale(1); } 100% { transform: translate3d(42vw, 10vh, 0) scale(1.22); } }
+    @keyframes mist-drift-4 { 0% { transform: translate3d(0, 0, 0) scale(1); } 50% { transform: translate3d(-28vw, 28vh, 0) scale(1.2); } 100% { transform: translate3d(20vw, 18vh, 0) scale(0.94); } }
+    body.cp-gradient-bg .animate-mist-1 { animation: mist-drift-1 6.5s ease-in-out infinite alternate; will-change: transform; }
+    body.cp-gradient-bg .animate-mist-2 { animation: mist-drift-2 8s ease-in-out infinite alternate; will-change: transform; }
+    body.cp-gradient-bg .animate-mist-3 { animation: mist-drift-3 9s ease-in-out infinite alternate; will-change: transform; }
+    body.cp-gradient-bg .animate-mist-4 { animation: mist-drift-4 7.5s ease-in-out infinite alternate; will-change: transform; }
+    @media (prefers-reduced-motion: reduce) {
+      body.cp-gradient-bg .animate-mist-1,
+      body.cp-gradient-bg .animate-mist-2,
+      body.cp-gradient-bg .animate-mist-3,
+      body.cp-gradient-bg .animate-mist-4 { animation: none !important; transform: none !important; }
+    }
+
+      /* Sticky Header Scroll Expansion */
+    .sticky.top-0.z-30 {
+      transition: padding 380ms cubic-bezier(0.16, 1, 0.3, 1);
+      will-change: padding;
+    }
+    .sticky.top-0.z-30 &gt; header {
+      border-radius: 2rem;
+      transition:
+        max-width 380ms cubic-bezier(0.16, 1, 0.3, 1),
+        border-radius 380ms cubic-bezier(0.16, 1, 0.3, 1),
+        padding-top 380ms cubic-bezier(0.16, 1, 0.3, 1),
+        border-color 380ms cubic-bezier(0.16, 1, 0.3, 1),
+        box-shadow 380ms cubic-bezier(0.16, 1, 0.3, 1);
+      will-change: max-width, border-radius, padding-top;
+    }
+    .sticky.top-0.z-30 &gt; header &gt; div {
+      max-width: 1380px;
+      margin-left: auto;
+      margin-right: auto;
+      transition: padding 380ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    body.cp-header-scrolled .sticky.top-0.z-30 {
+      padding-top: 0 !important;
+      padding-left: 0 !important;
+      padding-right: 0 !important;
+    }
+    body.cp-header-scrolled .sticky.top-0.z-30 &gt; header {
+      max-width: 2560px !important;
+      border-radius: 0 !important;
+      border-top-color: transparent !important;
+      border-left-color: transparent !important;
+      border-right-color: transparent !important;
+      padding-top: 1.75rem !important;
+      box-shadow: 0 10px 28px rgba(16, 33, 84, 0.22) !important;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .sticky.top-0.z-30,
+      .sticky.top-0.z-30 &gt; header,
+      .sticky.top-0.z-30 &gt; header &gt; div { transition: none !important; }
+    }
+
+    /* Ambient mode: hovered or selected event card becomes whiter and more opaque */
+    body.cp-gradient-bg [data-rec-card] {
+      transition: background 220ms ease-out, box-shadow 220ms ease-out, border-color 220ms ease-out, transform 300ms ease-out, opacity 300ms ease-out;
+    }
+    body.cp-gradient-bg [data-rec-card]:hover,
+    body.cp-gradient-bg [data-rec-card][aria-current=&#34;true&#34;],
+    body.cp-gradient-bg [data-rec-card].border-gold-accent {
+      background-color: rgba(255, 255, 255, 0.90) !important;
+      background-image: linear-gradient(135deg, rgba(255, 255, 255, 0.95) 0%, rgba(255, 255, 255, 0.84) 100%) !important;
+      box-shadow: 0 16px 38px rgba(16, 33, 84, 0.14), inset 0 1px 0 rgba(255, 255, 255, 1) !important;
+    }
+    html.dark body.cp-gradient-bg [data-rec-card]:hover,
+    html.dark body.cp-gradient-bg [data-rec-card][aria-current=&#34;true&#34;],
+    html.dark body.cp-gradient-bg [data-rec-card].border-gold-accent {
+      background-color: rgba(24, 42, 92, 0.90) !important;
+      background-image: linear-gradient(135deg, rgba(30, 52, 112, 0.94) 0%, rgba(19, 33, 71, 0.86) 100%) !important;
+      box-shadow: 0 16px 38px rgba(5, 10, 26, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.24) !important;
+    }
+  ">
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+@media (prefers-reduced-motion: reduce) {
+      
+    }
+      /* global-button-pop */
+    button:not(:disabled):not([aria-disabled="true"]),
+    [role="button"]:not([aria-disabled="true"]),
+    a[class*="bg-"]:not(nav a),
+    a[class*="border-"]:not(nav a) {
+      transition: transform 150ms ease-out, translate 150ms ease-out, scale 150ms ease-out, box-shadow 150ms ease-out, background-color 150ms ease-out, border-color 150ms ease-out, color 150ms ease-out;
+    }
+    button:not(:disabled):not([aria-disabled="true"]):hover,
+    [role="button"]:not([aria-disabled="true"]):hover,
+    a[class*="bg-"]:not(nav a):hover,
+    a[class*="border-"]:not(nav a):hover {
+      translate: 0 -2px;
+      scale: 1.03;
+      box-shadow: 0 6px 16px rgba(24, 49, 120, 0.16);
+    }
+    button:not(:disabled):not([aria-disabled="true"]):active,
+    [role="button"]:not([aria-disabled="true"]):active,
+    a[class*="bg-"]:not(nav a):active,
+    a[class*="border-"]:not(nav a):active {
+      translate: 0 0;
+      scale: 1;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      button:not(:disabled):not([aria-disabled="true"]):hover,
+      [role="button"]:not([aria-disabled="true"]):hover,
+      a[class*="bg-"]:not(nav a):hover,
+      a[class*="border-"]:not(nav a):hover {
+        translate: none;
+        scale: none;
+      }
+    }
+
+    /* cp-transitions-and-domino */
+    @keyframes cp-headline-in {
+      0% { opacity: 0; transform: translateY(10px); filter: blur(3px); }
+      100% { opacity: 1; transform: translateY(0); filter: blur(0); }
+    }
+    @keyframes cp-card-in {
+      0% { opacity: 0; transform: translateY(14px) scale(0.985); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes cp-domino-item {
+      0% { opacity: 0; transform: translateY(-6px) scale(0.97); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .cp-anim-headline {
+      animation: cp-headline-in 380ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    .cp-anim-card {
+      animation: cp-card-in 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    .cp-page-exiting main {
+      opacity: 0;
+      transform: translateY(-6px);
+      transition: opacity 150ms ease-out, transform 150ms ease-out;
+    }
+    .cp-domino-open > * {
+      opacity: 0;
+      animation: cp-domino-item 240ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .cp-domino-open > *:nth-child(1) { animation-delay: 0ms; }
+    .cp-domino-open > *:nth-child(2) { animation-delay: 55ms; }
+    .cp-domino-open > *:nth-child(3) { animation-delay: 110ms; }
+    .cp-domino-open > *:nth-child(4) { animation-delay: 165ms; }
+    .cp-domino-open > *:nth-child(5) { animation-delay: 220ms; }
+    .cp-domino-open > *:nth-child(6) { animation-delay: 275ms; }
+    @media (prefers-reduced-motion: reduce) {
+      .cp-anim-headline, .cp-anim-card, .cp-domino-open > * { animation: none !important; opacity: 1 !important; transform: none !important; filter: none !important; }
+      .cp-page-exiting main { transition: none !important; opacity: 1 !important; transform: none !important; }
+    }
+
+    /* cp-ambient-gradient-toggle */
+    body.cp-gradient-bg #cp-ambient-backdrop {
+      display: block;
+    }
+    body.cp-gradient-bg .bg-light-surface-card {
+      background-color: rgba(255, 255, 255, 0.35);
+      background-image: linear-gradient(135deg, rgba(255, 255, 255, 0.45) 0%, rgba(255, 255, 255, 0.25) 100%);
+      backdrop-filter: blur(24px) saturate(150%);
+      -webkit-backdrop-filter: blur(24px) saturate(150%);
+      border-color: rgba(255, 255, 255, 0.75) !important;
+      box-shadow: 0 8px 32px rgba(16, 33, 84, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+    }
+    body.cp-gradient-bg .bg-light-surface-subtle {
+      background-color: rgba(255, 255, 255, 0.48);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-color: rgba(255, 255, 255, 0.65);
+    }
+    body.cp-gradient-bg .sticky.top-0.z-30 > header {
+      background-color: rgba(24, 49, 120, 0.85);
+      backdrop-filter: blur(24px) saturate(150%);
+      -webkit-backdrop-filter: blur(24px) saturate(150%);
+      border-color: rgba(255, 255, 255, 0.25);
+      box-shadow: 0 12px 32px rgba(16, 33, 84, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+    }
+    body.cp-gradient-bg .bg-light-surface {
+      background-color: transparent;
+    }
+    html.dark body,
+    html.dark .bg-light-surface {
+      background-color: #0B1530;
+      color: #F4F6FA;
+    }
+    html.dark #cp-ambient-backdrop {
+      background: linear-gradient(135deg, #050914 0%, #091229 50%, #100C24 100%);
+    }
+    html.dark #cp-ambient-backdrop > div:not(#cp-ambient-sheen) {
+      mix-blend-mode: screen;
+      opacity: 0.48;
+      filter: blur(56px) saturate(1.15) brightness(0.75);
+    }
+    html.dark #cp-ambient-backdrop > div:nth-child(1) {
+      background: radial-gradient(circle, rgba(125, 211, 252, 0.80) 0%, rgba(129, 140, 248, 0.50) 50%, transparent 74%);
+    }
+    html.dark #cp-ambient-backdrop > div:nth-child(2) {
+      background: radial-gradient(circle, rgba(196, 181, 253, 0.72) 0%, rgba(96, 165, 250, 0.45) 50%, transparent 74%);
+    }
+    html.dark #cp-ambient-backdrop > div:nth-child(3) {
+      background: radial-gradient(circle, rgba(253, 224, 71, 0.72) 0%, rgba(253, 164, 175, 0.48) 50%, transparent 74%);
+    }
+    html.dark #cp-ambient-backdrop > div:nth-child(4) {
+      background: radial-gradient(circle, rgba(253, 164, 175, 0.72) 0%, rgba(253, 186, 116, 0.45) 50%, transparent 74%);
+    }
+    html.dark #cp-ambient-backdrop > div:nth-child(5) {
+      background: radial-gradient(circle, rgba(94, 234, 212, 0.68) 0%, rgba(253, 224, 71, 0.45) 50%, transparent 74%);
+    }
+    html.dark #cp-ambient-backdrop > div:nth-child(6) {
+      background: radial-gradient(circle, rgba(147, 197, 253, 0.75) 0%, rgba(249, 168, 212, 0.48) 50%, transparent 74%);
+    }
+    html.dark #cp-ambient-sheen {
+      opacity: 0;
+    }
+    html.dark .bg-light-surface-card {
+      background-color: #132147;
+      border-color: #22356B;
+    }
+    html.dark body.cp-gradient-bg .bg-light-surface-card {
+      background-color: rgba(19, 33, 71, 0.45);
+      background-image: linear-gradient(135deg, rgba(22, 39, 86, 0.52) 0%, rgba(16, 29, 68, 0.36) 100%);
+      backdrop-filter: blur(24px) saturate(150%);
+      -webkit-backdrop-filter: blur(24px) saturate(150%);
+      border-color: rgba(184, 198, 228, 0.22) !important;
+      box-shadow: 0 12px 32px rgba(5, 10, 26, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+    }
+    html.dark body.cp-gradient-bg .bg-light-surface-subtle {
+      background-color: rgba(25, 43, 89, 0.48);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+    }
+    html.dark .bg-light-surface-subtle {
+      background-color: #192B59;
+    }
+    html.dark .text-light-on-surface {
+      color: #F8FAFC;
+    }
+    html.dark .text-light-on-surface-variant {
+      color: #CBD5E1;
+    }
+    html.dark .border-light-outline-variant {
+      border-color: rgba(148, 163, 184, 0.28);
+    }
+    html.dark .text-navy-brand {
+      color: #93C5FD;
+    }
+    html.dark .bg-gold-soft .text-navy-brand,
+    html.dark .bg-gold-accent .text-navy-brand,
+    html.dark .bg-white .text-navy-brand,
+    html.dark .bg-blue-50.text-navy-brand,
+    html.dark .bg-purple-50.text-navy-brand,
+    html.dark .bg-amber-50.text-navy-brand {
+      color: #183178;
+    }
+    html.dark div.bg-gold-soft {
+      background-color: rgba(242, 197, 27, 0.14);
+      border-color: rgba(242, 197, 27, 0.34);
+    }
+    html.dark span.bg-gold-soft,
+    html.dark a.bg-gold-soft {
+      color: #13234E;
+    }
+    html.dark .text-success-green {
+      color: #4ADE80;
+    }
+    html.dark .bg-success-bg.text-success-green,
+    html.dark .bg-success-bg .text-success-green {
+      color: #147A4B;
+    }
+    html.dark .text-hibiscus-red {
+      color: #FB7185;
+    }
+    html.dark .bg-hibiscus-bg.text-hibiscus-red,
+    html.dark .bg-hibiscus-bg .text-hibiscus-red {
+      color: #B8141C;
+    }
+    html.dark .text-on-gold {
+      color: #FDE047;
+    }
+    html.dark .bg-gold-accent.text-on-gold,
+    html.dark .bg-gold-accent .text-on-gold,
+    html.dark .bg-gold-soft.text-on-gold,
+    html.dark .bg-gold-soft .text-on-gold {
+      color: #13234E;
+    }
+    html.dark .text-purple-700 {
+      color: #D8B4FE;
+    }
+    html.dark .bg-purple-50.text-purple-700,
+    html.dark .bg-purple-5 .text-purple-700 {
+      color: #7E22CE;
+    }
+    html.dark input,
+    html.dark select,
+    html.dark textarea {
+      color: #F8FAFC;
+    }
+    html.dark input::placeholder,
+    html.dark textarea::placeholder {
+      color: #94A3B8;
+    }
+
+  
+    /* cp-ambient-drift */
+    @keyframes mist-drift-1 { 0% { transform: translate3d(0, 0, 0) scale(1); } 33% { transform: translate3d(30vw, -266px, 0) scale(1.22); } 66% { transform: translate3d(48vw, -102px, 0) scale(0.92); } 100% { transform: translate3d(20vw, -409px, 0) scale(1.16); } }
+    @keyframes mist-drift-2 { 0% { transform: translate3d(0, 0, 0) scale(1); } 35% { transform: translate3d(-32vw, 225px, 0) scale(1.24); } 70% { transform: translate3d(-16vw, -286px, 0) scale(0.9); } 100% { transform: translate3d(-42vw, -61px, 0) scale(1.15); } }
+    @keyframes mist-drift-3 { 0% { transform: translate3d(0, 0, 0) scale(0.92); } 40% { transform: translate3d(34vw, 245px, 0) scale(1.2); } 75% { transform: translate3d(14vw, 389px, 0) scale(1); } 100% { transform: translate3d(42vw, 102px, 0) scale(1.22); } }
+    @keyframes mist-drift-4 { 0% { transform: translate3d(0, 0, 0) scale(1); } 50% { transform: translate3d(-28vw, 286px, 0) scale(1.2); } 100% { transform: translate3d(20vw, 184px, 0) scale(0.94); } }
+    body.cp-gradient-bg .animate-mist-1 { animation: mist-drift-1 6.5s ease-in-out infinite alternate; will-change: transform; }
+    body.cp-gradient-bg .animate-mist-2 { animation: mist-drift-2 8s ease-in-out infinite alternate; will-change: transform; }
+    body.cp-gradient-bg .animate-mist-3 { animation: mist-drift-3 9s ease-in-out infinite alternate; will-change: transform; }
+    body.cp-gradient-bg .animate-mist-4 { animation: mist-drift-4 7.5s ease-in-out infinite alternate; will-change: transform; }
+    @media (prefers-reduced-motion: reduce) {
+      body.cp-gradient-bg .animate-mist-1,
+      body.cp-gradient-bg .animate-mist-2,
+      body.cp-gradient-bg .animate-mist-3,
+      body.cp-gradient-bg .animate-mist-4 { animation: none !important; transform: none !important; }
+    }
+
+      /* Sticky Header Scroll Expansion */
+    .sticky.top-0.z-30 {
+      transition: padding 380ms cubic-bezier(0.16, 1, 0.3, 1);
+      will-change: padding;
+    }
+    .sticky.top-0.z-30 > header {
+      border-radius: 2rem;
+      transition:
+        max-width 380ms cubic-bezier(0.16, 1, 0.3, 1),
+        border-radius 380ms cubic-bezier(0.16, 1, 0.3, 1),
+        padding-top 380ms cubic-bezier(0.16, 1, 0.3, 1),
+        border-color 380ms cubic-bezier(0.16, 1, 0.3, 1),
+        box-shadow 380ms cubic-bezier(0.16, 1, 0.3, 1);
+      will-change: max-width, border-radius, padding-top;
+    }
+    .sticky.top-0.z-30 > header > div {
+      max-width: 1380px;
+      margin-left: auto;
+      margin-right: auto;
+      transition: padding 380ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    body.cp-header-scrolled .sticky.top-0.z-30 {
+      padding-top: 0 !important;
+      padding-left: 0 !important;
+      padding-right: 0 !important;
+    }
+    body.cp-header-scrolled .sticky.top-0.z-30 > header {
+      max-width: 2560px !important;
+      border-radius: 0 !important;
+      border-top-color: transparent !important;
+      border-left-color: transparent !important;
+      border-right-color: transparent !important;
+      padding-top: 1.75rem !important;
+      box-shadow: 0 10px 28px rgba(16, 33, 84, 0.22) !important;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .sticky.top-0.z-30,
+      .sticky.top-0.z-30 > header,
+      .sticky.top-0.z-30 > header > div { transition: none !important; }
+    }
+
+    /* Ambient mode: hovered or selected event card becomes whiter and more opaque */
+    body.cp-gradient-bg [data-rec-card] {
+      transition: background 220ms ease-out, box-shadow 220ms ease-out, border-color 220ms ease-out, transform 300ms ease-out, opacity 300ms ease-out;
+    }
+    body.cp-gradient-bg [data-rec-card]:hover,
+    body.cp-gradient-bg [data-rec-card][aria-current="true"],
+    body.cp-gradient-bg [data-rec-card].border-gold-accent {
+      background-color: rgba(255, 255, 255, 0.90) !important;
+      background-image: linear-gradient(135deg, rgba(255, 255, 255, 0.95) 0%, rgba(255, 255, 255, 0.84) 100%) !important;
+      box-shadow: 0 16px 38px rgba(16, 33, 84, 0.14), inset 0 1px 0 rgba(255, 255, 255, 1) !important;
+    }
+    html.dark body.cp-gradient-bg [data-rec-card]:hover,
+    html.dark body.cp-gradient-bg [data-rec-card][aria-current="true"],
+    html.dark body.cp-gradient-bg [data-rec-card].border-gold-accent {
+      background-color: rgba(24, 42, 92, 0.90) !important;
+      background-image: linear-gradient(135deg, rgba(30, 52, 112, 0.94) 0%, rgba(19, 33, 71, 0.86) 100%) !important;
+      box-shadow: 0 16px 38px rgba(5, 10, 26, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.24) !important;
+    }
+  </style>
+</head>
+<body class="cp-gradient-bg bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="relative min-h-[1024px] w-full flex flex-col overflow-x-clip bg-light-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Toggleable Ambient Gradient Mist Backdrop -->
+    <div id="cp-ambient-backdrop" aria-hidden="true" class="hidden pointer-events-none fixed inset-0 z-0 overflow-hidden bg-gradient-to-br from-[#C4D6FC] via-[#EAEFFC] to-[#FCE4A6]">
+      <div class="pointer-events-none fixed -top-24 -right-20 w-[580px] h-[580px] rounded-full bg-gradient-to-br from-navy-brand/35 via-indigo-500/25 to-sky-400/25 blur-3xl animate-mist-4"></div>
+      <div class="pointer-events-none fixed top-1/3 left-1/4 w-[460px] h-[460px] rounded-full bg-gradient-to-tr from-blue-500/25 via-indigo-400/20 to-violet-400/20 blur-3xl animate-mist-2"></div>
+      <div class="pointer-events-none fixed -bottom-24 -left-20 w-[540px] h-[540px] rounded-full bg-gradient-to-tr from-gold-accent/35 via-red-400/25 to-rose-500/25 blur-3xl animate-mist-1"></div>
+      <div class="pointer-events-none fixed bottom-1/4 right-1/4 w-[460px] h-[460px] rounded-full bg-gradient-to-tr from-red-500/28 via-rose-400/25 to-amber-300/20 blur-3xl animate-mist-3"></div>
+      <div class="pointer-events-none fixed top-1/4 -right-16 w-[440px] h-[440px] rounded-full bg-gradient-to-bl from-amber-300/30 via-gold-accent/25 to-teal-300/25 blur-3xl animate-mist-2"></div>
+      <div class="pointer-events-none fixed -top-16 left-1/4 w-[400px] h-[400px] rounded-full bg-gradient-to-br from-sky-300/30 via-gold-accent/25 to-rose-400/25 blur-3xl animate-mist-3"></div>
+      <div id="cp-ambient-sheen" class="pointer-events-none fixed inset-0 bg-gradient-to-tr from-transparent via-white/25 to-white/55"></div>
+    </div>
+
+
+
+
+
+
+<!-- Persistent Student Top Navigation Bar (Floating Oval) -->
+    <div class="sticky top-0 z-30 w-full px-gutter-md sm:px-gutter-xl pt-7 pb-2 pointer-events-none">
+      <header class="pointer-events-auto max-w-[1380px] mx-auto rounded-full bg-navy-brand text-on-navy border border-navy-deep shadow-[0_8px_24px_rgba(16,33,84,0.14)]">
+        <div class="px-5 sm:px-7 py-2 flex flex-wrap lg:flex-nowrap items-center justify-between gap-gutter-md">
+          <div class="flex items-center gap-gutter-sm shrink-0">
+            <a href="#home" class="inline-flex items-center gap-gutter-sm font-headline text-headline-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-accent rounded-sm">
+              <span class="material-symbols-outlined text-[22px] text-gold-accent" aria-hidden="true">school</span>
+              <span><span data-design-text-token="headline-md" class="text-on-navy">Campus</span><span data-design-text-token="headline-md" class="text-gold-accent">Pulse</span></span>
+            </a>
+          </div>
+
+          <nav aria-label="Student navigation" class="flex flex-wrap lg:flex-nowrap items-center gap-1">
+            <a href="#home" aria-current="page" class="inline-flex items-center gap-1 rounded-full bg-navy-hover text-on-navy border border-gold-accent/60 px-3 py-1.5 font-label text-label-sm whitespace-nowrap">
+              <span class="material-symbols-outlined text-[16px] text-gold-accent" aria-hidden="true">home</span>
+              <span data-design-text-token="label-sm">Home</span>
+            </a>
+            <a href="#explore-events" class="inline-flex items-center gap-1 rounded-full text-on-navy-muted px-3 py-1.5 font-label text-label-sm whitespace-nowrap transition-colors duration-state-change ease-state-change hover:bg-navy-hover hover:text-on-navy">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">explore</span>
+              <span data-design-text-token="label-sm">Explore Events</span>
+            </a>
+            <a href="#my-registrations" class="inline-flex items-center gap-1 rounded-full text-on-navy-muted px-3 py-1.5 font-label text-label-sm whitespace-nowrap transition-colors duration-state-change ease-state-change hover:bg-navy-hover hover:text-on-navy">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">confirmation_number</span>
+              <span data-design-text-token="label-sm">My Registrations</span>
+            </a>
+            <a href="#my-calendar" class="inline-flex items-center gap-1 rounded-full text-on-navy-muted px-3 py-1.5 font-label text-label-sm whitespace-nowrap transition-colors duration-state-change ease-state-change hover:bg-navy-hover hover:text-on-navy">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">calendar_month</span>
+              <span data-design-text-token="label-sm">My Calendar</span>
+            </a>
+            <a href="#submit-event-request" class="inline-flex items-center gap-1 rounded-full text-on-navy-muted px-3 py-1.5 font-label text-label-sm whitespace-nowrap transition-colors duration-state-change ease-state-change hover:bg-navy-hover hover:text-on-navy">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">post_add</span>
+              <span data-design-text-token="label-sm">Submit Request</span>
+            </a>
+            <a href="#ask-campuspulse" class="inline-flex items-center gap-1 rounded-full text-on-navy-muted px-3 py-1.5 font-label text-label-sm whitespace-nowrap transition-colors duration-state-change ease-state-change hover:bg-navy-hover hover:text-on-navy">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">auto_awesome</span>
+              <span data-design-text-token="label-sm">Ask EVA</span>
+            </a>
+          </nav>
+
+          <div class="flex items-center gap-1.5 shrink-0">
+            <div class="relative inline-flex items-center">
+              <button type="button" id="bg-style-btn" aria-expanded="false" aria-label="Appearance &amp; colors" title="Appearance &amp; colors" class="inline-flex items-center justify-center w-8 h-8 rounded-full text-on-navy-muted transition-colors duration-state-change ease-state-change hover:bg-navy-hover hover:text-on-navy">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">palette</span>
+              </button>
+              <div id="bg-style-popover" class="hidden absolute right-0 top-full mt-2 w-64 rounded-xl bg-light-surface-card border border-light-outline-variant shadow-[0_12px_32px_rgba(16,33,84,0.16)] p-3.5 z-50 text-left">
+                <div class="flex items-center justify-between gap-2 mb-2.5">
+                  <span class="inline-flex items-center gap-1.5 font-label text-label-sm text-navy-brand"><span class="material-symbols-outlined text-[16px] text-gold-accent" aria-hidden="true">palette</span>Appearance &amp; Colors</span>
+                  <button type="button" id="bg-style-close" aria-label="Close appearance options" class="text-light-on-surface-variant hover:text-light-on-surface"><span class="material-symbols-outlined text-[16px]" aria-hidden="true">close</span></button>
+                </div>
+                <div class="flex items-center justify-between gap-2 rounded-lg bg-light-surface-subtle border border-light-outline-variant px-3 py-2 mb-2.5">
+                  <span class="inline-flex items-center gap-2 font-label text-label-sm text-light-on-surface">
+                    <span class="material-symbols-outlined text-[16px] text-navy-brand" aria-hidden="true">dark_mode</span>
+                    <span>Dark Mode</span>
+                  </span>
+                  <button type="button" id="dark-mode-switch" role="switch" aria-checked="false" aria-label="Toggle dark mode" class="relative inline-flex h-5 w-9 shrink-0 items-center rounded-full bg-light-outline/50 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-accent">
+                    <span id="dark-mode-knob" class="inline-block h-4 w-4 translate-x-0.5 rounded-full bg-light-surface-card shadow transition-transform duration-150"></span>
+                  </button>
+                </div>
+                <div class="flex flex-col gap-1.5">
+                  <span class="font-label text-[11px] uppercase tracking-wider text-light-on-surface-variant px-0.5">Backdrop Color</span>
+                  <button type="button" data-bg-mode="solid" class="w-full flex items-center justify-between gap-2 rounded-lg border border-navy-brand bg-light-surface-subtle px-3 py-2 text-left transition-colors">
+                    <span class="flex items-center gap-2">
+                      <span class="w-4 h-4 rounded-full bg-[#F4F6FA] border border-light-outline shrink-0"></span>
+                      <span>
+                        <span class="block font-label text-label-sm text-light-on-surface">Classic Solid</span>
+                        <span class="block font-body text-[11px] text-light-on-surface-variant">Crisp light surface</span>
+                      </span>
+                    </span>
+                    <span data-bg-check="solid" class="material-symbols-outlined text-[16px] text-navy-brand">check_circle</span>
+                  </button>
+                  <button type="button" data-bg-mode="gradient" class="w-full flex items-center justify-between gap-2 rounded-lg border border-light-outline-variant bg-light-surface-card px-3 py-2 text-left hover:bg-light-surface-subtle transition-colors">
+                    <span class="flex items-center gap-2">
+                      <span class="w-4 h-4 rounded-full bg-gradient-to-br from-[#183178]/50 via-[#F2C51B]/60 to-[#B8141C]/40 border border-light-outline shrink-0"></span>
+                      <span>
+                        <span class="block font-label text-label-sm text-light-on-surface">Ambient Gradient</span>
+                        <span class="block font-body text-[11px] text-light-on-surface-variant">Soft multi-color wash</span>
+                      </span>
+                    </span>
+                    <span data-bg-check="gradient" class="hidden material-symbols-outlined text-[16px] text-navy-brand">check_circle</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+            <div class="relative inline-flex items-center">
+              <button type="button" id="quick-guide-btn" aria-expanded="false" aria-label="Quick guide" title="Quick guide" class="inline-flex items-center justify-center w-8 h-8 rounded-full text-on-navy-muted transition-colors duration-state-change ease-state-change hover:bg-navy-hover hover:text-on-navy">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">help</span>
+              </button>
+              <div id="quick-guide-popover" class="hidden absolute right-0 top-full mt-2 w-72 rounded-xl bg-light-surface-card border border-light-outline-variant shadow-[0_12px_32px_rgba(16,33,84,0.16)] p-4 z-50 text-left">
+                <div class="flex items-center justify-between gap-2 mb-1.5">
+                  <span class="inline-flex items-center gap-1.5 font-label text-label-sm text-navy-brand"><span class="material-symbols-outlined text-[16px] text-gold-accent" aria-hidden="true">lightbulb</span>Student Home</span>
+                  <button type="button" id="quick-guide-close" aria-label="Close guide" class="text-light-on-surface-variant hover:text-light-on-surface"><span class="material-symbols-outlined text-[16px]" aria-hidden="true">close</span></button>
+                </div>
+                <p class="font-body text-body-sm text-light-on-surface-variant mb-2.5">Your personalised campus hub showing recommended events, upcoming registrations, and approaching deadlines.</p>
+                <ul class="flex flex-col gap-1.5 font-body text-[12px] leading-[17px] text-light-on-surface"><li class="flex items-start gap-1.5"><span class="material-symbols-outlined text-[14px] text-navy-brand mt-0.5 shrink-0" aria-hidden="true">check_circle</span><span>Use the arrows or click a card to browse recommendations.</span></li><li class="flex items-start gap-1.5"><span class="material-symbols-outlined text-[14px] text-navy-brand mt-0.5 shrink-0" aria-hidden="true">check_circle</span><span>Check Register Soon! for events closing within days.</span></li></ul>
+              </div>
+            </div>
+            <a href="#notifications" aria-label="Notifications" class="relative inline-flex items-center rounded-full text-on-navy-muted justify-center w-8 h-8 font-label text-label-sm transition-colors duration-state-change ease-state-change hover:bg-navy-hover hover:text-on-navy"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">notifications</span><span class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-gold-accent ring-2 ring-navy-brand" aria-hidden="true"></span></a>
+            <a href="#settings" aria-label="Settings" class="inline-flex items-center justify-center w-8 h-8 rounded-full text-on-navy-muted transition-colors duration-state-change ease-state-change hover:bg-navy-hover hover:text-on-navy">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">settings</span>
+            </a>
+            <div class="relative">
+              <button type="button" id="profile-menu-btn" aria-expanded="false" class="inline-flex items-center gap-1.5 rounded-full bg-navy-deep border border-navy-hover pl-1 pr-2.5 py-1 hover:bg-navy-hover transition-colors duration-state-change ease-state-change">
+                <span class="w-6 h-6 rounded-full bg-gold-accent text-on-gold inline-flex items-center justify-center font-label text-[11px]">AH</span>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-navy hidden xl:inline whitespace-nowrap">Aiman Hakim</span>
+                <span class="material-symbols-outlined text-[15px] text-on-navy-muted" aria-hidden="true">expand_more</span>
+              </button>
+              <div id="profile-dropdown" class="hidden absolute right-0 mt-2 w-48 rounded-xl bg-light-surface-card border border-light-outline-variant shadow-[0_12px_32px_rgba(16,33,84,0.14)] py-1.5 z-40">
+                <a href="#my-profile" class="flex items-center gap-2 px-3.5 py-2 font-body text-body-sm text-light-on-surface hover:bg-light-surface-card"><span class="material-symbols-outlined text-[16px]" aria-hidden="true">person</span>My Profile</a>
+                <a href="#settings" class="flex items-center gap-2 px-3.5 py-2 font-body text-body-sm text-light-on-surface hover:bg-light-surface-card"><span class="material-symbols-outlined text-[16px]" aria-hidden="true">settings</span>Settings</a>
+                <a href="#change-password" class="flex items-center gap-2 px-3.5 py-2 font-body text-body-sm text-light-on-surface hover:bg-light-surface-card"><span class="material-symbols-outlined text-[16px]" aria-hidden="true">lock</span>Change Password</a>
+                <div class="my-1 border-t border-light-outline-variant"></div>
+                <button type="button" class="w-full text-left flex items-center gap-2 px-3.5 py-2 font-body text-body-sm text-hibiscus-red hover:bg-hibiscus-bg"><span class="material-symbols-outlined text-[16px]" aria-hidden="true">logout</span>Log Out</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </header>
+    </div>
+
+    <!-- Main Workspace -->
+    <div class="relative z-10 flex-1 flex flex-col min-w-0">
+
+      <!-- Web Path / Breadcrumb -->
+      <div class="px-gutter-lg sm:px-page-pad pt-2 pb-0">
+        <div class="max-w-[1320px] mx-auto flex flex-wrap items-center justify-between gap-gutter-md">
+          <nav aria-label="Breadcrumb" class="flex items-center gap-1.5 font-label text-label-sm text-light-on-surface-variant">
+            <span data-design-text-token="label-sm">Student</span>
+            <span class="material-symbols-outlined text-[14px]" aria-hidden="true">chevron_right</span>
+            <span data-design-text-token="label-sm" class="text-navy-brand font-medium">Home</span>
+          </nav>
+        </div>
+      </div>
+
+      <!-- Main Content -->
+      <main class="flex-1 p-gutter-lg sm:p-page-pad flex flex-col gap-7 max-w-[1320px] w-full mx-auto">
+
+        <!-- Row 1: Welcome Section -->
+        <section aria-label="Welcome" class="flex flex-wrap items-center justify-between gap-gutter-md">
+          <div>
+            <h2 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-light-on-surface">Welcome back, Aiman Hakim!</h2>
+            
+          </div>
+        </section>
+
+        <!-- Row 5: Recommended for You -->
+        <section aria-label="Recommended for you" class="flex flex-col gap-4">
+          <div class="flex flex-wrap items-center justify-between gap-gutter-md">
+            <div>
+              <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface">Recommended for You</h2>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Matched to your selected interests: Workshop, Competition, Career</p>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <div class="inline-flex items-center gap-1.5 mr-1">
+                <button type="button" id="rec-prev" aria-label="Previous recommendation" class="w-9 h-9 rounded-full border border-light-outline-variant bg-light-surface-card text-navy-brand shadow-sm inline-flex items-center justify-center transition-all duration-state-change hover:bg-navy-brand hover:text-on-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-accent">
+                  <span class="material-symbols-outlined text-[20px]" aria-hidden="true">chevron_left</span>
+                </button>
+                <span id="rec-counter" class="px-2 font-label text-label-sm text-light-on-surface-variant tabular-nums">1 / 5</span>
+                <button type="button" id="rec-next" aria-label="Next recommendation" class="w-9 h-9 rounded-full border border-light-outline-variant bg-light-surface-card text-navy-brand shadow-sm inline-flex items-center justify-center transition-all duration-state-change hover:bg-navy-brand hover:text-on-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-accent">
+                  <span class="material-symbols-outlined text-[20px]" aria-hidden="true">chevron_right</span>
+                </button>
+              </div>
+              <a href="#explore-events" class="rounded-lg border border-light-outline-variant bg-light-surface-card px-4 py-2 font-label text-label-sm text-navy-brand hover:bg-light-surface-subtle shrink-0">View All Events</a>
+            </div>
+          </div>
+          <div id="rec-track" class="flex gap-6 overflow-x-auto scroll-smooth snap-x snap-mandatory py-6 px-[calc(50%-160px)] sm:px-[calc(50%-195px)] lg:px-[calc(50%-210px)] [scrollbar-width:none] [-ms-overflow-style:none] [&amp;::-webkit-scrollbar]:hidden">
+            <article data-rec-card data-index="0" class="w-[320px] sm:w-[390px] lg:w-[420px] flex-shrink-0 snap-center rounded-xl bg-light-surface-card border-2 border-gold-accent ring-2 ring-gold-accent/70 shadow-[0_12px_32px_rgba(24,49,120,0.14)] overflow-hidden flex flex-col justify-between scale-[1.06] z-10 opacity-100 transition-all duration-300 ease-out cursor-pointer">
+              <div>
+                <div class="h-36 bg-navy-brand p-5 flex items-start justify-between">
+                  <span class="rounded-full bg-purple-50 text-purple-700 px-3 py-1 font-label text-label-sm">Workshop</span>
+                  <span class="material-symbols-outlined text-[34px] text-gold-accent" aria-hidden="true">code</span>
+                </div>
+                <div class="p-6 flex flex-col gap-1.5">
+                  <h3 class="font-body text-[18px] leading-[24px] font-semibold text-light-on-surface">Python &amp; Applied AI Workshop</h3>
+                  <p class="font-body text-body-md text-light-on-surface-variant">PEKOM</p>
+                  <p class="font-body text-body-md text-light-on-surface-variant">Dec 15, 2026</p>
+                  <p class="font-body text-body-md text-light-on-surface-variant">2:00 PM</p>
+                  <p class="font-body text-body-md text-light-on-surface-variant">FSKTM Makmal Mikro 2</p>
+                </div>
+              </div>
+              <div class="px-6 pb-6 pt-4 border-t border-light-outline-variant flex items-center justify-between gap-2">
+                <div class="font-label text-label-md tabular-nums"><span class="text-success-green">Free</span> · <span class="text-light-on-surface-variant">12 seats left</span></div>
+                <a href="#event-details" class="rounded-lg bg-navy-brand text-on-navy px-4 py-2 font-label text-label-sm hover:bg-navy-hover">View Details</a>
+              </div>
+            </article>
+
+            <article data-rec-card data-index="1" class="w-[320px] sm:w-[390px] lg:w-[420px] flex-shrink-0 snap-center rounded-xl bg-light-surface-card border border-light-outline-variant shadow-[0_2px_10px_rgba(16,33,84,0.04)] overflow-hidden flex flex-col justify-between scale-[0.92] opacity-75 hover:opacity-95 transition-all duration-300 ease-out cursor-pointer">
+              <div>
+                <div class="h-36 bg-navy-deep p-5 flex items-start justify-between">
+                  <span class="rounded-full bg-orange-50 text-orange-700 px-3 py-1 font-label text-label-sm">Competition</span>
+                  <span class="material-symbols-outlined text-[34px] text-gold-accent" aria-hidden="true">emoji_events</span>
+                </div>
+                <div class="p-6 flex flex-col gap-1.5">
+                  <h3 class="font-body text-[18px] leading-[24px] font-semibold text-light-on-surface">UM Hackathon 2026</h3>
+                  <p class="font-body text-body-md text-light-on-surface-variant">PEKOM</p>
+                  <p class="font-body text-body-md text-light-on-surface-variant">Dec 08, 2026</p>
+                  <p class="font-body text-body-md text-light-on-surface-variant">9:00 AM</p>
+                  <p class="font-body text-body-md text-light-on-surface-variant">FSKTM Dewan Kuliah 1</p>
+                </div>
+              </div>
+              <div class="px-6 pb-6 pt-4 border-t border-light-outline-variant flex items-center justify-between gap-2">
+                <div class="font-label text-label-md tabular-nums"><span class="text-navy-brand">RM 20</span> · <span class="text-light-on-surface-variant">10 seats left</span></div>
+                <a href="#event-details" class="rounded-lg bg-navy-brand text-on-navy px-4 py-2 font-label text-label-sm hover:bg-navy-hover">View Details</a>
+              </div>
+            </article>
+
+            <article data-rec-card data-index="2" class="w-[320px] sm:w-[390px] lg:w-[420px] flex-shrink-0 snap-center rounded-xl bg-light-surface-card border border-light-outline-variant shadow-[0_2px_10px_rgba(16,33,84,0.04)] overflow-hidden flex flex-col justify-between scale-[0.92] opacity-75 hover:opacity-95 transition-all duration-300 ease-out cursor-pointer">
+              <div>
+                <div class="h-36 bg-navy-hover p-5 flex items-start justify-between">
+                  <span class="rounded-full bg-teal-50 text-teal-700 px-3 py-1 font-label text-label-sm">Career</span>
+                  <span class="material-symbols-outlined text-[34px] text-gold-accent" aria-hidden="true">work</span>
+                </div>
+                <div class="p-6 flex flex-col gap-1.5">
+                  <h3 class="font-body text-[18px] leading-[24px] font-semibold text-light-on-surface">Tech Resume &amp; Interview Clinic</h3>
+                  <p class="font-body text-body-md text-light-on-surface-variant">UM Career Centre</p>
+                  <p class="font-body text-body-md text-light-on-surface-variant">Dec 12, 2026</p>
+                  <p class="font-body text-body-md text-light-on-surface-variant">10:00 AM</p>
+                  <p class="font-body text-body-md text-light-on-surface-variant">Perdanasiswa Auditorium</p>
+                </div>
+              </div>
+              <div class="px-6 pb-6 pt-4 border-t border-light-outline-variant flex items-center justify-between gap-2">
+                <div class="font-label text-label-md tabular-nums"><span class="text-success-green">Free</span> · <span class="text-light-on-surface-variant">8 seats left</span></div>
+                <a href="#event-details" class="rounded-lg bg-navy-brand text-on-navy px-4 py-2 font-label text-label-sm hover:bg-navy-hover">View Details</a>
+              </div>
+            </article>
+
+            <article data-rec-card data-index="3" class="w-[320px] sm:w-[390px] lg:w-[420px] flex-shrink-0 snap-center rounded-xl bg-light-surface-card border border-light-outline-variant shadow-[0_2px_10px_rgba(16,33,84,0.04)] overflow-hidden flex flex-col justify-between scale-[0.92] opacity-75 hover:opacity-95 transition-all duration-300 ease-out cursor-pointer">
+              <div>
+                <div class="h-36 bg-navy-brand p-5 flex items-start justify-between">
+                  <span class="rounded-full bg-sky-50 text-sky-700 px-3 py-1 font-label text-label-sm">Academic Talk</span>
+                  <span class="material-symbols-outlined text-[34px] text-gold-accent" aria-hidden="true">psychology</span>
+                </div>
+                <div class="p-6 flex flex-col gap-1.5">
+                  <h3 class="font-body text-[18px] leading-[24px] font-semibold text-light-on-surface">AI Ethics &amp; Society Colloquium</h3>
+                  <p class="font-body text-body-md text-light-on-surface-variant">FSKTM</p>
+                  <p class="font-body text-body-md text-light-on-surface-variant">Dec 17, 2026</p>
+                  <p class="font-body text-body-md text-light-on-surface-variant">3:00 PM</p>
+                  <p class="font-body text-body-md text-light-on-surface-variant">FSKTM Auditorium</p>
+                </div>
+              </div>
+              <div class="px-6 pb-6 pt-4 border-t border-light-outline-variant flex items-center justify-between gap-2">
+                <div class="font-label text-label-md tabular-nums"><span class="text-success-green">Free</span> · <span class="text-light-on-surface-variant">24 seats left</span></div>
+                <a href="#event-details" class="rounded-lg bg-navy-brand text-on-navy px-4 py-2 font-label text-label-sm hover:bg-navy-hover">View Details</a>
+              </div>
+            </article>
+
+            <article data-rec-card data-index="4" class="w-[320px] sm:w-[390px] lg:w-[420px] flex-shrink-0 snap-center rounded-xl bg-light-surface-card border border-light-outline-variant shadow-[0_2px_10px_rgba(16,33,84,0.04)] overflow-hidden flex flex-col justify-between scale-[0.92] opacity-75 hover:opacity-95 transition-all duration-300 ease-out cursor-pointer">
+              <div>
+                <div class="h-36 bg-navy-deep p-5 flex items-start justify-between">
+                  <span class="rounded-full bg-purple-50 text-purple-700 px-3 py-1 font-label text-label-sm">Workshop</span>
+                  <span class="material-symbols-outlined text-[34px] text-gold-accent" aria-hidden="true">design_services</span>
+                </div>
+                <div class="p-6 flex flex-col gap-1.5">
+                  <h3 class="font-body text-[18px] leading-[24px] font-semibold text-light-on-surface">UI/UX Design Sprint 2026</h3>
+                  <p class="font-body text-body-md text-light-on-surface-variant">Google DSC UM</p>
+                  <p class="font-body text-body-md text-light-on-surface-variant">Dec 19, 2026</p>
+                  <p class="font-body text-body-md text-light-on-surface-variant">10:00 AM</p>
+                  <p class="font-body text-body-md text-light-on-surface-variant">Cube Innovation Lab</p>
+                </div>
+              </div>
+              <div class="px-6 pb-6 pt-4 border-t border-light-outline-variant flex items-center justify-between gap-2">
+                <div class="font-label text-label-md tabular-nums"><span class="text-success-green">Free</span> · <span class="text-light-on-surface-variant">6 seats left</span></div>
+                <a href="#event-details" class="rounded-lg bg-navy-brand text-on-navy px-4 py-2 font-label text-label-sm hover:bg-navy-hover">View Details</a>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <!-- Row 6 & Row 7: Your Upcoming Events + Register Soon! -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-7 items-stretch">
+          <!-- Row 6: Your Upcoming Events -->
+          <section aria-label="Your upcoming events" class="lg:col-span-7 rounded-xl bg-light-surface-card border border-light-outline-variant shadow-[0_2px_10px_rgba(16,33,84,0.04)] p-7 flex flex-col gap-5">
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface">Your Upcoming Events</h2>
+              <a href="#my-calendar" class="font-label text-label-md text-navy-brand hover:underline">View My Calendar</a>
+            </div>
+            <div class="flex flex-col divide-y divide-light-outline-variant flex-1 justify-center">
+              <div class="py-5 first:pt-1 flex flex-wrap items-center justify-between gap-gutter-md">
+                <div>
+                  <h3 class="font-body text-[18px] leading-[24px] font-semibold text-light-on-surface">Coding Night 2.0</h3>
+                  <div class="font-body text-body-md text-light-on-surface-variant mt-1 flex flex-col gap-0.5">
+                    <p>PEKOM</p>
+                    <p>Dec 04, 2026</p>
+                    <p>8:00 PM</p>
+                    <p>DK1 FSKTM</p>
+                  </div>
+                  <div class="flex items-center gap-2.5 mt-2">
+                    <span class="rounded-full bg-light-surface-subtle text-navy-brand px-3 py-1 font-label text-label-sm tabular-nums">Starts in 1 day</span>
+                    <span class="inline-flex items-center gap-1 font-label text-label-sm text-success-green"><span class="material-symbols-outlined text-[15px]" aria-hidden="true">notifications_active</span>1 day before</span>
+                  </div>
+                </div>
+                <a href="#event-details" class="rounded-lg border border-light-outline-variant bg-light-surface-card px-4 py-2 font-label text-label-sm text-navy-brand hover:bg-light-surface-subtle">View Details</a>
+              </div>
+
+              <div class="py-5 last:pb-1 flex flex-wrap items-center justify-between gap-gutter-md">
+                <div>
+                  <h3 class="font-body text-[18px] leading-[24px] font-semibold text-light-on-surface">PEKOM Industry Night</h3>
+                  <div class="font-body text-body-md text-light-on-surface-variant mt-1 flex flex-col gap-0.5">
+                    <p>PEKOM</p>
+                    <p>Dec 22, 2026</p>
+                    <p>7:30 PM</p>
+                    <p>Dewan Tunku Canselor</p>
+                  </div>
+                  <div class="flex items-center gap-2.5 mt-2">
+                    <span class="rounded-full bg-light-surface-subtle text-navy-brand px-3 py-1 font-label text-label-sm tabular-nums">Starts in 19 days</span>
+                    <span class="inline-flex items-center gap-1 font-label text-label-sm text-success-green"><span class="material-symbols-outlined text-[15px]" aria-hidden="true">notifications_active</span>1 hour before</span>
+                  </div>
+                </div>
+                <a href="#event-details" class="rounded-lg border border-light-outline-variant bg-light-surface-card px-4 py-2 font-label text-label-sm text-navy-brand hover:bg-light-surface-subtle">View Details</a>
+              </div>
+            </div>
+          </section>
+
+          <!-- Row 7: Register Soon! -->
+          <section aria-label="Register Soon!" class="lg:col-span-5 rounded-xl bg-light-surface-card border border-light-outline-variant shadow-[0_2px_10px_rgba(16,33,84,0.04)] p-7 flex flex-col gap-5">
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface">Register Soon!</h2>
+              <span class="rounded-full bg-gold-soft text-on-gold px-3 py-1 font-label text-label-sm">Approaching Deadlines</span>
+            </div>
+            <div class="flex flex-col gap-4 flex-1 justify-center">
+              <div class="rounded-xl bg-gold-soft/55 border border-gold-accent/45 p-5 flex items-center justify-between gap-gutter-md">
+                <div>
+                  <h3 class="font-label text-[16px] leading-[22px] font-semibold text-light-on-surface">UM Hackathon 2026</h3>
+                  <p class="font-body text-body-md text-light-on-surface-variant tabular-nums mt-1">Closes Dec 05 · 2 days left · 10 seats · RM 20</p>
+                </div>
+                <a href="#event-details" class="rounded-lg bg-navy-brand text-on-navy px-4 py-2 font-label text-label-sm shrink-0 hover:bg-navy-hover">View Details</a>
+              </div>
+              <div class="rounded-xl bg-gold-soft/55 border border-gold-accent/45 p-5 flex items-center justify-between gap-gutter-md">
+                <div>
+                  <h3 class="font-label text-[16px] leading-[22px] font-semibold text-light-on-surface">Inter-College Futsal Cup</h3>
+                  <p class="font-body text-body-md text-light-on-surface-variant tabular-nums mt-1">Closes Dec 06 · 3 days left · 4 seats · Free</p>
+                </div>
+                <a href="#event-details" class="rounded-lg bg-navy-brand text-on-navy px-4 py-2 font-label text-label-sm shrink-0 hover:bg-navy-hover">View Details</a>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <!-- Row 8: AI Assistant Shortcut -->
+        <section aria-label="AI Assistant Shortcut" class="rounded-xl bg-light-surface-card border border-light-outline-variant shadow-[0_2px_10px_rgba(16,33,84,0.04)] p-card-pad shadow-[0_4px_16px_rgba(24,49,120,0.04)] flex flex-col lg:flex-row lg:items-center justify-between gap-gutter-lg">
+          <div class="flex items-start gap-gutter-md">
+            <span class="w-11 h-11 rounded-xl bg-gold-soft text-on-gold inline-flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[24px]" aria-hidden="true">smart_toy</span>
+            </span>
+            <div class="flex flex-col gap-gutter-xs">
+              <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface">Need help finding an event?</h2>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Ask EVA, your Event Virtual Assistant, about upcoming workshops, deadlines, fees, or events matching your interests.</p>
+              <div class="flex flex-wrap gap-1.5 mt-1">
+                <a href="#ask-campuspulse" class="rounded-full bg-light-surface-subtle border border-light-outline-variant px-3 py-1 font-label text-label-sm text-navy-brand hover:bg-light-outline-variant/40">What events are happening this week?</a>
+                <a href="#ask-campuspulse" class="rounded-full bg-light-surface-subtle border border-light-outline-variant px-3 py-1 font-label text-label-sm text-navy-brand hover:bg-light-outline-variant/40">Are there any free workshops?</a>
+                <a href="#ask-campuspulse" class="rounded-full bg-light-surface-subtle border border-light-outline-variant px-3 py-1 font-label text-label-sm text-navy-brand hover:bg-light-outline-variant/40">Which events are suitable for my interests?</a>
+              </div>
+            </div>
+          </div>
+          <a href="#ask-campuspulse" class="inline-flex items-center gap-2 rounded-lg bg-gold-accent text-on-gold px-4 py-2.5 font-label text-label-md hover:bg-gold-hover shrink-0">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">auto_awesome</span>
+            <span>Ask EVA</span>
+          </a>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var btn = document.getElementById('profile-menu-btn');
+      var menu = document.getElementById('profile-dropdown');
+      btn.addEventListener('click', function () {
+        var open = menu.classList.toggle('hidden');
+        btn.setAttribute('aria-expanded', !open ? 'true' : 'false');
+      });
+
+      var track = document.getElementById('rec-track');
+      var prevBtn = document.getElementById('rec-prev');
+      var nextBtn = document.getElementById('rec-next');
+      var counterEl = document.getElementById('rec-counter');
+      var cards = track ? Array.prototype.slice.call(track.querySelectorAll('[data-rec-card]')) : [];
+      var activeIndex = 0;
+
+      var activeClasses = ['bg-light-surface-card', 'border-2', 'border-gold-accent', 'ring-2', 'ring-gold-accent/70', 'shadow-[0_12px_32px_rgba(24,49,120,0.14)]', 'scale-[1.06]', 'z-10', 'opacity-100'];
+      var inactiveClasses = ['bg-light-surface-card', 'border', 'border-light-outline-variant', 'shadow-[0_2px_10px_rgba(16,33,84,0.04)]', 'scale-[0.92]', 'opacity-75', 'hover:opacity-95'];
+      var programmaticTimer = null;
+      var isProgrammaticScroll = false;
+      var scrollRaf = null;
+
+      function applyHighlight(nextIdx) {
+        if (!cards.length) return;
+        activeIndex = (nextIdx + cards.length) % cards.length;
+        cards.forEach(function (card, idx) {
+          var isActive = idx === activeIndex;
+          activeClasses.forEach(function (cls) { card.classList.toggle(cls, isActive); });
+          inactiveClasses.forEach(function (cls) { card.classList.toggle(cls, !isActive); });
+          card.setAttribute('aria-current', isActive ? 'true' : 'false');
+        });
+        if (counterEl) {
+          counterEl.textContent = (activeIndex + 1) + ' / ' + cards.length;
+        }
+      }
+
+      function centerCard(card, smooth) {
+        if (!track || !card) return;
+        if (smooth) {
+          isProgrammaticScroll = true;
+          clearTimeout(programmaticTimer);
+          programmaticTimer = setTimeout(function () {
+            isProgrammaticScroll = false;
+          }, 450);
+        }
+        var targetLeft = card.offsetLeft - (track.clientWidth - card.offsetWidth) / 2;
+        track.scrollTo({
+          left: Math.max(0, targetLeft),
+          behavior: smooth ? 'smooth' : 'auto'
+        });
+      }
+
+      function setActiveCard(nextIdx, smooth) {
+        applyHighlight(nextIdx);
+        centerCard(cards[activeIndex], smooth);
+      }
+
+      function syncCenteredCard() {
+        if (!track || !cards.length || isProgrammaticScroll) return;
+        var viewportCenter = track.scrollLeft + track.clientWidth / 2;
+        var closestIdx = activeIndex;
+        var minDist = Infinity;
+        cards.forEach(function (card, idx) {
+          var cardCenter = card.offsetLeft + card.offsetWidth / 2;
+          var dist = Math.abs(cardCenter - viewportCenter);
+          if (dist < minDist) {
+            minDist = dist;
+            closestIdx = idx;
+          }
+        });
+        if (closestIdx !== activeIndex) {
+          applyHighlight(closestIdx);
+        }
+      }
+
+      if (track) {
+        track.addEventListener('scroll', function () {
+          if (scrollRaf) return;
+          scrollRaf = requestAnimationFrame(function () {
+            scrollRaf = null;
+            syncCenteredCard();
+          });
+        }, { passive: true });
+      }
+
+      if (prevBtn) {
+        prevBtn.addEventListener('click', function () {
+          setActiveCard(activeIndex - 1, true);
+        });
+      }
+      if (nextBtn) {
+        nextBtn.addEventListener('click', function () {
+          setActiveCard(activeIndex + 1, true);
+        });
+      }
+      cards.forEach(function (card, idx) {
+        card.addEventListener('click', function (e) {
+          if (e.target && e.target.closest('a')) return;
+          setActiveCard(idx, true);
+        });
+      });
+
+      setActiveCard(0, false);
+    })();
+  </script>
+  <script id="cp-bg-style-script">
+    (function () {
+      var bgBtn = document.getElementById('bg-style-btn');
+      var bgPop = document.getElementById('bg-style-popover');
+      var bgClose = document.getElementById('bg-style-close');
+      var modeBtns = document.querySelectorAll('[data-bg-mode]');
+      var darkSwitch = document.getElementById('dark-mode-switch');
+      var darkKnob = document.getElementById('dark-mode-knob');
+
+      function applyDarkMode(isDark) {
+        document.documentElement.classList.toggle('dark', isDark);
+        if (darkSwitch) {
+          darkSwitch.setAttribute('aria-checked', String(isDark));
+          darkSwitch.classList.toggle('bg-navy-brand', isDark);
+          darkSwitch.classList.toggle('bg-light-outline/50', !isDark);
+        }
+        if (darkKnob) {
+          darkKnob.classList.toggle('translate-x-4', isDark);
+          darkKnob.classList.toggle('translate-x-0.5', !isDark);
+        }
+        try { localStorage.setItem('cp-theme-mode', isDark ? 'dark' : 'light'); } catch (e) {}
+      }
+
+      function applyBgMode(mode) {
+        var isGradient = mode === 'gradient';
+        document.body.classList.toggle('cp-gradient-bg', isGradient);
+        modeBtns.forEach(function (b) {
+          var m = b.getAttribute('data-bg-mode');
+          var active = m === mode;
+          b.classList.toggle('border-navy-brand', active);
+          b.classList.toggle('bg-light-surface-subtle', active);
+          b.classList.toggle('border-light-outline-variant', !active);
+          b.classList.toggle('bg-light-surface-card', !active);
+          var chk = b.querySelector('[data-bg-check]');
+          if (chk) chk.classList.toggle('hidden', !active);
+        });
+        if (bgBtn) {
+          bgBtn.classList.toggle('text-gold-accent', isGradient);
+          bgBtn.classList.toggle('text-on-navy-muted', !isGradient);
+        }
+        try { localStorage.setItem('cp-bg-style', mode); } catch (e) {}
+      }
+
+      var savedDark = false;
+      try { savedDark = localStorage.getItem('cp-theme-mode') === 'dark'; } catch (e) {}
+      applyDarkMode(savedDark);
+
+      var savedMode = 'gradient';
+      try { savedMode = localStorage.getItem('cp-bg-style') || 'gradient'; } catch (e) {}
+      applyBgMode(savedMode);
+
+      if (darkSwitch) {
+        darkSwitch.addEventListener('click', function (e) {
+          e.stopPropagation();
+          applyDarkMode(!document.documentElement.classList.contains('dark'));
+        });
+      }
+
+      if (bgBtn && bgPop) {
+        bgBtn.addEventListener('click', function (e) {
+          e.stopPropagation();
+          var qgPop = document.getElementById('quick-guide-popover');
+          var pMenu = document.getElementById('profile-dropdown');
+          if (qgPop) qgPop.classList.add('hidden');
+          if (pMenu) { pMenu.classList.add('hidden'); pMenu.classList.remove('cp-domino-open'); }
+          var willOpen = bgPop.classList.contains('hidden');
+          bgPop.classList.toggle('hidden', !willOpen);
+          bgBtn.setAttribute('aria-expanded', String(willOpen));
+        });
+      }
+      if (bgClose && bgPop) {
+        bgClose.addEventListener('click', function (e) {
+          e.stopPropagation();
+          bgPop.classList.add('hidden');
+          if (bgBtn) bgBtn.setAttribute('aria-expanded', 'false');
+        });
+      }
+      modeBtns.forEach(function (b) {
+        b.addEventListener('click', function (e) {
+          e.stopPropagation();
+          applyBgMode(b.getAttribute('data-bg-mode'));
+        });
+      });
+      document.addEventListener('click', function () {
+        if (bgPop && !bgPop.classList.contains('hidden')) {
+          bgPop.classList.add('hidden');
+          if (bgBtn) bgBtn.setAttribute('aria-expanded', 'false');
+        }
+      });
+    })();
+  </script>
+  <script>
+    (function () {
+      var isScrolled = false;
+      function syncHeaderScroll() {
+        var y = window.scrollY || window.pageYOffset || document.documentElement.scrollTop || 0;
+        var next = isScrolled ? y > 4 : y > 12;
+        if (next !== isScrolled) {
+          isScrolled = next;
+          document.body.classList.toggle('cp-header-scrolled', isScrolled);
+        }
+      }
+      window.addEventListener('scroll', syncHeaderScroll, { passive: true });
+      syncHeaderScroll();
+    })();
+  </script>
+
+
+</body></html>

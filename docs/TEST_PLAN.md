@@ -368,6 +368,18 @@ Browser verification (Playwright over the live server, real data files):
 
 Full regression after the V3 integration: P3 47/47, P4 38/38, P5.5 25/25, 6A 37/37, 6B 53/53, 6C 51/51, 6D 32/32, P7 24/24, P8 26/26, 9V3 15/15, 5B live ILMU SUCCESS.
 
+V3 layout fixes (9 Dec 2026): Phase9V3Test passed 15/15. Browser verification of the upcoming-event dividers, appearance switch, and request fields in solid and gradient dark mode is pending.
+
+V3 settings, calendar, and EVA fixes (9 Dec 2026): Phase6BTest passed 54/54, including greeting, factual question, explicit recommendation, and chat history coverage. Phase9V3Test passed 15/15, Phase5CTest passed 42/42, and Phase6CTest passed 51/51. Browser verification of the light gradient, Settings and header synchronization, and calendar highlight is pending because headless Chrome could not launch in the sandbox.
+
+V3 request confirmation and EVA follow-up (9 Dec 2026): Phase6BTest passed 54/54, including introductions, opted-out questions and the recommendation flag. Phase8StudentTest passed 26/26. Browser verification of the form banner and dark-mode composer is pending.
+
+EVA greeting display (9 Dec 2026): Check a fresh `hello` and a restored `hello` with an older event-filled answer. Both should display only the short greeting. Frontend source check passed. Browser verification is pending.
+
+EVA date context (9 Dec 2026): The live ILMU connection check returned HTTP 200 for `ilmu-glm-5.3`. Phase5_5Test passed 26/26, including the Sunday boundary. Phase5CTest passed 43/43, including the campus date and week in the prompt. Phase6BTest passed 54/54.
+
+EVA weekly cards (9 Dec 2026): Phase6BTest passed 55/55, including the exact request `list all events for this week`. Phase5_5Test passed 26/26. Browser verification of the card layout is pending.
+
 **Student Onboarding v2 verification (5 Dec 2026)**
 
 - Edge at 1440 × 1024 rendered and visually compared all five reference states. Edge at 390 × 844 rendered all five without horizontal overflow and passed keyboard validation and dark-mode checks.
@@ -392,3 +404,11 @@ Full regression after the V3 integration: P3 47/47, P4 38/38, P5.5 25/25, 6A 37/
 - Compared all ten Club Admin pages with the rendered reference HTML in Edge at 1440 × 1024.
 - Tested immediate student visibility, same-club and cross-club permissions, manual enrollment, duplicate rejection, participant removal, CSV and ICS downloads, rescheduling and student conflicts, cancellation, hard deletion, moderation, analytics, EVA fallback, profile and settings.
 - Started a second server from the isolated files and verified shared club profile, theme, inbox read state, cancelled event history, student notices and calendar. Verified System Admin can reassign a Club Admin.
+
+## Supplied design integration verification (9 Dec 2026)
+
+- Java 25 compiled all sources. The 11 offline Java suites passed 453 checks in total. Phase 6C passed 55/55 and Phase 6D passed 36/36, including appearance validation, role and account isolation, legacy defaults and restart persistence.
+- The live ILMU connection check returned HTTP 200 for `ilmu-glm-5.3`. The automated offline AI checks exercised unavailable-service and malformed-response fallbacks.
+- Edge rendered 29 role screen URLs and both login states without page exceptions or missing CSS, JavaScript or font assets in the smoke run. Verified login submission, Quick Setup skip confirmation and cancellation, Explore grid and list, administrator submenu navigation and dark mode, both administrator background modes and reload persistence, and the narrow login and administrator viewports.
+- Captured both login states and 29 role screen states beside their source HTML at 1440 × 1024. The login card widths matched at 380 px. Screenshot review identified spacing and header differences, which were corrected in the login and System Admin shell. Exhaustive visual parity across all states and interaction-by-interaction verification remain open.
+- The live text data matches the pre-migration backup byte for byte. Appearance writes and restarts were tested with isolated data.

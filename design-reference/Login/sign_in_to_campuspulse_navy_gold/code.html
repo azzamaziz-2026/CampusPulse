@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CampusPulse — Sign In</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">
+    globalThis.tailwind = globalThis.tailwind || {};
+    globalThis.tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            'navy-brand': '#183178',
+            'navy-deep': '#102154',
+            'on-navy': '#FFFFFF',
+            'on-navy-muted': '#C8D3EC',
+            'gold-accent': '#F2C51B',
+            'gold-hover': '#E0B410',
+            'on-gold': '#13234E',
+            'light-surface': '#F4F6FA',
+            'light-surface-card': '#FFFFFF',
+            'light-surface-subtle': '#EEF2F8',
+            'light-on-surface': '#13234E',
+            'light-on-surface-variant': '#52607D',
+            'light-outline': '#8A96B0',
+            'light-outline-variant': '#D6DCE8',
+            'dark-surface': '#0D1324',
+            'dark-surface-card': '#151D33',
+            'dark-surface-subtle': '#1D2742',
+            'dark-on-surface': '#EDF1FA',
+            'dark-on-surface-variant': '#A7B4CE',
+            'dark-outline': '#6E7C9B',
+            'dark-outline-variant': '#2A3657'
+          },
+          borderRadius: {
+            'sm': '6px',
+            'DEFAULT': '8px',
+            'md': '10px',
+            'lg': '12px',
+            'xl': '16px',
+            'full': '9999px'
+          },
+          spacing: {
+            'gutter-xs': '4px',
+            'gutter-sm': '8px',
+            'gutter-md': '12px',
+            'gutter-lg': '16px',
+            'gutter-xl': '24px',
+            'card-pad': '36px',
+            'panel-pad': '56px'
+          },
+          fontFamily: {
+            'headline': ['"Playfair Display"', 'Georgia', 'serif'],
+            'body': ['"Inter"', 'sans-serif'],
+            'label': ['"Inter"', 'sans-serif']
+          },
+          fontSize: {
+            'display-lg': ['44px', { lineHeight: '50px', letterSpacing: '-0.6px', fontWeight: '700' }],
+            'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.4px', fontWeight: '700' }],
+            'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.3px', fontWeight: '700' }],
+            'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '-0.2px', fontWeight: '700' }],
+            'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+            'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+            'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+            'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+            'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+            'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }]
+          },
+          transitionDuration: {
+            'state-change': '150ms'
+          },
+          transitionTimingFunction: {
+            'state-change': 'ease-out'
+          }
+        }
+      }
+    };
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    @keyframes campus-marquee {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+    .animate-campus-marquee {
+      display: flex;
+      width: max-content;
+      animation: campus-marquee 18s linear infinite;
+      will-change: transform;
+    }
+      /* global-button-pop */
+    button:not(:disabled):not([aria-disabled="true"]),
+    [role="button"]:not([aria-disabled="true"]),
+    a[class*="bg-"]:not(nav a),
+    a[class*="border-"]:not(nav a) {
+      transition: transform 150ms ease-out, translate 150ms ease-out, scale 150ms ease-out, box-shadow 150ms ease-out, background-color 150ms ease-out, border-color 150ms ease-out, color 150ms ease-out;
+    }
+    button:not(:disabled):not([aria-disabled="true"]):hover,
+    [role="button"]:not([aria-disabled="true"]):hover,
+    a[class*="bg-"]:not(nav a):hover,
+    a[class*="border-"]:not(nav a):hover {
+      translate: 0 -2px;
+      scale: 1.03;
+      box-shadow: 0 6px 16px rgba(24, 49, 120, 0.16);
+    }
+    button:not(:disabled):not([aria-disabled="true"]):active,
+    [role="button"]:not([aria-disabled="true"]):active,
+    a[class*="bg-"]:not(nav a):active,
+    a[class*="border-"]:not(nav a):active {
+      translate: 0 0;
+      scale: 1;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      button:not(:disabled):not([aria-disabled="true"]):hover,
+      [role="button"]:not([aria-disabled="true"]):hover,
+      a[class*="bg-"]:not(nav a):hover,
+      a[class*="border-"]:not(nav a):hover {
+        translate: none;
+        scale: none;
+      }
+    }
+</style>
+</head>
+<body class="bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-body antialiased overflow-hidden">
+  <div class="h-dvh w-full flex flex-col overflow-hidden">
+
+    <!-- Full-Width Clean Surface + Centered Frosted Glass Card -->
+    <main class="relative overflow-hidden flex-1 w-full bg-gradient-to-br from-[#EAF0FB] via-[#F4F6FA] to-[#FDF6DF] dark:from-[#0B1226] dark:via-[#0D1324] dark:to-[#181D2B] px-gutter-lg py-4 sm:px-panel-pad sm:py-6 flex flex-col justify-center items-center">
+      <!-- Visible Navy & Gold Backdrop Shapes for Frosted Glass Translucency -->
+      <div aria-hidden="true" class="pointer-events-none absolute -top-20 -right-16 w-[480px] h-[480px] rounded-full bg-navy-brand/25 dark:bg-navy-brand/45 blur-2xl"></div>
+      <div aria-hidden="true" class="pointer-events-none absolute top-1/4 left-1/3 w-80 h-80 rounded-full bg-navy-brand/15 dark:bg-navy-brand/30 blur-2xl"></div>
+      <div aria-hidden="true" class="pointer-events-none absolute -bottom-20 -left-16 w-[420px] h-[420px] rounded-full bg-gold-accent/35 dark:bg-gold-accent/20 blur-2xl"></div>
+
+      <!-- Interactive + Proximity Grid Canvas -->
+      <canvas id="plus-grid-canvas" aria-hidden="true" class="pointer-events-none absolute inset-0 w-full h-full z-0"></canvas>
+
+      <!-- Horizontal Frosted Ribbon with Moving Text (Centered Vertically) -->
+      <div
+        aria-hidden="true"
+        class="pointer-events-none absolute top-1/2 left-0 right-0 -translate-y-1/2 w-full z-0 bg-navy-brand/[0.07] dark:bg-white/[0.06] backdrop-blur-sm border-y border-navy-brand/15 dark:border-white/10 py-2.5 overflow-hidden"
+      >
+        <div class="animate-campus-marquee flex items-center whitespace-nowrap">
+          <div class="flex items-center gap-8 pr-8 font-label text-label-md tracking-wide text-navy-brand/80 dark:text-on-navy/80">
+            <span>All Your Campus Events in One Place</span>
+            <span class="text-gold-hover dark:text-gold-accent">&bull;</span>
+            <span>All Your Campus Events in One Place</span>
+            <span class="text-gold-hover dark:text-gold-accent">&bull;</span>
+            <span>All Your Campus Events in One Place</span>
+            <span class="text-gold-hover dark:text-gold-accent">&bull;</span>
+            <span>All Your Campus Events in One Place</span>
+            <span class="text-gold-hover dark:text-gold-accent">&bull;</span>
+          </div>
+          <div class="flex items-center gap-8 pr-8 font-label text-label-md tracking-wide text-navy-brand/80 dark:text-on-navy/80">
+            <span>All Your Campus Events in One Place</span>
+            <span class="text-gold-hover dark:text-gold-accent">&bull;</span>
+            <span>All Your Campus Events in One Place</span>
+            <span class="text-gold-hover dark:text-gold-accent">&bull;</span>
+            <span>All Your Campus Events in One Place</span>
+            <span class="text-gold-hover dark:text-gold-accent">&bull;</span>
+            <span>All Your Campus Events in One Place</span>
+            <span class="text-gold-hover dark:text-gold-accent">&bull;</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Top-Left Brand Wordmark & Top-Right Utility Bar -->
+      <div class="w-full flex items-center justify-between pb-gutter-lg lg:p-0 lg:pointer-events-none">
+        <a href="#top" class="relative z-20 lg:pointer-events-auto lg:absolute lg:top-6 lg:left-8 inline-flex items-center gap-2.5 rounded-full bg-white/90 dark:bg-dark-surface-card/90 border border-light-outline-variant dark:border-dark-outline-variant px-3.5 py-1.5 shadow-sm font-headline text-headline-md tracking-tight focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy-brand">
+          <span class="material-symbols-outlined text-[24px] text-navy-brand dark:text-gold-accent" aria-hidden="true">school</span>
+          <span>
+            <span data-design-text-token="headline-md" class="text-navy-brand dark:text-on-navy">Campus</span><span data-design-text-token="headline-md" class="text-gold-accent">Pulse</span>
+          </span>
+        </a>
+
+        <!-- Top-Right Utility Bar -->
+        <div class="relative z-20 lg:pointer-events-auto lg:absolute lg:top-6 lg:right-8 flex items-center gap-gutter-sm">
+          <!-- Theme Toggle -->
+          <button
+            data-component-id="button-icon"
+            data-component-type="button"
+            data-component-variant="icon"
+            type="button"
+            id="theme-toggle"
+            aria-label="Toggle dark mode"
+            class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-white/60 dark:bg-dark-surface-card/60 backdrop-blur-md text-light-on-surface dark:text-dark-on-surface border border-white/70 dark:border-white/15 transition-colors duration-state-change ease-state-change hover:bg-white/80 dark:hover:bg-dark-surface-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy-brand"
+          >
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">bedtime</span>
+          </button>
+
+          <!-- Language Switcher -->
+          <div role="group" aria-label="Language selection" class="flex items-center gap-1">
+            <button
+              type="button"
+              id="lang-en"
+              aria-pressed="true"
+              class="rounded-md bg-navy-brand dark:bg-gold-accent text-on-navy dark:text-on-gold px-2.5 py-1.5 font-label text-label-md transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy-brand"
+            >
+              <span data-design-text-token="label-md">EN</span>
+            </button>
+            <button
+              type="button"
+              id="lang-bm"
+              aria-pressed="false"
+              class="rounded-md bg-white/85 dark:bg-dark-surface-card/85 text-light-on-surface dark:text-dark-on-surface border border-light-outline-variant dark:border-dark-outline-variant px-2.5 py-1.5 font-label text-label-md transition-colors duration-state-change ease-state-change hover:bg-white dark:hover:bg-dark-surface-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy-brand"
+            >
+              <span data-design-text-token="label-md">BM</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Centered Frosted Glass Sign In Card (backdrop isolated from text) -->
+      <article
+        data-component-id="card-elevated"
+        data-component-type="card"
+        data-component-variant="elevated"
+        class="relative z-10 w-full max-w-[360px] sm:max-w-[380px] mx-auto my-auto rounded-xl border border-white/80 dark:border-white/15 p-4 sm:p-5 shadow-[0_16px_40px_rgba(24,49,120,0.12),inset_0_1px_0_rgba(255,255,255,0.85)] dark:shadow-[0_16px_40px_rgba(0,0,0,0.40),inset_0_1px_0_rgba(255,255,255,0.10)] flex flex-col gap-2.5"
+      >
+        <div aria-hidden="true" class="pointer-events-none absolute inset-0 -z-10 rounded-xl bg-white/60 dark:bg-dark-surface-card/65 backdrop-blur-md"></div>
+        <div class="flex flex-col gap-2.5">
+          <h2 data-design-text-token="headline-md" id="card-heading" class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface">
+            Sign In
+          </h2>
+
+          <!-- Segmented Tabs (Sign In active by default) -->
+          <div
+            data-component-id="tabs-horizontal"
+            data-component-type="tabs"
+            data-component-variant="horizontal"
+            class="flex flex-col gap-2.5 w-full"
+          >
+            <div role="tablist" aria-label="Account mode" class="grid grid-cols-2 gap-1 rounded-lg bg-light-surface-subtle/75 dark:bg-dark-surface-subtle/75 backdrop-blur-sm p-1">
+              <button
+                role="tab"
+                id="tab-create"
+                aria-selected="false"
+                aria-controls="panel-create"
+                tabindex="-1"
+                class="rounded-md bg-transparent text-light-on-surface-variant dark:text-dark-on-surface-variant px-2.5 py-1.5 font-label text-label-sm transition-colors duration-state-change ease-state-change hover:text-light-on-surface dark:hover:text-dark-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy-brand"
+              >
+                <span data-design-text-token="label-sm" id="tab-create-label">Create Account</span>
+              </button>
+              <button
+                role="tab"
+                id="tab-signin"
+                aria-selected="true"
+                aria-controls="panel-signin"
+                tabindex="0"
+                class="rounded-md bg-white/90 dark:bg-dark-surface-card/90 text-light-on-surface dark:text-dark-on-surface px-2.5 py-1.5 font-label text-label-sm shadow-sm transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy-brand"
+              >
+                <span data-design-text-token="label-sm" id="tab-signin-label">Sign In</span>
+              </button>
+            </div>
+
+            <!-- Panel 1: Create Account (hidden by default) -->
+            <div
+              role="tabpanel"
+              id="panel-create"
+              aria-labelledby="tab-create"
+              tabindex="0"
+              hidden
+              class="hidden flex-col gap-2"
+            >
+              <form class="flex flex-col gap-2" onsubmit="return false;">
+                <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-1 w-full">
+                  <span data-design-text-token="label-sm" id="label-fullname" class="font-label text-label-sm text-light-on-surface dark:text-dark-on-surface">Full Name</span>
+                  <input
+                    type="text"
+                    name="fullname"
+                    placeholder="e.g. Aiman Hakim"
+                    class="w-full rounded-lg border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-card dark:bg-dark-surface-subtle px-3 py-1.5 font-body text-body-sm text-light-on-surface dark:text-dark-on-surface placeholder:text-light-outline dark:placeholder:text-dark-outline focus:border-navy-brand dark:focus:border-gold-accent focus:ring-2 focus:ring-gold-accent/30 focus:outline-none transition-colors duration-state-change ease-state-change"
+                  >
+                </label>
+
+                <div class="flex flex-col gap-1 w-full">
+                  <span data-design-text-token="label-sm" id="label-role" class="font-label text-label-sm text-light-on-surface dark:text-dark-on-surface">Account Type</span>
+                  <div role="radiogroup" aria-label="Account type" class="grid grid-cols-2 gap-1 rounded-lg bg-light-surface-subtle dark:bg-dark-surface-subtle p-1">
+                    <button
+                      type="button"
+                      id="role-student"
+                      role="radio"
+                      aria-checked="true"
+                      class="rounded-md bg-light-surface-card dark:bg-dark-surface-card text-light-on-surface dark:text-dark-on-surface px-2.5 py-1 font-label text-label-sm shadow-sm transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy-brand"
+                    >
+                      <span data-design-text-token="label-sm" id="role-student-label">Student</span>
+                    </button>
+                    <button
+                      type="button"
+                      id="role-club"
+                      role="radio"
+                      aria-checked="false"
+                      class="rounded-md bg-transparent text-light-on-surface-variant dark:text-dark-on-surface-variant px-2.5 py-1 font-label text-label-sm transition-colors duration-state-change ease-state-change hover:text-light-on-surface dark:hover:text-dark-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy-brand"
+                    >
+                      <span data-design-text-token="label-sm" id="role-club-label">Club Admin</span>
+                    </button>
+                  </div>
+                </div>
+
+                <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-1 w-full">
+                  <span data-design-text-token="label-sm" id="label-create-email" class="font-label text-label-sm text-light-on-surface dark:text-dark-on-surface">UM Email</span>
+                  <input
+                    type="email"
+                    name="email"
+                    inputmode="email"
+                    placeholder="aiman@siswa.um.edu.my"
+                    class="w-full rounded-lg border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-card dark:bg-dark-surface-subtle px-3 py-1.5 font-body text-body-sm text-light-on-surface dark:text-dark-on-surface placeholder:text-light-outline dark:placeholder:text-dark-outline focus:border-navy-brand dark:focus:border-gold-accent focus:ring-2 focus:ring-gold-accent/30 focus:outline-none transition-colors duration-state-change ease-state-change"
+                  >
+                </label>
+
+                <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-1 w-full">
+                  <span data-design-text-token="label-sm" id="label-create-password" class="font-label text-label-sm text-light-on-surface dark:text-dark-on-surface">Password</span>
+                  <input
+                    type="password"
+                    name="password"
+                    autocomplete="new-password"
+                    placeholder="At least 6 characters"
+                    class="w-full rounded-lg border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-card dark:bg-dark-surface-subtle px-3 py-1.5 font-body text-body-sm text-light-on-surface dark:text-dark-on-surface placeholder:text-light-outline dark:placeholder:text-dark-outline focus:border-navy-brand dark:focus:border-gold-accent focus:ring-2 focus:ring-gold-accent/30 focus:outline-none transition-colors duration-state-change ease-state-change"
+                  >
+                </label>
+
+                <button
+                  data-component-id="button-primary"
+                  data-component-type="button"
+                  data-component-variant="primary"
+                  type="submit"
+                  class="w-full inline-flex items-center justify-center gap-2 rounded-lg bg-gold-accent text-on-gold px-4 py-2 font-label text-label-md transition-colors duration-state-change ease-state-change hover:bg-gold-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy-brand mt-0.5"
+                >
+                  <span data-design-text-token="label-md" id="btn-continue">Continue</span>
+                  <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_forward</span>
+                </button>
+              </form>
+            </div>
+
+            <!-- Panel 2: Sign In (active by default) -->
+            <div
+              role="tabpanel"
+              id="panel-signin"
+              aria-labelledby="tab-signin"
+              tabindex="0"
+              class="flex flex-col gap-2"
+            >
+              <form class="flex flex-col gap-2" onsubmit="return false;">
+                <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-1 w-full">
+                  <span data-design-text-token="label-sm" id="label-email" class="font-label text-label-sm text-light-on-surface dark:text-dark-on-surface">UM Email</span>
+                  <input
+                    type="email"
+                    name="signin-email"
+                    inputmode="email"
+                    placeholder="aiman@siswa.um.edu.my"
+                    class="w-full rounded-lg border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-card dark:bg-dark-surface-subtle px-3 py-1.5 font-body text-body-sm text-light-on-surface dark:text-dark-on-surface placeholder:text-light-outline dark:placeholder:text-dark-outline focus:border-navy-brand dark:focus:border-gold-accent focus:ring-2 focus:ring-gold-accent/30 focus:outline-none transition-colors duration-state-change ease-state-change"
+                  >
+                </label>
+
+                <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-1 w-full">
+                  <span data-design-text-token="label-sm" id="label-password" class="font-label text-label-sm text-light-on-surface dark:text-dark-on-surface">Password</span>
+                  <input
+                    type="password"
+                    name="signin-password"
+                    autocomplete="current-password"
+                    placeholder="Enter your password"
+                    class="w-full rounded-lg border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-card dark:bg-dark-surface-subtle px-3 py-1.5 font-body text-body-sm text-light-on-surface dark:text-dark-on-surface placeholder:text-light-outline dark:placeholder:text-dark-outline focus:border-navy-brand dark:focus:border-gold-accent focus:ring-2 focus:ring-gold-accent/30 focus:outline-none transition-colors duration-state-change ease-state-change"
+                  >
+                </label>
+
+                <!-- Primary Gold CTA -->
+                <button
+                  data-component-id="button-primary"
+                  data-component-type="button"
+                  data-component-variant="primary"
+                  type="submit"
+                  class="w-full inline-flex items-center justify-center gap-2 rounded-lg bg-gold-accent text-on-gold px-4 py-2 font-label text-label-md transition-colors duration-state-change ease-state-change hover:bg-gold-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy-brand mt-0.5"
+                >
+                  <span data-design-text-token="label-md" id="btn-signin">Sign In</span>
+                  <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_forward</span>
+                </button>
+              </form>
+            </div>
+          </div>
+        </div>
+
+        <!-- Privacy Footer Note -->
+        <p data-design-text-token="label-sm" id="privacy-note" class="font-body text-[11px] leading-4 text-light-on-surface-variant dark:text-dark-on-surface-variant text-pretty">
+          Sign in with your Universiti Malaya email to RSVP for events or manage verified club listings.
+        </p>
+      </article>
+
+      <div aria-hidden="true" class="h-4"></div>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      var tabCreate = document.getElementById('tab-create');
+      var tabSignin = document.getElementById('tab-signin');
+      var panelCreate = document.getElementById('panel-create');
+      var panelSignin = document.getElementById('panel-signin');
+      var cardHeading = document.getElementById('card-heading');
+      var roleStudent = document.getElementById('role-student');
+      var roleClub = document.getElementById('role-club');
+      var currentLang = 'en';
+
+      var activeClasses = ['bg-light-surface-card', 'dark:bg-dark-surface-card', 'text-light-on-surface', 'dark:text-dark-on-surface', 'shadow-sm'];
+      var inactiveClasses = ['bg-transparent', 'text-light-on-surface-variant', 'dark:text-dark-on-surface-variant'];
+
+      var copy = {
+        en: {
+          tier: 'Universiti Malaya · Student & Club Admin Hub',
+          title: 'Every UM campus event, in one place.',
+          subtitle: "Discover club workshops, RSVP in seconds, or manage your organization's events.",
+          tabCreate: 'Create Account',
+          tabSignin: 'Sign In',
+          fullname: 'Full Name',
+          role: 'Account Type',
+          roleStudent: 'Student',
+          roleClub: 'Club Admin',
+          email: 'UM Email',
+          password: 'Password',
+          cont: 'Continue',
+          signin: 'Sign In',
+          privacy: 'Sign in with your Universiti Malaya email to RSVP for events or manage verified club listings.'
+        },
+        bm: {
+          tier: 'Universiti Malaya · Hab Pelajar & Pentadbir Kelab',
+          title: 'Setiap acara kampus UM, di satu tempat.',
+          subtitle: 'Terokai bengkel kelab, sahkan kehadiran dalam sekelip mata, atau urus acara kelab anda.',
+          tabCreate: 'Daftar Akaun',
+          tabSignin: 'Log Masuk',
+          fullname: 'Nama Penuh',
+          role: 'Jenis Akaun',
+          roleStudent: 'Pelajar',
+          roleClub: 'Pentadbir Kelab',
+          email: 'E-mel UM',
+          password: 'Kata Laluan',
+          cont: 'Teruskan',
+          signin: 'Log Masuk',
+          privacy: 'Log masuk menggunakan e-mel Universiti Malaya anda untuk RSVP acara atau mengurus penyenaraian kelab yang disahkan.'
+        }
+      };
+
+      function selectTab(isCreate) {
+        tabCreate.setAttribute('aria-selected', isCreate ? 'true' : 'false');
+        tabCreate.setAttribute('tabindex', isCreate ? '0' : '-1');
+        tabSignin.setAttribute('aria-selected', isCreate ? 'false' : 'true');
+        tabSignin.setAttribute('tabindex', isCreate ? '-1' : '0');
+        cardHeading.textContent = isCreate ? copy[currentLang].tabCreate : copy[currentLang].tabSignin;
+
+        if (isCreate) {
+          panelCreate.removeAttribute('hidden');
+          panelCreate.classList.remove('hidden');
+          panelCreate.classList.add('flex');
+          panelSignin.setAttribute('hidden', '');
+          panelSignin.classList.add('hidden');
+          panelSignin.classList.remove('flex');
+          activeClasses.forEach(function (c) { tabCreate.classList.add(c); tabSignin.classList.remove(c); });
+          inactiveClasses.forEach(function (c) { tabCreate.classList.remove(c); tabSignin.classList.add(c); });
+        } else {
+          panelSignin.removeAttribute('hidden');
+          panelSignin.classList.remove('hidden');
+          panelSignin.classList.add('flex');
+          panelCreate.setAttribute('hidden', '');
+          panelCreate.classList.add('hidden');
+          panelCreate.classList.remove('flex');
+          activeClasses.forEach(function (c) { tabSignin.classList.add(c); tabCreate.classList.remove(c); });
+          inactiveClasses.forEach(function (c) { tabSignin.classList.remove(c); tabCreate.classList.add(c); });
+        }
+      }
+
+      function selectRole(isStudent) {
+        roleStudent.setAttribute('aria-checked', isStudent ? 'true' : 'false');
+        roleClub.setAttribute('aria-checked', isStudent ? 'false' : 'true');
+        if (isStudent) {
+          activeClasses.forEach(function (c) { roleStudent.classList.add(c); roleClub.classList.remove(c); });
+          inactiveClasses.forEach(function (c) { roleStudent.classList.remove(c); roleClub.classList.add(c); });
+        } else {
+          activeClasses.forEach(function (c) { roleClub.classList.add(c); roleStudent.classList.remove(c); });
+          inactiveClasses.forEach(function (c) { roleClub.classList.remove(c); roleStudent.classList.add(c); });
+        }
+      }
+
+      tabCreate.addEventListener('click', function () { selectTab(true); });
+      tabSignin.addEventListener('click', function () { selectTab(false); });
+      roleStudent.addEventListener('click', function () { selectRole(true); });
+      roleClub.addEventListener('click', function () { selectRole(false); });
+
+      document.getElementById('theme-toggle').addEventListener('click', function () {
+        document.documentElement.classList.toggle('dark');
+      });
+
+      var langButtons = {
+        en: document.getElementById('lang-en'),
+        bm: document.getElementById('lang-bm')
+      };
+
+      function setLang(lang) {
+        currentLang = lang;
+        var c = copy[lang];
+        var heroTitle = document.getElementById('hero-title');
+        if (heroTitle) heroTitle.textContent = c.title;
+        var heroSubtitle = document.getElementById('hero-subtitle');
+        if (heroSubtitle) heroSubtitle.textContent = c.subtitle;
+        document.getElementById('tab-create-label').textContent = c.tabCreate;
+        document.getElementById('tab-signin-label').textContent = c.tabSignin;
+        document.getElementById('label-fullname').textContent = c.fullname;
+        document.getElementById('label-role').textContent = c.role;
+        document.getElementById('role-student-label').textContent = c.roleStudent;
+        document.getElementById('role-club-label').textContent = c.roleClub;
+        document.getElementById('label-create-email').textContent = c.email;
+        document.getElementById('label-create-password').textContent = c.password;
+        document.getElementById('label-email').textContent = c.email;
+        document.getElementById('label-password').textContent = c.password;
+        document.getElementById('btn-continue').textContent = c.cont;
+        document.getElementById('btn-signin').textContent = c.signin;
+        document.getElementById('privacy-note').textContent = c.privacy;
+        cardHeading.textContent = tabCreate.getAttribute('aria-selected') === 'true' ? c.tabCreate : c.tabSignin;
+
+        var onCls = ['bg-navy-brand', 'dark:bg-gold-accent', 'text-on-navy', 'dark:text-on-gold'];
+        var offCls = ['bg-light-surface-card', 'dark:bg-dark-surface-card', 'text-light-on-surface', 'dark:text-dark-on-surface', 'border', 'border-light-outline-variant', 'dark:border-dark-outline-variant'];
+
+        Object.keys(langButtons).forEach(function (key) {
+          var btn = langButtons[key];
+          var isActive = key === lang;
+          btn.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+          onCls.forEach(function (cls) { btn.classList.toggle(cls, isActive); });
+          offCls.forEach(function (cls) { btn.classList.toggle(cls, !isActive); });
+        });
+      }
+
+      Object.keys(langButtons).forEach(function (key) {
+        langButtons[key].addEventListener('click', function () { setLang(key); });
+      });
+
+      // Interactive + Proximity Grid
+      var canvas = document.getElementById('plus-grid-canvas');
+      if (canvas && canvas.getContext) {
+        var ctx = canvas.getContext('2d');
+        var spacing = 38;
+        var radius = 155;
+        var pointer = { x: -9999, y: -9999, active: false };
+        var points = [];
+        var width = 0;
+        var height = 0;
+
+        function buildGrid() {
+          var rect = canvas.getBoundingClientRect();
+          var dpr = Math.min(window.devicePixelRatio || 1, 2);
+          width = rect.width;
+          height = rect.height;
+          canvas.width = Math.max(1, Math.floor(width * dpr));
+          canvas.height = Math.max(1, Math.floor(height * dpr));
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+          points = [];
+          var cols = Math.ceil(width / spacing) + 1;
+          var rows = Math.ceil(height / spacing) + 1;
+          var offsetX = (width - (cols - 1) * spacing) / 2;
+          var offsetY = (height - (rows - 1) * spacing) / 2;
+
+          for (var r = 0; r < rows; r++) {
+            for (var c = 0; c < cols; c++) {
+              points.push({
+                x: offsetX + c * spacing,
+                y: offsetY + r * spacing,
+                scale: 1,
+                alpha: 0
+              });
+            }
+          }
+        }
+
+        function draw() {
+          ctx.clearRect(0, 0, width, height);
+          var isDark = document.documentElement.classList.contains('dark');
+          var baseR = isDark ? 200 : 24;
+          var baseG = isDark ? 211 : 49;
+          var baseB = isDark ? 236 : 120;
+          var activeR = isDark ? 242 : 24;
+          var activeG = isDark ? 197 : 49;
+          var activeB = isDark ? 27 : 120;
+
+          for (var i = 0; i < points.length; i++) {
+            var p = points[i];
+            var targetScale = 1;
+            var targetGlow = 0;
+
+            if (pointer.active) {
+              var dx = p.x - pointer.x;
+              var dy = p.y - pointer.y;
+              var dist = Math.sqrt(dx * dx + dy * dy);
+              if (dist < radius) {
+                var t = 1 - dist / radius;
+                var eased = t * t * (3 - 2 * t);
+                targetScale = 1 + eased * 1.45;
+                targetGlow = eased;
+              }
+            }
+
+            p.scale += (targetScale - p.scale) * 0.16;
+            p.alpha += (targetGlow - p.alpha) * 0.16;
+
+            var arm = 4 * p.scale;
+            var opacity = 0.16 + p.alpha * 0.72;
+            var rCol = Math.round(baseR + (activeR - baseR) * p.alpha);
+            var gCol = Math.round(baseG + (activeG - baseG) * p.alpha);
+            var bCol = Math.round(baseB + (activeB - baseB) * p.alpha);
+
+            ctx.strokeStyle = 'rgba(' + rCol + ',' + gCol + ',' + bCol + ',' + opacity.toFixed(3) + ')';
+            ctx.lineWidth = 1.25 + p.alpha * 0.9;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.moveTo(p.x - arm, p.y);
+            ctx.lineTo(p.x + arm, p.y);
+            ctx.moveTo(p.x, p.y - arm);
+            ctx.lineTo(p.x, p.y + arm);
+            ctx.stroke();
+          }
+
+          window.requestAnimationFrame(draw);
+        }
+
+        window.addEventListener('mousemove', function (e) {
+          var rect = canvas.getBoundingClientRect();
+          pointer.x = e.clientX - rect.left;
+          pointer.y = e.clientY - rect.top;
+          pointer.active = true;
+        });
+
+        window.addEventListener('mouseleave', function () {
+          pointer.active = false;
+        });
+
+        window.addEventListener('resize', buildGrid);
+        buildGrid();
+        window.requestAnimationFrame(draw);
+      }
+    })();
+  </script>
+</body>
+</html>

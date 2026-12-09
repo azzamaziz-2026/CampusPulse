@@ -1,0 +1,1425 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CampusPulse — System Admin Event Approvals</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">
+    globalThis.tailwind = globalThis.tailwind || {};
+    globalThis.tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            'navy-brand': '#183178',
+            'navy-deep': '#102154',
+            'navy-hover': '#223E8F',
+            'on-navy': '#FFFFFF',
+            'on-navy-muted': '#B8C6E4',
+            'gold-accent': '#F2C51B',
+            'gold-hover': '#E0B410',
+            'gold-soft': '#FEF7D6',
+            'on-gold': '#13234E',
+            'hibiscus-red': '#B8141C',
+            'hibiscus-bg': '#FDECEF',
+            'success-green': '#147A4B',
+            'success-bg': '#E8F6EF',
+            'light-surface': '#F4F6FA',
+            'light-surface-card': '#FFFFFF',
+            'light-surface-subtle': '#EEF2F8',
+            'light-on-surface': '#13234E',
+            'light-on-surface-variant': '#52607D',
+            'light-outline': '#8A96B0',
+            'light-outline-variant': '#DCE2EE'
+          },
+          borderRadius: {
+            'sm': '6px',
+            'DEFAULT': '8px',
+            'md': '10px',
+            'lg': '12px',
+            'xl': '16px',
+            'full': '9999px'
+          },
+          spacing: {
+            'gutter-xs': '4px',
+            'gutter-sm': '8px',
+            'gutter-md': '12px',
+            'gutter-lg': '16px',
+            'gutter-xl': '24px',
+            'card-pad': '24px',
+            'page-pad': '32px'
+          },
+          fontFamily: {
+            'headline': ['"Playfair Display"', 'Georgia', 'serif'],
+            'body': ['"Inter"', 'sans-serif'],
+            'label': ['"Inter"', 'sans-serif']
+          },
+          fontSize: {
+            'headline-lg': ['26px', { lineHeight: '32px', letterSpacing: '-0.3px', fontWeight: '700' }],
+            'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '700' }],
+            'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+            'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+            'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+            'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+            'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+            'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }]
+          },
+          transitionDuration: {
+            'state-change': '150ms'
+          },
+          transitionTimingFunction: {
+            'state-change': 'ease-out'
+          }
+        }
+      }
+    };
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Playfair+Display:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style data-stitch-css-vh="87682e34b473520f===.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }    /* global-button-pop */
+    button:not(:disabled):not([aria-disabled=&#34;true&#34;]),
+    [role=&#34;button&#34;]:not([aria-disabled=&#34;true&#34;]),
+    a[class*=&#34;bg-&#34;]:not(nav a),
+    a[class*=&#34;border-&#34;]:not(nav a) {
+      transition: transform 150ms ease-out, translate 150ms ease-out, scale 150ms ease-out, box-shadow 150ms ease-out, background-color 150ms ease-out, border-color 150ms ease-out, color 150ms ease-out;
+    }
+    button:not(:disabled):not([aria-disabled=&#34;true&#34;]):hover,
+    [role=&#34;button&#34;]:not([aria-disabled=&#34;true&#34;]):hover,
+    a[class*=&#34;bg-&#34;]:not(nav a):hover,
+    a[class*=&#34;border-&#34;]:not(nav a):hover {
+      translate: 0 -2px;
+      scale: 1.03;
+      box-shadow: 0 6px 16px rgba(24, 49, 120, 0.16);
+    }
+    button:not(:disabled):not([aria-disabled=&#34;true&#34;]):active,
+    [role=&#34;button&#34;]:not([aria-disabled=&#34;true&#34;]):active,
+    a[class*=&#34;bg-&#34;]:not(nav a):active,
+    a[class*=&#34;border-&#34;]:not(nav a):active {
+      translate: 0 0;
+      scale: 1;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      button:not(:disabled):not([aria-disabled=&#34;true&#34;]):hover,
+      [role=&#34;button&#34;]:not([aria-disabled=&#34;true&#34;]):hover,
+      a[class*=&#34;bg-&#34;]:not(nav a):hover,
+      a[class*=&#34;border-&#34;]:not(nav a):hover {
+        translate: none;
+        scale: none;
+      }
+    }
+
+    /* cp-transitions-and-domino */
+    @keyframes cp-headline-in {
+      0% { opacity: 0; transform: translateY(10px); filter: blur(3px); }
+      100% { opacity: 1; transform: translateY(0); filter: blur(0); }
+    }
+    @keyframes cp-card-in {
+      0% { opacity: 0; transform: translateY(14px) scale(0.985); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes cp-domino-item {
+      0% { opacity: 0; transform: translateY(-6px) scale(0.97); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .cp-anim-headline {
+      animation: cp-headline-in 380ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    .cp-anim-card {
+      animation: cp-card-in 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    .cp-page-exiting main {
+      opacity: 0;
+      transform: translateY(-6px);
+      transition: opacity 150ms ease-out, transform 150ms ease-out;
+    }
+    .cp-domino-open &gt; * {
+      opacity: 0;
+      animation: cp-domino-item 240ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .cp-domino-open &gt; *:nth-child(1) { animation-delay: 0ms; }
+    .cp-domino-open &gt; *:nth-child(2) { animation-delay: 55ms; }
+    .cp-domino-open &gt; *:nth-child(3) { animation-delay: 110ms; }
+    .cp-domino-open &gt; *:nth-child(4) { animation-delay: 165ms; }
+    .cp-domino-open &gt; *:nth-child(5) { animation-delay: 220ms; }
+    .cp-domino-open &gt; *:nth-child(6) { animation-delay: 275ms; }
+    @media (prefers-reduced-motion: reduce) {
+      .cp-anim-headline, .cp-anim-card, .cp-domino-open &gt; * { animation: none !important; opacity: 1 !important; transform: none !important; filter: none !important; }
+      .cp-page-exiting main { transition: none !important; opacity: 1 !important; transform: none !important; }
+    }
+
+  
+    /* cp-ambient-gradient-toggle */
+    body.cp-gradient-bg #cp-ambient-backdrop {
+      display: block;
+    }
+    body.cp-gradient-bg .bg-light-surface-card {
+      background-color: rgba(255, 255, 255, 0.35);
+      background-image: linear-gradient(135deg, rgba(255, 255, 255, 0.45) 0%, rgba(255, 255, 255, 0.25) 100%);
+      backdrop-filter: blur(24px) saturate(150%);
+      -webkit-backdrop-filter: blur(24px) saturate(150%);
+      border-color: rgba(255, 255, 255, 0.75) !important;
+      box-shadow: 0 8px 32px rgba(16, 33, 84, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+    }
+    body.cp-gradient-bg .bg-light-surface-subtle {
+      background-color: rgba(255, 255, 255, 0.48);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-color: rgba(255, 255, 255, 0.65);
+    }
+    body.cp-gradient-bg .sticky.top-0.z-30 &gt; header {
+      background-color: rgba(24, 49, 120, 0.85);
+      backdrop-filter: blur(24px) saturate(150%);
+      -webkit-backdrop-filter: blur(24px) saturate(150%);
+      border-color: rgba(255, 255, 255, 0.25);
+      box-shadow: 0 12px 32px rgba(16, 33, 84, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+    }
+    body.cp-gradient-bg .bg-light-surface {
+      background-color: transparent;
+    }
+    html.dark body,
+    html.dark .bg-light-surface {
+      background-color: #0B1530;
+      color: #F4F6FA;
+    }
+    html.dark #cp-ambient-backdrop {
+      background: linear-gradient(135deg, #050914 0%, #091229 50%, #100C24 100%);
+    }
+    html.dark #cp-ambient-backdrop &gt; div:not(#cp-ambient-sheen) {
+      mix-blend-mode: screen;
+      opacity: 0.48;
+      filter: blur(56px) saturate(1.15) brightness(0.75);
+    }
+    html.dark #cp-ambient-backdrop &gt; div:nth-child(1) {
+      background: radial-gradient(circle, rgba(125, 211, 252, 0.80) 0%, rgba(129, 140, 248, 0.50) 50%, transparent 74%);
+    }
+    html.dark #cp-ambient-backdrop &gt; div:nth-child(2) {
+      background: radial-gradient(circle, rgba(196, 181, 253, 0.72) 0%, rgba(96, 165, 250, 0.45) 50%, transparent 74%);
+    }
+    html.dark #cp-ambient-backdrop &gt; div:nth-child(3) {
+      background: radial-gradient(circle, rgba(253, 224, 71, 0.72) 0%, rgba(253, 164, 175, 0.48) 50%, transparent 74%);
+    }
+    html.dark #cp-ambient-backdrop &gt; div:nth-child(4) {
+      background: radial-gradient(circle, rgba(253, 164, 175, 0.72) 0%, rgba(253, 186, 116, 0.45) 50%, transparent 74%);
+    }
+    html.dark #cp-ambient-backdrop &gt; div:nth-child(5) {
+      background: radial-gradient(circle, rgba(94, 234, 212, 0.68) 0%, rgba(253, 224, 71, 0.45) 50%, transparent 74%);
+    }
+    html.dark #cp-ambient-backdrop &gt; div:nth-child(6) {
+      background: radial-gradient(circle, rgba(147, 197, 253, 0.75) 0%, rgba(249, 168, 212, 0.48) 50%, transparent 74%);
+    }
+    html.dark #cp-ambient-sheen {
+      opacity: 0;
+    }
+    html.dark .bg-light-surface-card {
+      background-color: #132147;
+      border-color: #22356B;
+    }
+    html.dark body.cp-gradient-bg .bg-light-surface-card {
+      background-color: rgba(19, 33, 71, 0.45);
+      background-image: linear-gradient(135deg, rgba(22, 39, 86, 0.52) 0%, rgba(16, 29, 68, 0.36) 100%);
+      backdrop-filter: blur(24px) saturate(150%);
+      -webkit-backdrop-filter: blur(24px) saturate(150%);
+      border-color: rgba(184, 198, 228, 0.22) !important;
+      box-shadow: 0 12px 32px rgba(5, 10, 26, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+    }
+    html.dark body.cp-gradient-bg .bg-light-surface-subtle {
+      background-color: rgba(25, 43, 89, 0.48);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+    }
+    html.dark .bg-light-surface-subtle {
+      background-color: #192B59;
+    }
+    html.dark .text-light-on-surface {
+      color: #F8FAFC;
+    }
+    html.dark .text-light-on-surface-variant {
+      color: #CBD5E1;
+    }
+    html.dark .border-light-outline-variant {
+      border-color: rgba(148, 163, 184, 0.28);
+    }
+    html.dark .text-navy-brand {
+      color: #93C5FD;
+    }
+    html.dark .bg-gold-soft .text-navy-brand,
+    html.dark .bg-gold-accent .text-navy-brand,
+    html.dark .bg-white .text-navy-brand,
+    html.dark .bg-blue-50.text-navy-brand,
+    html.dark .bg-purple-50.text-navy-brand,
+    html.dark .bg-amber-50.text-navy-brand {
+      color: #183178;
+    }
+    html.dark div.bg-gold-soft {
+      background-color: rgba(242, 197, 27, 0.14);
+      border-color: rgba(242, 197, 27, 0.34);
+    }
+    html.dark span.bg-gold-soft,
+    html.dark a.bg-gold-soft {
+      color: #13234E;
+    }
+    html.dark .text-success-green {
+      color: #4ADE80;
+    }
+    html.dark .bg-success-bg.text-success-green,
+    html.dark .bg-success-bg .text-success-green {
+      color: #147A4B;
+    }
+    html.dark .text-hibiscus-red {
+      color: #FB7185;
+    }
+    html.dark .bg-hibiscus-bg.text-hibiscus-red,
+    html.dark .bg-hibiscus-bg .text-hibiscus-red {
+      color: #B8141C;
+    }
+    html.dark .text-on-gold {
+      color: #FDE047;
+    }
+    html.dark .bg-gold-accent.text-on-gold,
+    html.dark .bg-gold-accent .text-on-gold,
+    html.dark .bg-gold-soft.text-on-gold,
+    html.dark .bg-gold-soft .text-on-gold {
+      color: #13234E;
+    }
+    html.dark .text-purple-700 {
+      color: #D8B4FE;
+    }
+    html.dark .bg-purple-50.text-purple-700,
+    html.dark .bg-purple-5 .text-purple-700 {
+      color: #7E22CE;
+    }
+    html.dark input,
+    html.dark select,
+    html.dark textarea {
+      color: #F8FAFC;
+    }
+    html.dark input::placeholder,
+    html.dark textarea::placeholder {
+      color: #94A3B8;
+    }
+
+  
+    /* cp-ambient-drift */
+    @keyframes mist-drift-1 { 0% { transform: translate3d(0, 0, 0) scale(1); } 33% { transform: translate3d(30vw, -26vh, 0) scale(1.22); } 66% { transform: translate3d(48vw, -10vh, 0) scale(0.92); } 100% { transform: translate3d(20vw, -40vh, 0) scale(1.16); } }
+    @keyframes mist-drift-2 { 0% { transform: translate3d(0, 0, 0) scale(1); } 35% { transform: translate3d(-32vw, 22vh, 0) scale(1.24); } 70% { transform: translate3d(-16vw, -28vh, 0) scale(0.9); } 100% { transform: translate3d(-42vw, -6vh, 0) scale(1.15); } }
+    @keyframes mist-drift-3 { 0% { transform: translate3d(0, 0, 0) scale(0.92); } 40% { transform: translate3d(34vw, 24vh, 0) scale(1.2); } 75% { transform: translate3d(14vw, 38vh, 0) scale(1); } 100% { transform: translate3d(42vw, 10vh, 0) scale(1.22); } }
+    @keyframes mist-drift-4 { 0% { transform: translate3d(0, 0, 0) scale(1); } 50% { transform: translate3d(-28vw, 28vh, 0) scale(1.2); } 100% { transform: translate3d(20vw, 18vh, 0) scale(0.94); } }
+    body.cp-gradient-bg .animate-mist-1 { animation: mist-drift-1 6.5s ease-in-out infinite alternate; will-change: transform; }
+    body.cp-gradient-bg .animate-mist-2 { animation: mist-drift-2 8s ease-in-out infinite alternate; will-change: transform; }
+    body.cp-gradient-bg .animate-mist-3 { animation: mist-drift-3 9s ease-in-out infinite alternate; will-change: transform; }
+    body.cp-gradient-bg .animate-mist-4 { animation: mist-drift-4 7.5s ease-in-out infinite alternate; will-change: transform; }
+    @media (prefers-reduced-motion: reduce) {
+      body.cp-gradient-bg .animate-mist-1,
+      body.cp-gradient-bg .animate-mist-2,
+      body.cp-gradient-bg .animate-mist-3,
+      body.cp-gradient-bg .animate-mist-4 { animation: none !important; transform: none !important; }
+    }
+
+      /* Sticky Header Scroll Expansion */
+    .sticky.top-0.z-30 {
+      transition: padding 380ms cubic-bezier(0.16, 1, 0.3, 1);
+      will-change: padding;
+    }
+    .sticky.top-0.z-30 &gt; header {
+      border-radius: 2rem;
+      transition:
+        max-width 380ms cubic-bezier(0.16, 1, 0.3, 1),
+        border-radius 380ms cubic-bezier(0.16, 1, 0.3, 1),
+        padding-top 380ms cubic-bezier(0.16, 1, 0.3, 1),
+        border-color 380ms cubic-bezier(0.16, 1, 0.3, 1),
+        box-shadow 380ms cubic-bezier(0.16, 1, 0.3, 1);
+      will-change: max-width, border-radius, padding-top;
+    }
+    .sticky.top-0.z-30 &gt; header &gt; div {
+      max-width: 1380px;
+      margin-left: auto;
+      margin-right: auto;
+      transition: padding 380ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    body.cp-header-scrolled .sticky.top-0.z-30 {
+      padding-top: 0 !important;
+      padding-left: 0 !important;
+      padding-right: 0 !important;
+    }
+    body.cp-header-scrolled .sticky.top-0.z-30 &gt; header {
+      max-width: 2560px !important;
+      border-radius: 0 !important;
+      border-top-color: transparent !important;
+      border-left-color: transparent !important;
+      border-right-color: transparent !important;
+      padding-top: 1.75rem !important;
+      box-shadow: 0 10px 28px rgba(16, 33, 84, 0.22) !important;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .sticky.top-0.z-30,
+      .sticky.top-0.z-30 &gt; header,
+      .sticky.top-0.z-30 &gt; header &gt; div { transition: none !important; }
+    }
+  ">.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }    /* global-button-pop */
+    button:not(:disabled):not([aria-disabled="true"]),
+    [role="button"]:not([aria-disabled="true"]),
+    a[class*="bg-"]:not(nav a),
+    a[class*="border-"]:not(nav a) {
+      transition: transform 150ms ease-out, translate 150ms ease-out, scale 150ms ease-out, box-shadow 150ms ease-out, background-color 150ms ease-out, border-color 150ms ease-out, color 150ms ease-out;
+    }
+    button:not(:disabled):not([aria-disabled="true"]):hover,
+    [role="button"]:not([aria-disabled="true"]):hover,
+    a[class*="bg-"]:not(nav a):hover,
+    a[class*="border-"]:not(nav a):hover {
+      translate: 0 -2px;
+      scale: 1.03;
+      box-shadow: 0 6px 16px rgba(24, 49, 120, 0.16);
+    }
+    button:not(:disabled):not([aria-disabled="true"]):active,
+    [role="button"]:not([aria-disabled="true"]):active,
+    a[class*="bg-"]:not(nav a):active,
+    a[class*="border-"]:not(nav a):active {
+      translate: 0 0;
+      scale: 1;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      button:not(:disabled):not([aria-disabled="true"]):hover,
+      [role="button"]:not([aria-disabled="true"]):hover,
+      a[class*="bg-"]:not(nav a):hover,
+      a[class*="border-"]:not(nav a):hover {
+        translate: none;
+        scale: none;
+      }
+    }
+
+    /* cp-transitions-and-domino */
+    @keyframes cp-headline-in {
+      0% { opacity: 0; transform: translateY(10px); filter: blur(3px); }
+      100% { opacity: 1; transform: translateY(0); filter: blur(0); }
+    }
+    @keyframes cp-card-in {
+      0% { opacity: 0; transform: translateY(14px) scale(0.985); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes cp-domino-item {
+      0% { opacity: 0; transform: translateY(-6px) scale(0.97); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .cp-anim-headline {
+      animation: cp-headline-in 380ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    .cp-anim-card {
+      animation: cp-card-in 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    .cp-page-exiting main {
+      opacity: 0;
+      transform: translateY(-6px);
+      transition: opacity 150ms ease-out, transform 150ms ease-out;
+    }
+    .cp-domino-open > * {
+      opacity: 0;
+      animation: cp-domino-item 240ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .cp-domino-open > *:nth-child(1) { animation-delay: 0ms; }
+    .cp-domino-open > *:nth-child(2) { animation-delay: 55ms; }
+    .cp-domino-open > *:nth-child(3) { animation-delay: 110ms; }
+    .cp-domino-open > *:nth-child(4) { animation-delay: 165ms; }
+    .cp-domino-open > *:nth-child(5) { animation-delay: 220ms; }
+    .cp-domino-open > *:nth-child(6) { animation-delay: 275ms; }
+    @media (prefers-reduced-motion: reduce) {
+      .cp-anim-headline, .cp-anim-card, .cp-domino-open > * { animation: none !important; opacity: 1 !important; transform: none !important; filter: none !important; }
+      .cp-page-exiting main { transition: none !important; opacity: 1 !important; transform: none !important; }
+    }
+
+  
+    /* cp-ambient-gradient-toggle */
+    body.cp-gradient-bg #cp-ambient-backdrop {
+      display: block;
+    }
+    body.cp-gradient-bg .bg-light-surface-card {
+      background-color: rgba(255, 255, 255, 0.35);
+      background-image: linear-gradient(135deg, rgba(255, 255, 255, 0.45) 0%, rgba(255, 255, 255, 0.25) 100%);
+      backdrop-filter: blur(24px) saturate(150%);
+      -webkit-backdrop-filter: blur(24px) saturate(150%);
+      border-color: rgba(255, 255, 255, 0.75) !important;
+      box-shadow: 0 8px 32px rgba(16, 33, 84, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+    }
+    body.cp-gradient-bg .bg-light-surface-subtle {
+      background-color: rgba(255, 255, 255, 0.48);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-color: rgba(255, 255, 255, 0.65);
+    }
+    body.cp-gradient-bg .sticky.top-0.z-30 > header {
+      background-color: rgba(24, 49, 120, 0.85);
+      backdrop-filter: blur(24px) saturate(150%);
+      -webkit-backdrop-filter: blur(24px) saturate(150%);
+      border-color: rgba(255, 255, 255, 0.25);
+      box-shadow: 0 12px 32px rgba(16, 33, 84, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+    }
+    body.cp-gradient-bg .bg-light-surface {
+      background-color: transparent;
+    }
+    html.dark body,
+    html.dark .bg-light-surface {
+      background-color: #0B1530;
+      color: #F4F6FA;
+    }
+    html.dark #cp-ambient-backdrop {
+      background: linear-gradient(135deg, #050914 0%, #091229 50%, #100C24 100%);
+    }
+    html.dark #cp-ambient-backdrop > div:not(#cp-ambient-sheen) {
+      mix-blend-mode: screen;
+      opacity: 0.48;
+      filter: blur(56px) saturate(1.15) brightness(0.75);
+    }
+    html.dark #cp-ambient-backdrop > div:nth-child(1) {
+      background: radial-gradient(circle, rgba(125, 211, 252, 0.80) 0%, rgba(129, 140, 248, 0.50) 50%, transparent 74%);
+    }
+    html.dark #cp-ambient-backdrop > div:nth-child(2) {
+      background: radial-gradient(circle, rgba(196, 181, 253, 0.72) 0%, rgba(96, 165, 250, 0.45) 50%, transparent 74%);
+    }
+    html.dark #cp-ambient-backdrop > div:nth-child(3) {
+      background: radial-gradient(circle, rgba(253, 224, 71, 0.72) 0%, rgba(253, 164, 175, 0.48) 50%, transparent 74%);
+    }
+    html.dark #cp-ambient-backdrop > div:nth-child(4) {
+      background: radial-gradient(circle, rgba(253, 164, 175, 0.72) 0%, rgba(253, 186, 116, 0.45) 50%, transparent 74%);
+    }
+    html.dark #cp-ambient-backdrop > div:nth-child(5) {
+      background: radial-gradient(circle, rgba(94, 234, 212, 0.68) 0%, rgba(253, 224, 71, 0.45) 50%, transparent 74%);
+    }
+    html.dark #cp-ambient-backdrop > div:nth-child(6) {
+      background: radial-gradient(circle, rgba(147, 197, 253, 0.75) 0%, rgba(249, 168, 212, 0.48) 50%, transparent 74%);
+    }
+    html.dark #cp-ambient-sheen {
+      opacity: 0;
+    }
+    html.dark .bg-light-surface-card {
+      background-color: #132147;
+      border-color: #22356B;
+    }
+    html.dark body.cp-gradient-bg .bg-light-surface-card {
+      background-color: rgba(19, 33, 71, 0.45);
+      background-image: linear-gradient(135deg, rgba(22, 39, 86, 0.52) 0%, rgba(16, 29, 68, 0.36) 100%);
+      backdrop-filter: blur(24px) saturate(150%);
+      -webkit-backdrop-filter: blur(24px) saturate(150%);
+      border-color: rgba(184, 198, 228, 0.22) !important;
+      box-shadow: 0 12px 32px rgba(5, 10, 26, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+    }
+    html.dark body.cp-gradient-bg .bg-light-surface-subtle {
+      background-color: rgba(25, 43, 89, 0.48);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+    }
+    html.dark .bg-light-surface-subtle {
+      background-color: #192B59;
+    }
+    html.dark .text-light-on-surface {
+      color: #F8FAFC;
+    }
+    html.dark .text-light-on-surface-variant {
+      color: #CBD5E1;
+    }
+    html.dark .border-light-outline-variant {
+      border-color: rgba(148, 163, 184, 0.28);
+    }
+    html.dark .text-navy-brand {
+      color: #93C5FD;
+    }
+    html.dark .bg-gold-soft .text-navy-brand,
+    html.dark .bg-gold-accent .text-navy-brand,
+    html.dark .bg-white .text-navy-brand,
+    html.dark .bg-blue-50.text-navy-brand,
+    html.dark .bg-purple-50.text-navy-brand,
+    html.dark .bg-amber-50.text-navy-brand {
+      color: #183178;
+    }
+    html.dark div.bg-gold-soft {
+      background-color: rgba(242, 197, 27, 0.14);
+      border-color: rgba(242, 197, 27, 0.34);
+    }
+    html.dark span.bg-gold-soft,
+    html.dark a.bg-gold-soft {
+      color: #13234E;
+    }
+    html.dark .text-success-green {
+      color: #4ADE80;
+    }
+    html.dark .bg-success-bg.text-success-green,
+    html.dark .bg-success-bg .text-success-green {
+      color: #147A4B;
+    }
+    html.dark .text-hibiscus-red {
+      color: #FB7185;
+    }
+    html.dark .bg-hibiscus-bg.text-hibiscus-red,
+    html.dark .bg-hibiscus-bg .text-hibiscus-red {
+      color: #B8141C;
+    }
+    html.dark .text-on-gold {
+      color: #FDE047;
+    }
+    html.dark .bg-gold-accent.text-on-gold,
+    html.dark .bg-gold-accent .text-on-gold,
+    html.dark .bg-gold-soft.text-on-gold,
+    html.dark .bg-gold-soft .text-on-gold {
+      color: #13234E;
+    }
+    html.dark .text-purple-700 {
+      color: #D8B4FE;
+    }
+    html.dark .bg-purple-50.text-purple-700,
+    html.dark .bg-purple-5 .text-purple-700 {
+      color: #7E22CE;
+    }
+    html.dark input,
+    html.dark select,
+    html.dark textarea {
+      color: #F8FAFC;
+    }
+    html.dark input::placeholder,
+    html.dark textarea::placeholder {
+      color: #94A3B8;
+    }
+
+  
+    /* cp-ambient-drift */
+    @keyframes mist-drift-1 { 0% { transform: translate3d(0, 0, 0) scale(1); } 33% { transform: translate3d(30vw, -266px, 0) scale(1.22); } 66% { transform: translate3d(48vw, -102px, 0) scale(0.92); } 100% { transform: translate3d(20vw, -409px, 0) scale(1.16); } }
+    @keyframes mist-drift-2 { 0% { transform: translate3d(0, 0, 0) scale(1); } 35% { transform: translate3d(-32vw, 225px, 0) scale(1.24); } 70% { transform: translate3d(-16vw, -286px, 0) scale(0.9); } 100% { transform: translate3d(-42vw, -61px, 0) scale(1.15); } }
+    @keyframes mist-drift-3 { 0% { transform: translate3d(0, 0, 0) scale(0.92); } 40% { transform: translate3d(34vw, 245px, 0) scale(1.2); } 75% { transform: translate3d(14vw, 389px, 0) scale(1); } 100% { transform: translate3d(42vw, 102px, 0) scale(1.22); } }
+    @keyframes mist-drift-4 { 0% { transform: translate3d(0, 0, 0) scale(1); } 50% { transform: translate3d(-28vw, 286px, 0) scale(1.2); } 100% { transform: translate3d(20vw, 184px, 0) scale(0.94); } }
+    body.cp-gradient-bg .animate-mist-1 { animation: mist-drift-1 6.5s ease-in-out infinite alternate; will-change: transform; }
+    body.cp-gradient-bg .animate-mist-2 { animation: mist-drift-2 8s ease-in-out infinite alternate; will-change: transform; }
+    body.cp-gradient-bg .animate-mist-3 { animation: mist-drift-3 9s ease-in-out infinite alternate; will-change: transform; }
+    body.cp-gradient-bg .animate-mist-4 { animation: mist-drift-4 7.5s ease-in-out infinite alternate; will-change: transform; }
+    @media (prefers-reduced-motion: reduce) {
+      body.cp-gradient-bg .animate-mist-1,
+      body.cp-gradient-bg .animate-mist-2,
+      body.cp-gradient-bg .animate-mist-3,
+      body.cp-gradient-bg .animate-mist-4 { animation: none !important; transform: none !important; }
+    }
+
+      /* Sticky Header Scroll Expansion */
+    .sticky.top-0.z-30 {
+      transition: padding 380ms cubic-bezier(0.16, 1, 0.3, 1);
+      will-change: padding;
+    }
+    .sticky.top-0.z-30 > header {
+      border-radius: 2rem;
+      transition:
+        max-width 380ms cubic-bezier(0.16, 1, 0.3, 1),
+        border-radius 380ms cubic-bezier(0.16, 1, 0.3, 1),
+        padding-top 380ms cubic-bezier(0.16, 1, 0.3, 1),
+        border-color 380ms cubic-bezier(0.16, 1, 0.3, 1),
+        box-shadow 380ms cubic-bezier(0.16, 1, 0.3, 1);
+      will-change: max-width, border-radius, padding-top;
+    }
+    .sticky.top-0.z-30 > header > div {
+      max-width: 1380px;
+      margin-left: auto;
+      margin-right: auto;
+      transition: padding 380ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    body.cp-header-scrolled .sticky.top-0.z-30 {
+      padding-top: 0 !important;
+      padding-left: 0 !important;
+      padding-right: 0 !important;
+    }
+    body.cp-header-scrolled .sticky.top-0.z-30 > header {
+      max-width: 2560px !important;
+      border-radius: 0 !important;
+      border-top-color: transparent !important;
+      border-left-color: transparent !important;
+      border-right-color: transparent !important;
+      padding-top: 1.75rem !important;
+      box-shadow: 0 10px 28px rgba(16, 33, 84, 0.22) !important;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .sticky.top-0.z-30,
+      .sticky.top-0.z-30 > header,
+      .sticky.top-0.z-30 > header > div { transition: none !important; }
+    }
+  </style>
+</head>
+<body class="cp-gradient-bg bg-light-surface text-light-on-surface font-body antialiased">
+
+    <!-- Toggleable Ambient Gradient Mist Backdrop -->
+    <div id="cp-ambient-backdrop" aria-hidden="true" class="hidden pointer-events-none fixed inset-0 z-0 overflow-hidden bg-gradient-to-br from-[#C4D6FC] via-[#EAEFFC] to-[#FCE4A6]">
+      <div class="pointer-events-none fixed -top-24 -right-20 w-[580px] h-[580px] rounded-full bg-gradient-to-br from-navy-brand/35 via-indigo-500/25 to-sky-400/25 blur-3xl animate-mist-4"></div>
+      <div class="pointer-events-none fixed top-1/3 left-1/4 w-[460px] h-[460px] rounded-full bg-gradient-to-tr from-blue-500/25 via-indigo-400/20 to-violet-400/20 blur-3xl animate-mist-2"></div>
+      <div class="pointer-events-none fixed -bottom-24 -left-20 w-[540px] h-[540px] rounded-full bg-gradient-to-tr from-gold-accent/35 via-red-400/25 to-rose-500/25 blur-3xl animate-mist-1"></div>
+      <div class="pointer-events-none fixed bottom-1/4 right-1/4 w-[460px] h-[460px] rounded-full bg-gradient-to-tr from-red-500/28 via-rose-400/25 to-amber-300/20 blur-3xl animate-mist-3"></div>
+      <div class="pointer-events-none fixed top-1/4 -right-16 w-[440px] h-[440px] rounded-full bg-gradient-to-bl from-amber-300/30 via-gold-accent/25 to-teal-300/25 blur-3xl animate-mist-2"></div>
+      <div class="pointer-events-none fixed -top-16 left-1/4 w-[400px] h-[400px] rounded-full bg-gradient-to-br from-sky-300/30 via-gold-accent/25 to-rose-400/25 blur-3xl animate-mist-3"></div>
+      <div id="cp-ambient-sheen" class="pointer-events-none fixed inset-0 bg-gradient-to-tr from-transparent via-white/25 to-white/55"></div>
+    </div>
+  <div class="relative min-h-[1024px] w-full flex flex-col overflow-x-clip bg-light-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Persistent System Admin Top Navigation Bar (Floating Oval) -->
+    <div class="sticky top-0 z-30 w-full px-gutter-md sm:px-gutter-xl pt-7 pb-2 pointer-events-none">
+      <header class="pointer-events-auto max-w-[1380px] mx-auto rounded-full bg-navy-brand text-on-navy border border-navy-deep shadow-[0_8px_24px_rgba(16,33,84,0.14)]">
+        <div class="px-5 sm:px-7 py-2 flex flex-wrap lg:flex-nowrap items-center justify-between gap-gutter-md">
+          <div class="flex items-center gap-gutter-sm shrink-0">
+            <a href="../campuspulse-admin-dashboard/AdminDashboard.html" class="inline-flex items-center gap-gutter-sm font-headline text-headline-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-accent rounded-sm">
+              <span class="material-symbols-outlined text-[22px] text-gold-accent" aria-hidden="true">school</span>
+              <span><span data-design-text-token="headline-md" class="text-on-navy">Campus</span><span data-design-text-token="headline-md" class="text-gold-accent">Pulse</span></span>
+            </a>
+            <span data-design-text-token="label-sm" class="hidden sm:inline-flex rounded-full bg-navy-deep text-gold-accent border border-navy-hover px-2.5 py-0.5 font-label text-[11px] leading-none whitespace-nowrap">System Admin</span>
+          </div>
+
+          <nav aria-label="System admin navigation" class="flex flex-wrap lg:flex-nowrap items-center gap-1">
+            <a href="../campuspulse-admin-dashboard/AdminDashboard.html" class="inline-flex items-center gap-1 rounded-full text-on-navy-muted px-3 py-1.5 font-label text-label-sm whitespace-nowrap transition-colors duration-state-change ease-state-change hover:bg-navy-hover hover:text-on-navy">
+              <span class="material-symbols-outlined text-[16px] " aria-hidden="true">dashboard</span>
+              <span data-design-text-token="label-sm">Dashboard</span>
+            </a>
+
+            <a href="../campuspulse-admin-approvals/AdminEventApprovals.html" aria-current="page" class="inline-flex items-center gap-1 rounded-full bg-navy-hover text-on-navy border border-gold-accent/60 px-3 py-1.5 font-label text-label-sm whitespace-nowrap">
+              <span class="material-symbols-outlined text-[16px] text-gold-accent" aria-hidden="true">fact_check</span>
+              <span data-design-text-token="label-sm">Event Approvals</span>
+              <span data-design-text-token="label-sm" class="rounded-full bg-gold-accent text-on-gold px-1.5 py-0.5 font-label text-[11px] leading-none tabular-nums">4</span>
+            </a>
+
+            <div class="relative">
+              <button type="button" data-nav-dropdown="nav-sys-mgmt" aria-expanded="false" class="inline-flex items-center gap-1 rounded-full text-on-navy-muted px-3 py-1.5 font-label text-label-sm whitespace-nowrap transition-colors duration-state-change ease-state-change hover:bg-navy-hover hover:text-on-navy">
+                <span class="material-symbols-outlined text-[16px] " aria-hidden="true">admin_panel_settings</span>
+                <span data-design-text-token="label-sm">Management</span>
+                <span class="material-symbols-outlined text-[15px] transition-transform duration-200" data-chevron aria-hidden="true">expand_more</span>
+              </button>
+              <div id="nav-sys-mgmt" class="hidden absolute left-0 mt-2 w-56 rounded-xl bg-navy-deep border border-navy-hover shadow-[0_12px_32px_rgba(16,33,84,0.35)] py-1.5 z-50 flex-col">
+                <a href="../campuspulse-admin-events/AdminAllEvents.html" class="flex items-center gap-2.5 px-3.5 py-2 font-label text-label-sm text-on-navy-muted hover:bg-navy-hover hover:text-on-navy"><span class="material-symbols-outlined text-[16px] " aria-hidden="true">event_note</span><span>All Events</span></a>
+                <a href="../campuspulse-admin-users/AdminUserManagement.html" class="flex items-center gap-2.5 px-3.5 py-2 font-label text-label-sm text-on-navy-muted hover:bg-navy-hover hover:text-on-navy"><span class="material-symbols-outlined text-[16px] " aria-hidden="true">manage_accounts</span><span>User Management</span></a>
+                <a href="../campuspulse-admin-clubs/AdminClubManagement.html" class="flex items-center gap-2.5 px-3.5 py-2 font-label text-label-sm text-on-navy-muted hover:bg-navy-hover hover:text-on-navy"><span class="material-symbols-outlined text-[16px] " aria-hidden="true">groups</span><span>Club Management</span></a>
+              </div>
+            </div>
+
+            <div class="relative">
+              <button type="button" data-nav-dropdown="nav-sys-tools" aria-expanded="false" class="inline-flex items-center gap-1 rounded-full text-on-navy-muted px-3 py-1.5 font-label text-label-sm whitespace-nowrap transition-colors duration-state-change ease-state-change hover:bg-navy-hover hover:text-on-navy">
+                <span class="material-symbols-outlined text-[16px] " aria-hidden="true">dns</span>
+                <span data-design-text-token="label-sm">System</span>
+                <span class="material-symbols-outlined text-[15px] transition-transform duration-200" data-chevron aria-hidden="true">expand_more</span>
+              </button>
+              <div id="nav-sys-tools" class="hidden absolute left-0 mt-2 w-52 rounded-xl bg-navy-deep border border-navy-hover shadow-[0_12px_32px_rgba(16,33,84,0.35)] py-1.5 z-50 flex-col">
+                <a href="../campuspulse-admin-logs/AdminLogs.html" class="flex items-center gap-2.5 px-3.5 py-2 font-label text-label-sm text-on-navy-muted hover:bg-navy-hover hover:text-on-navy"><span class="material-symbols-outlined text-[16px] " aria-hidden="true">receipt_long</span><span>View Log</span></a>
+                <a href="../campuspulse-admin-profile/AdminProfile.html" class="flex items-center gap-2.5 px-3.5 py-2 font-label text-label-sm text-on-navy-muted hover:bg-navy-hover hover:text-on-navy"><span class="material-symbols-outlined text-[16px] " aria-hidden="true">account_circle</span><span>Admin Profile</span></a>
+              </div>
+            </div>
+
+            <a href="../campuspulse-admin-settings/AdminSettings.html" class="inline-flex items-center gap-1 rounded-full text-on-navy-muted px-3 py-1.5 font-label text-label-sm whitespace-nowrap transition-colors duration-state-change ease-state-change hover:bg-navy-hover hover:text-on-navy">
+              <span class="material-symbols-outlined text-[16px] " aria-hidden="true">settings</span>
+              <span data-design-text-token="label-sm">Settings</span>
+            </a>
+          </nav>
+
+          <div class="flex items-center gap-1.5 shrink-0">
+            <div class="relative inline-flex items-center">
+              <button type="button" id="bg-style-btn" aria-expanded="false" aria-label="Appearance &amp; colors" title="Appearance &amp; colors" class="inline-flex items-center justify-center w-8 h-8 rounded-full text-on-navy-muted transition-colors duration-state-change ease-state-change hover:bg-navy-hover hover:text-on-navy" data-onboarding="0">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">palette</span>
+              </button>
+              <div id="bg-style-popover" class="hidden absolute right-0 top-full mt-2 w-64 rounded-xl bg-light-surface-card border border-light-outline-variant shadow-[0_12px_32px_rgba(16,33,84,0.16)] p-3.5 z-50 text-left">
+                <div class="flex items-center justify-between gap-2 mb-2.5">
+                  <span class="inline-flex items-center gap-1.5 font-label text-label-sm text-navy-brand"><span class="material-symbols-outlined text-[16px] text-gold-accent" aria-hidden="true">palette</span>Appearance &amp; Colors</span>
+                  <button type="button" id="bg-style-close" aria-label="Close appearance options" class="text-light-on-surface-variant hover:text-light-on-surface"><span class="material-symbols-outlined text-[16px]" aria-hidden="true">close</span></button>
+                </div>
+                <div class="flex items-center justify-between gap-2 rounded-lg bg-light-surface-subtle border border-light-outline-variant px-3 py-2 mb-2.5">
+                  <span class="inline-flex items-center gap-2 font-label text-label-sm text-light-on-surface">
+                    <span class="material-symbols-outlined text-[16px] text-navy-brand" aria-hidden="true">dark_mode</span>
+                    <span>Dark Mode</span>
+                  </span>
+                  <button type="button" id="dark-mode-switch" role="switch" aria-checked="false" aria-label="Toggle dark mode" class="relative inline-flex h-5 w-9 shrink-0 items-center rounded-full bg-light-outline/50 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-accent">
+                    <span id="dark-mode-knob" class="inline-block h-4 w-4 translate-x-0.5 rounded-full bg-light-surface-card shadow transition-transform duration-150"></span>
+                  </button>
+                </div>
+                <div class="flex flex-col gap-1.5">
+                  <span class="font-label text-[11px] uppercase tracking-wider text-light-on-surface-variant px-0.5">Backdrop Color</span>
+                  <button type="button" data-bg-mode="solid" class="w-full flex items-center justify-between gap-2 rounded-lg border border-navy-brand bg-light-surface-subtle px-3 py-2 text-left transition-colors">
+                    <span class="flex items-center gap-2">
+                      <span class="w-4 h-4 rounded-full bg-[#F4F6FA] border border-light-outline shrink-0"></span>
+                      <span>
+                        <span class="block font-label text-label-sm text-light-on-surface">Classic Solid</span>
+                        <span class="block font-body text-[11px] text-light-on-surface-variant">Crisp light surface</span>
+                      </span>
+                    </span>
+                    <span data-bg-check="solid" class="material-symbols-outlined text-[16px] text-navy-brand">check_circle</span>
+                  </button>
+                  <button type="button" data-bg-mode="gradient" class="w-full flex items-center justify-between gap-2 rounded-lg border border-light-outline-variant bg-light-surface-card px-3 py-2 text-left hover:bg-light-surface-subtle transition-colors">
+                    <span class="flex items-center gap-2">
+                      <span class="w-4 h-4 rounded-full bg-gradient-to-br from-[#183178]/50 via-[#F2C51B]/60 to-[#B8141C]/40 border border-light-outline shrink-0"></span>
+                      <span>
+                        <span class="block font-label text-label-sm text-light-on-surface">Ambient Gradient</span>
+                        <span class="block font-body text-[11px] text-light-on-surface-variant">Soft multi-color wash</span>
+                      </span>
+                    </span>
+                    <span data-bg-check="gradient" class="hidden material-symbols-outlined text-[16px] text-navy-brand">check_circle</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+            <div class="relative inline-flex items-center">
+              <button type="button" id="quick-guide-btn" aria-expanded="false" aria-label="Quick guide" title="Quick guide" class="inline-flex items-center justify-center w-8 h-8 rounded-full text-on-navy-muted transition-colors duration-state-change ease-state-change hover:bg-navy-hover hover:text-on-navy">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">help</span>
+              </button>
+              <div id="quick-guide-popover" class="hidden absolute right-0 top-full mt-2 w-72 rounded-xl bg-light-surface-card border border-light-outline-variant shadow-[0_12px_32px_rgba(16,33,84,0.16)] p-4 z-50 text-left">
+                <div class="flex items-center justify-between gap-2 mb-1.5">
+                  <span class="inline-flex items-center gap-1.5 font-label text-label-sm text-navy-brand"><span class="material-symbols-outlined text-[16px] text-gold-accent" aria-hidden="true">lightbulb</span>Event Approvals</span>
+                  <button type="button" id="quick-guide-close" aria-label="Close guide" class="text-light-on-surface-variant hover:text-light-on-surface"><span class="material-symbols-outlined text-[16px]" aria-hidden="true">close</span></button>
+                </div>
+                <p class="font-body text-body-sm text-light-on-surface-variant mb-2.5">Review, approve, or reject student-submitted event requests before they go live on CampusPulse.</p>
+                <ul class="flex flex-col gap-1.5 font-body text-[12px] leading-[17px] text-light-on-surface"><li class="flex items-start gap-1.5"><span class="material-symbols-outlined text-[14px] text-navy-brand mt-0.5 shrink-0" aria-hidden="true">check_circle</span><span>Click View on any request to inspect venue, capacity, and organizer details.</span></li><li class="flex items-start gap-1.5"><span class="material-symbols-outlined text-[14px] text-navy-brand mt-0.5 shrink-0" aria-hidden="true">check_circle</span><span>Use Approve or Reject with feedback to notify the student organizer immediately.</span></li></ul>
+              </div>
+            </div>
+            <a href="../campuspulse-admin-approvals/AdminEventApprovals.html" aria-label="Notifications" class="relative inline-flex items-center rounded-full text-on-navy-muted justify-center w-8 h-8 font-label text-label-sm transition-colors duration-state-change ease-state-change hover:bg-navy-hover hover:text-on-navy">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">notifications</span>
+              <span class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-gold-accent ring-2 ring-navy-brand" aria-hidden="true"></span>
+            </a>
+            <div class="relative">
+              <button type="button" id="profile-menu-btn" aria-expanded="false" class="inline-flex items-center gap-1.5 rounded-full bg-navy-deep border border-navy-hover pl-1 pr-2.5 py-1 hover:bg-navy-hover transition-colors duration-state-change ease-state-change">
+                <span class="w-6 h-6 rounded-full bg-gold-accent text-on-gold inline-flex items-center justify-center font-label text-[11px]">DR</span>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-navy hidden xl:inline whitespace-nowrap">Dr. Rahimah</span>
+                <span class="material-symbols-outlined text-[15px] text-on-navy-muted" aria-hidden="true">expand_more</span>
+              </button>
+              <div id="profile-dropdown" class="hidden absolute right-0 mt-2 w-48 rounded-xl bg-light-surface-card border border-light-outline-variant shadow-[0_12px_32px_rgba(16,33,84,0.14)] py-1.5 z-40">
+                <a href="../campuspulse-admin-profile/AdminProfile.html" class="flex items-center gap-2 px-3.5 py-2 font-body text-body-sm text-light-on-surface hover:bg-light-surface-subtle"><span class="material-symbols-outlined text-[16px]" aria-hidden="true">person</span>Admin Profile</a>
+                <a href="../campuspulse-admin-settings/AdminSettings.html" class="flex items-center gap-2 px-3.5 py-2 font-body text-body-sm text-light-on-surface hover:bg-light-surface-subtle"><span class="material-symbols-outlined text-[16px]" aria-hidden="true">settings</span>Settings</a>
+                <a href="../campuspulse-admin-settings/AdminSettings.html" class="flex items-center gap-2 px-3.5 py-2 font-body text-body-sm text-light-on-surface hover:bg-light-surface-subtle"><span class="material-symbols-outlined text-[16px]" aria-hidden="true">lock</span>Change Password</a>
+                <div class="my-1 border-t border-light-outline-variant"></div>
+                <button type="button" data-open-logout class="w-full text-left flex items-center gap-2 px-3.5 py-2 font-body text-body-sm text-hibiscus-red hover:bg-hibiscus-bg"><span class="material-symbols-outlined text-[16px]" aria-hidden="true">logout</span>Log Out</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </header>
+    </div>
+
+    <!-- Main Workspace -->
+    <div class="relative z-10 flex-1 flex flex-col min-w-0">
+
+      <!-- Web Path / Breadcrumb -->
+      <div class="px-gutter-lg sm:px-page-pad pt-2 pb-0">
+        <div class="max-w-[1320px] mx-auto flex flex-wrap items-center justify-between gap-gutter-md">
+          <nav aria-label="Breadcrumb" class="flex items-center gap-1.5 font-label text-label-sm text-light-on-surface-variant">
+            <span data-design-text-token="label-sm">System Admin</span>
+            <span class="material-symbols-outlined text-[14px]" aria-hidden="true">chevron_right</span>
+            <span data-design-text-token="label-sm" class="text-navy-brand font-medium">Event Approvals</span>
+          </nav>
+        </div>
+      </div>
+
+      <!-- Main Content -->
+      <main class="flex-1 p-gutter-lg sm:p-page-pad flex flex-col gap-gutter-xl max-w-[1320px] w-full mx-auto">
+        <!-- Page Header -->
+        <section aria-label="Page title" class="flex flex-wrap items-center justify-between gap-gutter-md">
+          <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-light-on-surface">Event Approvals</h1>
+        </section>
+
+
+        <!-- Page Subtitle + Success Feedback Banner -->
+        <div class="flex flex-wrap items-center justify-between gap-gutter-md">
+          <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">Review and manage independent student-led event requests.</p>
+          <div id="status-toast" class="hidden items-center gap-gutter-sm rounded-lg bg-success-bg text-success-green px-3.5 py-2 font-label text-label-sm">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">check_circle</span>
+            <span id="status-toast-msg">Event status updated.</span>
+          </div>
+        </div>
+
+        <!-- Summary Cards -->
+        <section aria-label="Approval summary" class="grid grid-cols-1 sm:grid-cols-3 gap-gutter-lg">
+          <article class="rounded-xl bg-light-surface-card border border-light-outline-variant p-card-pad shadow-[0_4px_16px_rgba(24,49,120,0.04)] flex items-center justify-between">
+            <div class="flex flex-col gap-gutter-xs">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">Pending Requests</span>
+              <span data-design-text-token="headline-lg" class="font-headline text-headline-lg text-light-on-surface tabular-nums">4</span>
+            </div>
+            <span class="w-10 h-10 rounded-lg bg-gold-soft text-on-gold inline-flex items-center justify-center">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">hourglass_top</span>
+            </span>
+          </article>
+          <article class="rounded-xl bg-light-surface-card border border-light-outline-variant p-card-pad shadow-[0_4px_16px_rgba(24,49,120,0.04)] flex items-center justify-between">
+            <div class="flex flex-col gap-gutter-xs">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">Approved Requests</span>
+              <span data-design-text-token="headline-lg" class="font-headline text-headline-lg text-success-green tabular-nums">12</span>
+            </div>
+            <span class="w-10 h-10 rounded-lg bg-success-bg text-success-green inline-flex items-center justify-center">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">check_circle</span>
+            </span>
+          </article>
+          <article class="rounded-xl bg-light-surface-card border border-light-outline-variant p-card-pad shadow-[0_4px_16px_rgba(24,49,120,0.04)] flex items-center justify-between">
+            <div class="flex flex-col gap-gutter-xs">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">Rejected Requests</span>
+              <span data-design-text-token="headline-lg" class="font-headline text-headline-lg text-hibiscus-red tabular-nums">2</span>
+            </div>
+            <span class="w-10 h-10 rounded-lg bg-hibiscus-bg text-hibiscus-red inline-flex items-center justify-center">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">cancel</span>
+            </span>
+          </article>
+        </section>
+
+        <!-- Navigation Tabs -->
+        <div class="flex flex-wrap items-center gap-gutter-sm border-b border-light-outline-variant pb-gutter-sm" role="tablist" aria-label="Approval status tabs">
+          <button type="button" data-tab="pending" class="approval-tab rounded-lg bg-navy-brand text-on-navy px-4 py-2 font-label text-label-md">Pending (4)</button>
+          <button type="button" data-tab="approved" class="approval-tab rounded-lg bg-light-surface-card text-light-on-surface-variant border border-light-outline-variant px-4 py-2 font-label text-label-md hover:bg-light-surface-subtle">Approved (12)</button>
+          <button type="button" data-tab="rejected" class="approval-tab rounded-lg bg-light-surface-card text-light-on-surface-variant border border-light-outline-variant px-4 py-2 font-label text-label-md hover:bg-light-surface-subtle">Rejected (2)</button>
+        </div>
+
+        <!-- Search and Filter Bar -->
+        <section aria-label="Search and filter submissions" class="rounded-xl bg-light-surface-card border border-light-outline-variant p-gutter-lg shadow-[0_4px_16px_rgba(24,49,120,0.04)] grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-gutter-md items-end">
+          <label class="lg:col-span-2 flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">Event name</span>
+            <input type="search" id="approval-search" placeholder="Search by event name..." class="w-full rounded-lg border border-light-outline-variant bg-light-surface-card px-3 py-2 font-body text-body-sm text-light-on-surface focus:border-navy-brand focus:outline-none">
+          </label>
+          <label class="flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">Faculty</span>
+            <select id="filter-club" class="w-full rounded-lg border border-light-outline-variant bg-light-surface-card px-3 py-2 font-body text-body-sm text-light-on-surface focus:border-navy-brand focus:outline-none">
+              <option value="all">All faculties</option>
+              <option value="FCSIT">FCSIT</option>
+              <option value="FBA">FBA</option>
+              <option value="Faculty of Science">Faculty of Science</option>
+              <option value="Faculty of Engineering">Faculty of Engineering</option>
+            </select>
+          </label>
+          <label class="flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">Category</span>
+            <select id="filter-cat" class="w-full rounded-lg border border-light-outline-variant bg-light-surface-card px-3 py-2 font-body text-body-sm text-light-on-surface focus:border-navy-brand focus:outline-none">
+              <option value="all">All</option>
+              <option value="Workshop">Workshop</option>
+              <option value="Competition">Competition</option>
+              <option value="Volunteering">Volunteering</option>
+              <option value="Social">Social</option>
+            </select>
+          </label>
+          <label class="flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">Event type</span>
+            <select id="filter-type" class="w-full rounded-lg border border-light-outline-variant bg-light-surface-card px-3 py-2 font-body text-body-sm text-light-on-surface focus:border-navy-brand focus:outline-none">
+              <option value="all">Any</option>
+              <option value="Free">Free</option>
+              <option value="Paid">Paid</option>
+              <option value="Competition">Competition</option>
+            </select>
+          </label>
+          <button type="button" id="reset-filters" class="rounded-lg border border-light-outline-variant bg-light-surface-subtle px-3 py-2 font-label text-label-sm text-navy-brand hover:bg-light-outline-variant">Reset Filters</button>
+        </section>
+
+        <!-- Event Approval Table -->
+        <section aria-label="Event approval table" class="rounded-xl bg-light-surface-card border border-light-outline-variant p-card-pad shadow-[0_4px_16px_rgba(24,49,120,0.04)] overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="border-b border-light-outline-variant text-light-on-surface-variant font-label text-label-sm">
+                <th class="py-2.5 pr-3 font-medium">Request ID</th>
+                <th class="py-2.5 px-3 font-medium">Event name</th>
+                <th class="py-2.5 px-3 font-medium">Student organizer</th>
+                <th class="py-2.5 px-3 font-medium">Category</th>
+                <th class="py-2.5 px-3 font-medium">Type</th>
+                <th class="py-2.5 px-3 font-medium">Event date</th>
+                <th class="py-2.5 px-3 font-medium">Capacity</th>
+                <th class="py-2.5 px-3 font-medium">Status</th>
+                <th class="py-2.5 pl-3 text-right font-medium">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="approvals-tbody" class="divide-y divide-light-outline-variant font-body text-body-sm">
+              <tr data-status="pending" data-club="FCSIT" data-cat="Volunteering" data-type="Free">
+                <td class="py-3.5 pr-3 text-light-on-surface-variant tabular-nums">REQ-2041</td>
+                <td class="py-3.5 px-3 font-label text-label-md text-light-on-surface">Varsity Lake Clean-Up Drive</td>
+                <td class="py-3.5 px-3 text-light-on-surface-variant">Aiman Hakim · FCSIT</td>
+                <td class="py-3.5 px-3">Volunteering</td>
+                <td class="py-3.5 px-3">Free</td>
+                <td class="py-3.5 px-3 tabular-nums">Dec 19, 2026</td>
+                <td class="py-3.5 px-3 tabular-nums">60</td>
+                <td class="py-3.5 px-3"><span data-design-text-token="label-sm" class="rounded-full bg-gold-soft text-on-gold px-2.5 py-0.5 font-label text-label-sm">Pending</span></td>
+                <td class="py-3.5 pl-3 text-right">
+                  <div class="inline-flex items-center gap-1.5">
+                    <button type="button" data-open-review class="rounded-lg border border-light-outline-variant bg-light-surface-card px-2.5 py-1 font-label text-label-sm text-navy-brand hover:bg-light-surface-subtle whitespace-nowrap">View Details</button>
+                    <button type="button" data-open-approve class="rounded-lg bg-success-bg text-success-green px-2.5 py-1 font-label text-label-sm hover:opacity-90">Approve</button>
+                    <button type="button" data-open-reject class="rounded-lg bg-hibiscus-bg text-hibiscus-red px-2.5 py-1 font-label text-label-sm hover:opacity-90">Reject</button>
+                  </div>
+                </td>
+              </tr>
+              <tr data-status="pending" data-club="FBA" data-cat="Social" data-type="Free">
+                <td class="py-3.5 pr-3 text-light-on-surface-variant tabular-nums">REQ-2042</td>
+                <td class="py-3.5 px-3 font-label text-label-md text-light-on-surface">Campus Acoustic Night</td>
+                <td class="py-3.5 px-3 text-light-on-surface-variant">Daniel Tan · FBA</td>
+                <td class="py-3.5 px-3">Social</td>
+                <td class="py-3.5 px-3">Free</td>
+                <td class="py-3.5 px-3 tabular-nums">Dec 21, 2026</td>
+                <td class="py-3.5 px-3 tabular-nums">120</td>
+                <td class="py-3.5 px-3"><span data-design-text-token="label-sm" class="rounded-full bg-gold-soft text-on-gold px-2.5 py-0.5 font-label text-label-sm">Pending</span></td>
+                <td class="py-3.5 pl-3 text-right">
+                  <div class="inline-flex items-center gap-1.5">
+                    <button type="button" data-open-review class="rounded-lg border border-light-outline-variant bg-light-surface-card px-2.5 py-1 font-label text-label-sm text-navy-brand hover:bg-light-surface-subtle whitespace-nowrap">View Details</button>
+                    <button type="button" data-open-approve class="rounded-lg bg-success-bg text-success-green px-2.5 py-1 font-label text-label-sm hover:opacity-90">Approve</button>
+                    <button type="button" data-open-reject class="rounded-lg bg-hibiscus-bg text-hibiscus-red px-2.5 py-1 font-label text-label-sm hover:opacity-90">Reject</button>
+                  </div>
+                </td>
+              </tr>
+              <tr data-status="pending" data-club="Faculty of Science" data-cat="Competition" data-type="Competition">
+                <td class="py-3.5 pr-3 text-light-on-surface-variant tabular-nums">REQ-2043</td>
+                <td class="py-3.5 px-3 font-label text-label-md text-light-on-surface">Inter-College Chess Open</td>
+                <td class="py-3.5 px-3 text-light-on-surface-variant">Priya Nair · Science</td>
+                <td class="py-3.5 px-3">Competition</td>
+                <td class="py-3.5 px-3">Competition</td>
+                <td class="py-3.5 px-3 tabular-nums">Dec 27, 2026</td>
+                <td class="py-3.5 px-3 tabular-nums">50</td>
+                <td class="py-3.5 px-3"><span data-design-text-token="label-sm" class="rounded-full bg-gold-soft text-on-gold px-2.5 py-0.5 font-label text-label-sm">Pending</span></td>
+                <td class="py-3.5 pl-3 text-right">
+                  <div class="inline-flex items-center gap-1.5">
+                    <button type="button" data-open-review class="rounded-lg border border-light-outline-variant bg-light-surface-card px-2.5 py-1 font-label text-label-sm text-navy-brand hover:bg-light-surface-subtle whitespace-nowrap">View Details</button>
+                    <button type="button" data-open-approve class="rounded-lg bg-success-bg text-success-green px-2.5 py-1 font-label text-label-sm hover:opacity-90">Approve</button>
+                    <button type="button" data-open-reject class="rounded-lg bg-hibiscus-bg text-hibiscus-red px-2.5 py-1 font-label text-label-sm hover:opacity-90">Reject</button>
+                  </div>
+                </td>
+              </tr>
+              <tr data-status="pending" data-club="Faculty of Engineering" data-cat="Workshop" data-type="Free">
+                <td class="py-3.5 pr-3 text-light-on-surface-variant tabular-nums">REQ-2044</td>
+                <td class="py-3.5 px-3 font-label text-label-md text-light-on-surface">CAD Modeling Peer Clinic</td>
+                <td class="py-3.5 px-3 text-light-on-surface-variant">Faris Azman · Engineering</td>
+                <td class="py-3.5 px-3">Workshop</td>
+                <td class="py-3.5 px-3">Free</td>
+                <td class="py-3.5 px-3 tabular-nums">Dec 29, 2026</td>
+                <td class="py-3.5 px-3 tabular-nums">40</td>
+                <td class="py-3.5 px-3"><span data-design-text-token="label-sm" class="rounded-full bg-gold-soft text-on-gold px-2.5 py-0.5 font-label text-label-sm">Pending</span></td>
+                <td class="py-3.5 pl-3 text-right">
+                  <div class="inline-flex items-center gap-1.5">
+                    <button type="button" data-open-review class="rounded-lg border border-light-outline-variant bg-light-surface-card px-2.5 py-1 font-label text-label-sm text-navy-brand hover:bg-light-surface-subtle whitespace-nowrap">View Details</button>
+                    <button type="button" data-open-approve class="rounded-lg bg-success-bg text-success-green px-2.5 py-1 font-label text-label-sm hover:opacity-90">Approve</button>
+                    <button type="button" data-open-reject class="rounded-lg bg-hibiscus-bg text-hibiscus-red px-2.5 py-1 font-label text-label-sm hover:opacity-90">Reject</button>
+                  </div>
+                </td>
+              </tr>
+              <tr data-status="approved" class="hidden" data-club="FCSIT" data-cat="Workshop" data-type="Free">
+                <td class="py-3.5 pr-3 text-light-on-surface-variant tabular-nums">REQ-2038</td>
+                <td class="py-3.5 px-3 font-label text-label-md text-light-on-surface">FCSIT Peer Study Marathon</td>
+                <td class="py-3.5 px-3 text-light-on-surface-variant">Siti Nurhaliza · FCSIT</td>
+                <td class="py-3.5 px-3">Workshop</td>
+                <td class="py-3.5 px-3">Free</td>
+                <td class="py-3.5 px-3 tabular-nums">Dec 14, 2026</td>
+                <td class="py-3.5 px-3 tabular-nums">60</td>
+                <td class="py-3.5 px-3"><span data-design-text-token="label-sm" class="rounded-full bg-success-bg text-success-green px-2.5 py-0.5 font-label text-label-sm">Approved</span></td>
+                <td class="py-3.5 pl-3 text-right">
+                  <button type="button" data-open-review class="rounded-lg border border-light-outline-variant bg-light-surface-card px-2.5 py-1 font-label text-label-sm text-navy-brand hover:bg-light-surface-subtle">View Details</button>
+                </td>
+              </tr>
+              <tr data-status="rejected" class="hidden" data-club="FBA" data-cat="Social" data-type="Free">
+                <td class="py-3.5 pr-3 text-light-on-surface-variant tabular-nums">REQ-2035</td>
+                <td class="py-3.5 px-3 font-label text-label-md text-light-on-surface">Indie Film Screening</td>
+                <td class="py-3.5 px-3 text-light-on-surface-variant">Hana Sofea · FBA</td>
+                <td class="py-3.5 px-3">Social</td>
+                <td class="py-3.5 px-3">Free</td>
+                <td class="py-3.5 px-3 tabular-nums">Dec 10, 2026</td>
+                <td class="py-3.5 px-3 tabular-nums">40</td>
+                <td class="py-3.5 px-3"><span data-design-text-token="label-sm" class="rounded-full bg-hibiscus-bg text-hibiscus-red px-2.5 py-0.5 font-label text-label-sm">Rejected</span></td>
+                <td class="py-3.5 pl-3 text-right">
+                  <button type="button" data-open-review class="rounded-lg border border-light-outline-variant bg-light-surface-card px-2.5 py-1 font-label text-label-sm text-navy-brand hover:bg-light-surface-subtle">View Details</button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- Event Review Modal -->
+  <div id="review-modal" class="hidden fixed inset-0 z-40 bg-navy-deep/60 items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="review-title">
+    <div class="w-full max-w-2xl rounded-xl bg-light-surface-card border border-light-outline-variant p-card-pad shadow-[0_16px_40px_rgba(16,33,84,0.25)] flex flex-col gap-gutter-lg">
+      <div class="flex items-start justify-between gap-gutter-md border-b border-light-outline-variant pb-gutter-md">
+        <div>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant tabular-nums">REQ-2042 · Submitted Dec 2, 2026</span>
+          <h2 id="review-title" data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface">Campus Acoustic Night</h2>
+        </div>
+        <span data-design-text-token="label-sm" class="rounded-full bg-gold-soft text-on-gold px-3 py-1 font-label text-label-sm">Pending</span>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-lg font-body text-body-sm">
+        <div class="flex flex-col gap-gutter-xs">
+          <h3 data-design-text-token="label-md" class="font-label text-label-md text-navy-brand">General Information</h3>
+          <p><strong>Event Type:</strong> Independent Student Event</p>
+          <p><strong>Lead Organizer:</strong> Daniel Tan (FBA)</p>
+          <p><strong>Category:</strong> Social · <strong>Type:</strong> Free</p>
+          <p class="text-light-on-surface-variant">Open-mic acoustic music evening for Universiti Malaya students.</p>
+        </div>
+        <div class="flex flex-col gap-gutter-xs">
+          <h3 data-design-text-token="label-md" class="font-label text-label-md text-navy-brand">Date, Location &amp; Registration</h3>
+          <p class="tabular-nums"><strong>Date &amp; Time:</strong> Dec 21, 2026 · 08:00 PM</p>
+          <p><strong>Venue:</strong> Perdanasiswa Courtyard</p>
+          <p class="tabular-nums"><strong>Deadline:</strong> Dec 18, 2026</p>
+          <p class="tabular-nums"><strong>Capacity:</strong> 120 · <strong>Fee:</strong> Free · <strong>Available:</strong> 120</p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-gutter-md pt-gutter-md border-t border-light-outline-variant">
+        <button type="button" id="close-review" class="rounded-lg border border-light-outline-variant bg-light-surface-card px-4 py-2 font-label text-label-md text-light-on-surface hover:bg-light-surface-subtle">Back</button>
+        <div class="flex items-center gap-gutter-md">
+          <button type="button" id="review-reject-btn" class="rounded-lg bg-hibiscus-bg text-hibiscus-red px-4 py-2 font-label text-label-md hover:opacity-90">Reject Request</button>
+          <button type="button" id="review-approve-btn" class="rounded-lg bg-success-green text-on-navy px-4 py-2 font-label text-label-md hover:opacity-90">Approve Request</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Approve Confirmation Dialog -->
+  <div id="approve-modal" class="hidden fixed inset-0 z-50 bg-navy-deep/60 items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="approve-title">
+    <div class="w-full max-w-md rounded-xl bg-light-surface-card border border-light-outline-variant p-card-pad shadow-[0_16px_40px_rgba(16,33,84,0.25)] flex flex-col gap-gutter-lg">
+      <div class="flex flex-col gap-gutter-xs">
+        <h3 id="approve-title" data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface">Approve Request?</h3>
+        <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Once approved, this independent student event will immediately become visible in the CampusPulse Event Feed.</p>
+      </div>
+      <div class="flex justify-end gap-gutter-md pt-gutter-sm border-t border-light-outline-variant">
+        <button type="button" id="cancel-approve" class="rounded-lg border border-light-outline-variant px-4 py-2 font-label text-label-md">Cancel</button>
+        <button type="button" id="confirm-approve" class="rounded-lg bg-success-green text-on-navy px-4 py-2 font-label text-label-md">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Reject Reason Dialog -->
+  <div id="reject-modal" class="hidden fixed inset-0 z-50 bg-navy-deep/60 items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="reject-title">
+    <div class="w-full max-w-md rounded-xl bg-light-surface-card border border-light-outline-variant p-card-pad shadow-[0_16px_40px_rgba(16,33,84,0.25)] flex flex-col gap-gutter-lg">
+      <div class="flex flex-col gap-gutter-xs">
+        <h3 id="reject-title" data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface">Reject Request</h3>
+        <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Provide a clear reason so the student organizer can revise and resubmit.</p>
+      </div>
+      <textarea id="reject-reason" rows="3" placeholder="e.g. Missing venue booking confirmation from Hepa..." class="w-full rounded-lg border border-light-outline-variant bg-light-surface-card px-3 py-2 font-body text-body-sm focus:border-navy-brand focus:outline-none"></textarea>
+      <div class="flex justify-end gap-gutter-md pt-gutter-sm border-t border-light-outline-variant">
+        <button type="button" id="cancel-reject" class="rounded-lg border border-light-outline-variant px-4 py-2 font-label text-label-md">Cancel</button>
+        <button type="button" id="confirm-reject" class="rounded-lg bg-hibiscus-red text-on-navy px-4 py-2 font-label text-label-md">Confirm Rejection</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var tabs = document.querySelectorAll('.approval-tab');
+      var rows = document.querySelectorAll('#approvals-tbody tr');
+      var currentTab = 'pending';
+
+      function filterRows() {
+        var q = (document.getElementById('approval-search').value || '').toLowerCase();
+        var club = document.getElementById('filter-club').value;
+        var cat = document.getElementById('filter-cat').value;
+        var type = document.getElementById('filter-type').value;
+        rows.forEach(function (r) {
+          var matchTab = r.getAttribute('data-status') === currentTab;
+          var matchQ = !q || r.textContent.toLowerCase().indexOf(q) !== -1;
+          var matchClub = club === 'all' || r.getAttribute('data-club') === club;
+          var matchCat = cat === 'all' || r.getAttribute('data-cat') === cat;
+          var matchType = type === 'all' || r.getAttribute('data-type') === type;
+          r.classList.toggle('hidden', !(matchTab && matchQ && matchClub && matchCat && matchType));
+        });
+      }
+
+      tabs.forEach(function (t) {
+        t.addEventListener('click', function () {
+          currentTab = t.getAttribute('data-tab');
+          tabs.forEach(function (b) {
+            var active = b === t;
+            b.className = active
+              ? 'approval-tab rounded-lg bg-navy-brand text-on-navy px-4 py-2 font-label text-label-md'
+              : 'approval-tab rounded-lg bg-light-surface-card text-light-on-surface-variant border border-light-outline-variant px-4 py-2 font-label text-label-md hover:bg-light-surface-subtle';
+          });
+          filterRows();
+        });
+      });
+
+      document.getElementById('approval-search').addEventListener('input', filterRows);
+      document.getElementById('filter-club').addEventListener('change', filterRows);
+      document.getElementById('filter-cat').addEventListener('change', filterRows);
+      document.getElementById('filter-type').addEventListener('change', filterRows);
+      document.getElementById('reset-filters').addEventListener('click', function () {
+        document.getElementById('approval-search').value = '';
+        document.getElementById('filter-club').value = 'all';
+        document.getElementById('filter-cat').value = 'all';
+        document.getElementById('filter-type').value = 'all';
+        filterRows();
+      });
+
+      var reviewModal = document.getElementById('review-modal');
+      var approveModal = document.getElementById('approve-modal');
+      var rejectModal = document.getElementById('reject-modal');
+      var toast = document.getElementById('status-toast');
+      var toastMsg = document.getElementById('status-toast-msg');
+
+      function showModal(m) { m.classList.remove('hidden'); m.classList.add('flex'); }
+      function hideModal(m) { m.classList.add('hidden'); m.classList.remove('flex'); }
+
+      document.querySelectorAll('[data-open-review]').forEach(function (b) { b.addEventListener('click', function () { showModal(reviewModal); }); });
+      document.querySelectorAll('[data-open-approve]').forEach(function (b) { b.addEventListener('click', function () { showModal(approveModal); }); });
+      document.querySelectorAll('[data-open-reject]').forEach(function (b) { b.addEventListener('click', function () { showModal(rejectModal); }); });
+
+      document.getElementById('close-review').addEventListener('click', function () { hideModal(reviewModal); });
+      document.getElementById('review-approve-btn').addEventListener('click', function () { hideModal(reviewModal); showModal(approveModal); });
+      document.getElementById('review-reject-btn').addEventListener('click', function () { hideModal(reviewModal); showModal(rejectModal); });
+      document.getElementById('cancel-approve').addEventListener('click', function () { hideModal(approveModal); });
+      document.getElementById('cancel-reject').addEventListener('click', function () { hideModal(rejectModal); });
+
+      document.getElementById('confirm-approve').addEventListener('click', function () {
+        hideModal(approveModal);
+        toastMsg.textContent = 'Student request approved and published to the student feed.';
+        toast.classList.remove('hidden'); toast.classList.add('flex');
+      });
+      document.getElementById('confirm-reject').addEventListener('click', function () {
+        hideModal(rejectModal);
+        toastMsg.textContent = 'Request rejected and feedback sent to student organizer.';
+        toast.classList.remove('hidden'); toast.classList.add('flex');
+      });
+    })();
+  </script>
+
+  <!-- Logout Confirmation Modal -->
+  <div id="logout-modal" class="hidden fixed inset-0 z-50 items-center justify-center bg-navy-deep/50 p-gutter-lg">
+    <div role="dialog" aria-modal="true" aria-labelledby="logout-title" class="w-full max-w-sm rounded-xl bg-light-surface-card border border-light-outline-variant p-card-pad shadow-xl flex flex-col gap-gutter-md">
+      <div class="flex items-center gap-gutter-sm">
+        <span class="w-9 h-9 rounded-full bg-hibiscus-bg text-hibiscus-red inline-flex items-center justify-center">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">logout</span>
+        </span>
+        <h2 id="logout-title" class="font-headline text-headline-md text-light-on-surface">Log Out</h2>
+      </div>
+      <p class="font-body text-body-md text-light-on-surface-variant">Are you sure you want to log out of your System Admin session?</p>
+      <div class="flex items-center justify-end gap-gutter-sm pt-gutter-xs">
+        <button type="button" id="cancel-logout" class="rounded-lg border border-light-outline-variant bg-light-surface-card text-light-on-surface px-4 py-2 font-label text-label-md hover:bg-light-surface-subtle">Cancel</button>
+        <button type="button" id="confirm-logout" class="rounded-lg bg-hibiscus-red text-on-navy px-4 py-2 font-label text-label-md hover:opacity-90">Log Out</button>
+      </div>
+    </div>
+  </div>
+
+
+  <script id="cp-admin-shell-script">
+    (function () {
+      // Topbar nav dropdowns
+      var navBtns = document.querySelectorAll('[data-nav-dropdown]');
+      function closeNavDropdowns() {
+        navBtns.forEach(function (b) {
+          var t = document.getElementById(b.getAttribute('data-nav-dropdown'));
+          if (t) { t.classList.add('hidden'); t.classList.remove('flex'); }
+          b.setAttribute('aria-expanded', 'false');
+          var c = b.querySelector('[data-chevron]');
+          if (c) c.classList.remove('rotate-180');
+        });
+      }
+      navBtns.forEach(function (btn) {
+        btn.addEventListener('click', function (e) {
+          e.stopPropagation();
+          var target = document.getElementById(btn.getAttribute('data-nav-dropdown'));
+          if (!target) return;
+          var willOpen = target.classList.contains('hidden');
+          closeNavDropdowns();
+          closeQuickGuide();
+          closeProfileMenu();
+          if (willOpen) {
+            target.classList.remove('hidden');
+            target.classList.add('flex');
+            btn.setAttribute('aria-expanded', 'true');
+            var chev = btn.querySelector('[data-chevron]');
+            if (chev) chev.classList.add('rotate-180');
+          }
+        });
+      });
+
+      // Quick Guide popover
+      var qgBtn = document.getElementById('quick-guide-btn');
+      var qgPop = document.getElementById('quick-guide-popover');
+      var qgClose = document.getElementById('quick-guide-close');
+      function closeQuickGuide() {
+        if (qgPop && !qgPop.classList.contains('hidden')) {
+          qgPop.classList.add('hidden');
+          if (qgBtn) qgBtn.setAttribute('aria-expanded', 'false');
+        }
+      }
+      if (qgBtn && qgPop) {
+        qgBtn.addEventListener('click', function (e) {
+          e.stopPropagation();
+          var willOpen = qgPop.classList.contains('hidden');
+          closeNavDropdowns();
+          closeProfileMenu();
+          qgPop.classList.toggle('hidden', !willOpen);
+          qgBtn.setAttribute('aria-expanded', String(willOpen));
+        });
+      }
+      if (qgClose) {
+        qgClose.addEventListener('click', function (e) {
+          e.stopPropagation();
+          closeQuickGuide();
+        });
+      }
+
+      // Profile domino dropdown
+      var pBtn = document.getElementById('profile-menu-btn');
+      var pMenu = document.getElementById('profile-dropdown');
+      function closeProfileMenu() {
+        if (pMenu && !pMenu.classList.contains('hidden')) {
+          pMenu.classList.add('hidden');
+          pMenu.classList.remove('cp-domino-open');
+          if (pBtn) pBtn.setAttribute('aria-expanded', 'false');
+        }
+      }
+      if (pBtn && pMenu) {
+        pBtn.addEventListener('click', function (e) {
+          e.stopPropagation();
+          var willOpen = pMenu.classList.contains('hidden');
+          closeNavDropdowns();
+          closeQuickGuide();
+          if (willOpen) {
+            pMenu.classList.remove('hidden', 'cp-domino-open');
+            void pMenu.offsetWidth;
+            pMenu.classList.add('cp-domino-open');
+            pBtn.setAttribute('aria-expanded', 'true');
+          } else {
+            closeProfileMenu();
+          }
+        });
+      }
+
+      document.addEventListener('click', function () {
+        closeNavDropdowns();
+        closeQuickGuide();
+        closeProfileMenu();
+      });
+
+      // Logout modal
+      var logoutModal = document.getElementById('logout-modal');
+      if (logoutModal) {
+        document.querySelectorAll('[data-open-logout]').forEach(function (el) {
+          el.addEventListener('click', function (e) {
+            e.stopPropagation();
+            closeProfileMenu();
+            logoutModal.classList.remove('hidden');
+            logoutModal.classList.add('flex');
+          });
+        });
+        var cancelLogout = document.getElementById('cancel-logout');
+        var confirmLogout = document.getElementById('confirm-logout');
+        if (cancelLogout) cancelLogout.addEventListener('click', function () {
+          logoutModal.classList.add('hidden');
+          logoutModal.classList.remove('flex');
+        });
+        if (confirmLogout) confirmLogout.addEventListener('click', function () {
+          logoutModal.classList.add('hidden');
+          logoutModal.classList.remove('flex');
+        });
+      }
+
+      // Staggered entrance & tab transitions
+      if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        document.querySelectorAll('main h1, main h2').forEach(function (el, idx) {
+          el.classList.add('cp-anim-headline');
+          el.style.animationDelay = Math.min(idx * 45, 200) + 'ms';
+        });
+        document.querySelectorAll('main > section, main > div > section').forEach(function (el, idx) {
+          el.classList.add('cp-anim-card');
+          el.style.animationDelay = (60 + Math.min(idx * 55, 330)) + 'ms';
+        });
+        document.querySelectorAll('header nav a[href$=".html"]').forEach(function (link) {
+          link.addEventListener('click', function (e) {
+            var href = link.getAttribute('href');
+            if (!href || href.startsWith('#') || link.getAttribute('aria-current') === 'page') return;
+            e.preventDefault();
+            document.body.classList.add('cp-page-exiting');
+            setTimeout(function () { window.location.href = href; }, 140);
+          });
+        });
+      }
+    })();
+  </script>
+
+
+  <script id="cp-bg-style-script">
+    (function () {
+      var bgBtn = document.getElementById('bg-style-btn');
+      var bgPop = document.getElementById('bg-style-popover');
+      var bgClose = document.getElementById('bg-style-close');
+      var modeBtns = document.querySelectorAll('[data-bg-mode]');
+      var darkSwitch = document.getElementById('dark-mode-switch');
+      var darkKnob = document.getElementById('dark-mode-knob');
+      var isOnboarding = bgBtn && bgBtn.getAttribute('data-onboarding') === '1';
+
+      function applyDarkMode(isDark) {
+        document.documentElement.classList.toggle('dark', isDark);
+        if (darkSwitch) {
+          darkSwitch.setAttribute('aria-checked', String(isDark));
+          darkSwitch.classList.toggle('bg-navy-brand', isDark);
+          darkSwitch.classList.toggle('bg-light-outline/50', !isDark);
+        }
+        if (darkKnob) {
+          darkKnob.classList.toggle('translate-x-4', isDark);
+          darkKnob.classList.toggle('translate-x-0.5', !isDark);
+        }
+        try { localStorage.setItem('cp-theme-mode', isDark ? 'dark' : 'light'); } catch (e) {}
+      }
+
+      function applyBgMode(mode) {
+        var isGradient = mode === 'gradient';
+        document.body.classList.toggle('cp-gradient-bg', isGradient);
+        modeBtns.forEach(function (b) {
+          var m = b.getAttribute('data-bg-mode');
+          var active = m === mode;
+          b.classList.toggle('border-navy-brand', active);
+          b.classList.toggle('bg-light-surface-subtle', active);
+          b.classList.toggle('border-light-outline-variant', !active);
+          b.classList.toggle('bg-light-surface-card', !active);
+          var chk = b.querySelector('[data-bg-check]');
+          if (chk) chk.classList.toggle('hidden', !active);
+        });
+        if (bgBtn && !isOnboarding) {
+          bgBtn.classList.toggle('text-gold-accent', isGradient);
+          bgBtn.classList.toggle('text-on-navy-muted', !isGradient);
+        }
+        try { localStorage.setItem('cp-bg-style', mode); } catch (e) {}
+      }
+
+      var savedDark = false;
+      try { savedDark = localStorage.getItem('cp-theme-mode') === 'dark'; } catch (e) {}
+      applyDarkMode(savedDark);
+
+      var savedMode = 'gradient';
+      try { savedMode = localStorage.getItem('cp-bg-style') || 'gradient'; } catch (e) {}
+      applyBgMode(savedMode);
+
+      if (darkSwitch) {
+        darkSwitch.addEventListener('click', function (e) {
+          e.stopPropagation();
+          applyDarkMode(!document.documentElement.classList.contains('dark'));
+        });
+      }
+
+      if (bgBtn && bgPop) {
+        bgBtn.addEventListener('click', function (e) {
+          e.stopPropagation();
+          var qgPop = document.getElementById('quick-guide-popover');
+          var pMenu = document.getElementById('profile-dropdown');
+          if (qgPop) qgPop.classList.add('hidden');
+          if (pMenu) { pMenu.classList.add('hidden'); pMenu.classList.remove('cp-domino-open'); }
+          var willOpen = bgPop.classList.contains('hidden');
+          bgPop.classList.toggle('hidden', !willOpen);
+          bgBtn.setAttribute('aria-expanded', String(willOpen));
+        });
+      }
+      if (bgClose && bgPop) {
+        bgClose.addEventListener('click', function (e) {
+          e.stopPropagation();
+          bgPop.classList.add('hidden');
+          if (bgBtn) bgBtn.setAttribute('aria-expanded', 'false');
+        });
+      }
+      modeBtns.forEach(function (b) {
+        b.addEventListener('click', function (e) {
+          e.stopPropagation();
+          applyBgMode(b.getAttribute('data-bg-mode'));
+        });
+      });
+      document.addEventListener('click', function () {
+        if (bgPop && !bgPop.classList.contains('hidden')) {
+          bgPop.classList.add('hidden');
+          if (bgBtn) bgBtn.setAttribute('aria-expanded', 'false');
+        }
+      });
+    })();
+  </script>
+
+  <script>
+    (function () {
+      var isScrolled = false;
+      function syncHeaderScroll() {
+        var y = window.scrollY || window.pageYOffset || document.documentElement.scrollTop || 0;
+        var next = isScrolled ? y > 4 : y > 12;
+        if (next !== isScrolled) {
+          isScrolled = next;
+          document.body.classList.toggle('cp-header-scrolled', isScrolled);
+        }
+      }
+      window.addEventListener('scroll', syncHeaderScroll, { passive: true });
+      syncHeaderScroll();
+    })();
+  </script>
+
+
+</body></html>

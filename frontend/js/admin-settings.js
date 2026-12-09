@@ -37,7 +37,7 @@
     }
 
     async function save(changes) {
-        const account = await api.put("/api/admin/account", changes);
+        const account = await window.AdminUI.saveAppearance(changes);
         draw(account);
         if (changes.language) {
             location.reload();   // re-render the whole page in the new language

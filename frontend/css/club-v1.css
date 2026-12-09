@@ -1,4 +1,5 @@
 @import url("/css/club-v1-tailwind.css");
+@import url("/css/workspace-shell.css");
 
 [hidden] { display: none !important; }
 body[data-page] > div:first-child { min-height: max(1024px, 100vh); }

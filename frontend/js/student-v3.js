@@ -129,15 +129,19 @@ const StudentV3 = (() => {
         }
     }
 
-    async function persistPreferences(values) {
-        const before = { ...state.preferences };
-        try {
+    let preferenceSave = Promise.resolve();
+
+    function persistPreferences(values) {
+        const save = preferenceSave.then(async () => {
             state.preferences = await api.request("PUT", "/api/me/student-account", values);
-        } catch (error) {
-            state.preferences = before;
-            throw error;
-        }
-        return state.preferences;
+            applyTheme(state.preferences.theme === "dark");
+            applyDarkSwitch(state.preferences.theme === "dark");
+            applyBackground(state.preferences.backgroundMode);
+            document.dispatchEvent(new Event("student-preferences-saved"));
+            return state.preferences;
+        });
+        preferenceSave = save.catch(() => {});
+        return save;
     }
 
     // ---------- unread notification badge ----------
@@ -255,7 +259,7 @@ const StudentV3 = (() => {
         darkSwitch.setAttribute("role", "switch");
         darkSwitch.setAttribute("aria-checked", "false");
         darkSwitch.setAttribute("aria-label", "Toggle dark mode");
-        const darkKnob = el("span", "inline-block h-4 w-4 translate-x-0.5 rounded-full bg-light-surface-card shadow transition-transform duration-150");
+        const darkKnob = el("span", "inline-block h-4 w-4 translate-x-0.5 rounded-full shadow transition-transform duration-150");
         darkKnob.id = "dark-mode-knob";
         darkSwitch.append(darkKnob);
         darkRow.append(darkLabel, darkSwitch);
@@ -475,19 +479,16 @@ const StudentV3 = (() => {
             event.stopPropagation();
             run(async () => {
                 const dark = !document.documentElement.classList.contains("dark");
-                applyTheme(dark);
-                applyDarkSwitch(dark);
                 await persistPreferences({ theme: dark ? "dark" : "light" });
-            });
+            }, event.currentTarget);
         });
         all("[data-bg-mode]").forEach((option) => {
             option.addEventListener("click", (event) => {
                 event.stopPropagation();
                 const mode = option.dataset.bgMode;
                 run(async () => {
-                    applyBackground(mode);
                     await persistPreferences({ backgroundMode: mode });
-                });
+                }, option);
             });
         });
 
@@ -594,7 +595,7 @@ const StudentV3 = (() => {
 
     return {
         api, q, all, el, page, boot, say, run, url, eventUrl, date, clock, join, days,
-        countdown, shortDate, today, reminders, categories, categoryStyle, categoryPill,
+        countdown, shortDate, today, timeZone, reminders, categories, categoryStyle, categoryPill,
         mainClass, updateBadge, applyTheme, applyBackground, persistPreferences,
         initialsOf,
         get user() { return state.user; },

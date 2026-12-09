@@ -155,7 +155,7 @@ All storage is **plain arrays + counters**; all loops are plain `for`.
 - `setStatus(String id, String status)` — approve/reject
 - `searchByKeyword(String keyword)` → `Event[]` + count (new small array of matches; storage untouched; null/blank keyword returns an empty array — Phase 5.5 fix)
 - `getEventsNext7Days(LocalDate today)` → `Event[]` — APPROVED events in the next 7 days, sorted (weekly summary / This Week; Phase 5.5)
-- `getChatbotContext(String question, LocalDate today)` → `Event[]` — keyword-matching APPROVED upcoming events, else the next 20 upcoming; the chatbot's authorisation stays in the backend (Phase 5.5)
+- `getChatbotContext(String question, LocalDate today)` → `Event[]` — keyword-matching APPROVED upcoming events, else up to 20 upcoming events. A request for this week limits both paths to events through Sunday.
 - `countByCategory()` → `int[7]` aligned to `Event.CATEGORIES`; `getActiveClubs()` → `String[]` (dashboard stats; Phase 5.5)
 - `filterByCategory(String category)` → `Event[]` + count
 - `getApprovedEvents()`, `getPendingEvents()`, `getPastEvents(LocalDate today)` → `Event[]` + count
@@ -314,3 +314,5 @@ entries in plain arrays with a counter. Registration stores optional cancellatio
 reasons, the manual-add flag and a rescheduling-conflict notice. Event stores
 optional external payment instructions and supports CANCELLED. FileManager loads
 older records with defaults for the appended text fields.
+
+`ClubPreferences.getBackgroundMode()` and `AdminPreferences.isBackgroundMode(String)` support the administrator appearance menus. `ClubPreferences.setSettings(..., String backgroundMode)` stores the validated club preference. The administrator preference formats add `backgroundMode` immediately before the optional security flags (zero-based field 14 for CLUB and 15 for SYS). `FileManager` detects the new field by its enum value and loads legacy flag positions when it is absent.

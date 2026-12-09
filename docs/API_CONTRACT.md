@@ -233,7 +233,7 @@ All student-facing endpoints below are implemented, tested (Phase6BTest,
 | Purpose | Ask EVA chatbot |
 | Role required | any logged-in user |
 | Request | `{"question"}` |
-| Response data | `{answer, fromFallback}` |
+| Response data | `{answer, fromFallback, recommendationsRequested, events}`. The boolean indicates whether the question requests event discovery or recommendations. The array contains up to three approved events named by EVA, or the full upcoming list through Sunday for a general request to list this week's events. |
 | Backend methods | `EventManager.getChatbotContext(question, today)` (Java selects the authorised APPROVED events), `AIAssistant.askCampusPulseWithFallback` with the session's server-side chat history (capped at 10, plain arrays) |
 | Errors | 400, 401, 405 |
 
@@ -497,7 +497,7 @@ the existing `X-Requested-With: XMLHttpRequest` guard.
 | `GET /api/me/student-registrations` | The student's active and cancelled records, including their own team and payment-reference fields |
 | `GET /api/me/notifications` | The student's inbox with type, date, related event and read state |
 | `PUT /api/me/notifications` | `action` of `read`, `dismiss`, `readAll` or `clear`. Individual actions require `id`. |
-| `GET /api/me/eva-chat` | Current session conversation with approved event matches |
+| `GET /api/me/eva-chat` | Current session conversation. Each turn includes `question`, `answer`, `recommendationsRequested` and `events`. |
 | `DELETE /api/me/eva-chat` | Clears the current session conversation |
 
 The student feed accepts optional `type`, `club`, `availability`, `sort`,
@@ -526,3 +526,5 @@ docs/STUDENT_V3_INTEGRATION_REPORT.md).
 - GET/POST/DELETE /api/club/eva reads, sends or clears the session conversation. Context contains authorized events and aggregate club statistics.
 - GET /api/club/export accepts format=analytics, registrations or ics. Registration CSV requires the owned eventId.
 - PUT /api/admin/clubs updates a club identity or assigns an existing Club Admin. Student event requests retain the System Admin approval workflow.
+
+**Administrator appearance.** `GET/PUT /api/admin/account` returns and accepts `backgroundMode`. `GET/PUT /api/club/workspace` returns it in `profile.backgroundMode` and accepts it as a top-level PUT field. Both accept `solid` or `gradient` and default older records to `gradient`. Invalid values return 409. Writes use the existing role, session and XHR checks.

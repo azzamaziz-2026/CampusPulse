@@ -1135,10 +1135,21 @@ public class ApiRouter {
             String[] answers = sessionManager.getChatHistoryAssistant(token);
             String[] rows = new String[questions.length];
             for (int i = 0; i < questions.length; i++) {
-                Event[] context = eventManager.getChatbotContext(questions[i], LocalDate.now());
-                rows[i] = JsonUtil.object(new String[] { "question", "answer", "events" },
-                        new String[] { JsonUtil.quoted(questions[i]), JsonUtil.quoted(answers[i]),
-                            evaRecommendations(context, answers[i]) });
+                boolean requested = asksForEvaRecommendations(questions[i]);
+                LocalDate campusDate = LocalDate.now(java.time.ZoneId.of("Asia/Kuala_Lumpur"));
+                boolean weeklyList = asksForEvaWeeklyList(questions[i]);
+                String answer = answers[i];
+                String events = "[]";
+                if (weeklyList) {
+                    Event[] week = eventManager.getChatbotContext("this week", campusDate);
+                    answer = evaWeeklyListAnswer(week);
+                    events = evaEventCards(week);
+                } else if (requested) {
+                    events = evaRecommendations(eventManager.getChatbotContext(questions[i], campusDate), answer);
+                }
+                rows[i] = JsonUtil.object(new String[] { "question", "answer", "events", "recommendationsRequested" },
+                        new String[] { JsonUtil.quoted(questions[i]), JsonUtil.quoted(answer),
+                            events, String.valueOf(requested) });
             }
             data = jsonArray(rows);
         } else if (path.endsWith("/notifications") && (method.equals("GET") || method.equals("PUT"))) {
@@ -1780,19 +1791,62 @@ public class ApiRouter {
         String[] historyAssistant = sessionManager.getChatHistoryAssistant(token);
 
         // ONLY the backend decides which events the AI may see
-        Event[] context = eventManager.getChatbotContext(question.trim(),
-                LocalDate.now());
+        boolean weeklyList = asksForEvaWeeklyList(question);
+        Event[] context = eventManager.getChatbotContext(weeklyList ? "this week" : question.trim(),
+                LocalDate.now(java.time.ZoneId.of("Asia/Kuala_Lumpur")));
 
-        String answer = aiAssistant.askCampusPulseWithFallback(question.trim(),
-                context, historyUser, historyAssistant);
+        String answer;
+        if (weeklyList) {
+            answer = evaWeeklyListAnswer(context);
+        } else if (question.trim().matches("(?i)(hi|hello|hey|hai|helo|salam|assalamualaikum)([ ,]+eva)?[.!? ]*")) {
+            answer = "Hello! I'm EVA. How can I help you with campus events?";
+        } else if (question.trim().matches("(?i)(who are you|what can you do|what is eva|what are you)[.!? ]*")) {
+            answer = "I'm EVA, the CampusPulse event assistant. I can answer questions about event dates, venues, fees and registration.";
+        } else {
+            answer = aiAssistant.askCampusPulseWithFallback(question.trim(),
+                    context, historyUser, historyAssistant);
+        }
 
         sessionManager.appendChatHistory(token, question.trim(), answer);
 
         boolean isFallback = answer.startsWith("(AI chatbot is temporarily");
+        boolean requested = asksForEvaRecommendations(question);
+        String events = weeklyList ? evaEventCards(context) : requested ? evaRecommendations(context, answer) : "[]";
         String data = "{\"answer\":" + JsonUtil.quoted(answer) + ",\"fromFallback\":" + isFallback
-                + ",\"events\":" + evaRecommendations(context, answer) + "}";
+                + ",\"recommendationsRequested\":" + requested
+                + ",\"events\":" + events + "}";
         CampusPulseServer.sendJson(exchange, 200,
                 JsonUtil.success("Answer ready", data));
+    }
+
+    private boolean asksForEvaRecommendations(String question) {
+        if (asksForEvaWeeklyList(question)) return true;
+        String request = question.trim().toLowerCase(java.util.Locale.ROOT);
+        if (request.matches("(?s).*\\b(don['’]t|do not|no) (?:give me |show me )?"
+                + "(recommend\\w*|suggest\\w*)\\b.*")) return false;
+        return request.matches("(?s).*\\b(recommend|recommendations?|suggest|suggestions?|cadang\\w*|syor\\w*)\\b.*")
+                || request.matches("(?s).*(\\b(what|which|are there any|(?:show|find|list)(?: me)?) "
+                        + "(?:(?:all|the|some|any|upcoming|campus|free|sports) )*"
+                        + "(events|workshops|competitions|talks)\\b|\\bwhat should i attend\\b|\\bacara apa\\b).*");
+    }
+
+    private boolean asksForEvaWeeklyList(String question) {
+        return question.trim().matches("(?i)(?:please )?(?:list|show|find)(?: me)? (?:all )?(?:the )?"
+                + "(?:campus )?events (?:for |happening )?this week[.!?]*"
+                + "|what events are happening this week[.!?]*");
+    }
+
+    private String evaWeeklyListAnswer(Event[] events) {
+        return events.length == 0 ? "There are no upcoming campus events this week."
+                : "Here are the upcoming campus events this week.";
+    }
+
+    private String evaEventCards(Event[] events) {
+        String[] cards = new String[events.length];
+        for (int i = 0; i < events.length; i++) {
+            cards[i] = eventJson(events[i], false, false);
+        }
+        return jsonArray(cards);
     }
 
     private String evaRecommendations(Event[] context, String answer) {
@@ -2038,9 +2092,11 @@ public class ApiRouter {
         String password = JsonUtil.getValue(fields, "newPassword");
         String language = orDefault(JsonUtil.getValue(fields, "language"), preferences.getLanguage());
         String theme = orDefault(JsonUtil.getValue(fields, "theme"), preferences.getTheme());
+        String backgroundMode = orDefault(JsonUtil.getValue(fields, "backgroundMode"), preferences.getBackgroundMode());
         String registration = orDefault(JsonUtil.getValue(fields, "registrations"), String.valueOf(preferences.hasRegistrations()));
         String reminders = orDefault(JsonUtil.getValue(fields, "reminders"), String.valueOf(preferences.hasReminders()));
         if (!(language.equals("en") || language.equals("ms")) || !(theme.equals("light") || theme.equals("dark"))
+                || !AdminPreferences.isBackgroundMode(backgroundMode)
                 || !(registration.equals("true") || registration.equals("false"))
                 || !(reminders.equals("true") || reminders.equals("false"))) {
             throw new InvalidEventDataException("Invalid account preference");
@@ -2073,7 +2129,7 @@ public class ApiRouter {
                 if (description != null || contact != null) colleague.getPreferences().setProfile(safeDescription, safeContact);
             }
         }
-        preferences.setSettings(language, theme, Boolean.parseBoolean(registration), Boolean.parseBoolean(reminders));
+        preferences.setSettings(language, theme, Boolean.parseBoolean(registration), Boolean.parseBoolean(reminders), backgroundMode);
         if (name != null) admin.setName(safeName);
         if (email != null) admin.setEmail(email);
         if (password != null) admin.setPassword(password);
@@ -2117,10 +2173,11 @@ public class ApiRouter {
         }
         ClubPreferences pref = admin.getPreferences();
         String profile = JsonUtil.object(
-                new String[] { "club", "description", "contact", "faculty", "language", "theme", "registrationNotices", "eventReminders" },
+                new String[] { "club", "description", "contact", "faculty", "language", "theme", "registrationNotices", "eventReminders", "backgroundMode" },
                 new String[] { JsonUtil.quoted(admin.getClub()), JsonUtil.quoted(pref.getDescription()),
                     JsonUtil.quoted(pref.getContact()), JsonUtil.quoted(pref.getFaculty()), JsonUtil.quoted(pref.getLanguage()),
-                    JsonUtil.quoted(pref.getTheme()), String.valueOf(pref.hasRegistrations()), String.valueOf(pref.hasReminders()) });
+                    JsonUtil.quoted(pref.getTheme()), String.valueOf(pref.hasRegistrations()), String.valueOf(pref.hasReminders()),
+                    JsonUtil.quoted(pref.getBackgroundMode()) });
         return "{\"account\":" + safeProfile(admin) + ",\"profile\":" + profile
                 + ",\"administrators\":" + jsonArray(java.util.Arrays.copyOf(colleagues, colleagueCount))
                 + ",\"events\":" + jsonArray(items) + ",\"stats\":" + clubStats(events)

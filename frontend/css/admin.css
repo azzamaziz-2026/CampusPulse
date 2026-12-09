@@ -1,4 +1,5 @@
 @import url("/css/admin-tailwind.css");
+@import url("/css/workspace-shell.css");
 
 /* =========================================================================
    CampusPulse System Admin module v2 - page styles
@@ -32,7 +33,7 @@ input:focus-visible, textarea:focus-visible {
 .dark .border-navy-hover { border-color: #415477; }
 .dark .hover\:bg-light-surface-subtle:hover { background-color: #2a3a5d; }
 .dark .hover\:bg-light-outline-variant:hover { background-color: #2a3a5d; }
-.dark .bg-light-surface-card input:not([type="checkbox"]):not([type="radio"])),
+.dark .bg-light-surface-card input:not([type="checkbox"]):not([type="radio"]),
 .dark .bg-light-surface-card select,
 .dark .bg-light-surface-card textarea {
     background-color: #192541;
@@ -192,21 +193,11 @@ html.reduce-motion .spinner { animation: none; }
 .chart-bar.muted { background: var(--light-surface-subtle); border: 1px solid var(--light-outline-variant); border-bottom: 0; }
 .chart-bar.current { background: var(--gold-accent); }
 
-/* ---------- sidebar layout (shared shell) ---------- */
-.admin-shell { display: flex; min-height: 100vh; width: 100%; }
-.admin-shell aside {
-    width: 256px;
-    flex-shrink: 0;
-    background: var(--navy-brand);
-    color: var(--on-navy);
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    padding: var(--gutter-xl);
-    border-right: 1px solid var(--navy-deep);
+.workspace-shell main :is(h1, h2, h3, p) {
+    margin-block: 0;
 }
-.admin-main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
-@media (max-width: 1023px) {
-    .admin-shell aside { width: 100%; border-right: 0; border-bottom: 1px solid var(--navy-deep); }
-    .admin-shell { flex-direction: column; }
+.workspace-shell #kpi-row article { min-height: 146px; }
+@media (min-width: 640px) {
+    .workspace-shell > main { padding-inline: 32px; }
+    .workspace-breadcrumb { padding-top: 16px; }
 }

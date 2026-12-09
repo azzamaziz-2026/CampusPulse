@@ -144,6 +144,15 @@ public class Phase6DTest {
                         + lifecycleResult + ")");
             }
 
+            String preference = "/api/admin/account";
+            test("old admin account defaults to gradient",
+                    get(base + preference, admin).body().contains("\"backgroundMode\":\"gradient\""));
+            test("admin appearance saves; other roles are denied",
+                    send("PUT", base + preference, "{\"backgroundMode\":\"solid\"}", admin).statusCode() == 200
+                    && forbiddenPut(base, preference, student));
+            test("invalid admin appearance is rejected",
+                    send("PUT", base + preference, "{\"backgroundMode\":\"invalid\"}", admin).statusCode() == 409);
+
             // ============ 11. persistence after restart ============
             server.stop();
             CampusPulseServer server2 = new CampusPulseServer(
@@ -153,6 +162,9 @@ public class Phase6DTest {
             try {
                 test("approvals and deletions persist across restart",
                         persisted(base, dataDir));
+                String newSession = login(base, "A001", "admin123");
+                test("admin appearance survives restart",
+                        get(base + preference, newSession).body().contains("\"backgroundMode\":\"solid\""));
             } finally {
                 server2.stop();
             }

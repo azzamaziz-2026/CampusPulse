@@ -153,9 +153,15 @@ public class FileManager {
                         flagBase = 19;
                     }
                 } else if (type.equals("CLUB")) {
-                    flagBase = 14;   // 6 base + club prefs (8 incl. readIds)
+                    flagBase = 14;
+                    if (f.length > 14 && campuspulse.model.AdminPreferences.isBackgroundMode(f[14])) {
+                        flagBase++;
+                    }
                 } else {
-                    flagBase = 15;   // 6 base + AdminPreferences (9 incl. profile)
+                    flagBase = 15;
+                    if (f.length > 15 && campuspulse.model.AdminPreferences.isBackgroundMode(f[15])) {
+                        flagBase++;
+                    }
                 }
                 if (f.length > flagBase + 3) {
                     // flag columns always written as a complete group

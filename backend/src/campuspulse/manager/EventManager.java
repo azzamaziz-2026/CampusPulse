@@ -540,6 +540,15 @@ public class EventManager {
      */
     public Event[] getChatbotContext(String question, LocalDate today) {
         Event[] upcoming = getUpcomingEvents(today);
+        if (question.toLowerCase(java.util.Locale.ROOT).matches("(?s).*\\b(this week|minggu ini)\\b.*")) {
+            LocalDate sunday = today.plusDays(7 - today.getDayOfWeek().getValue());
+            int count = 0;
+            while (count < upcoming.length && !upcoming[count].getDate().isAfter(sunday)) {
+                count++;
+            }
+            upcoming = java.util.Arrays.copyOf(upcoming, count);
+            if ("this week".equalsIgnoreCase(question.trim())) return upcoming;
+        }
         // count keyword matches among upcoming events
         int matches = 0;
         for (int i = 0; i < upcoming.length; i++) {

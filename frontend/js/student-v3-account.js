@@ -70,7 +70,7 @@
         const search = el("input");
         search.type = "search";
         search.placeholder = "Search event name...";
-        search.className = "rounded-lg border border-light-outline-variant bg-light-surface-card px-3 py-1.5 font-body text-body-sm";
+        search.className = "cp-registration-search rounded-lg border border-light-outline-variant px-3 py-1.5 font-body text-body-sm";
         const category = el("select", "rounded-lg border border-light-outline-variant bg-light-surface-card px-3 py-1.5 font-label text-label-sm");
         for (const [value, label] of [["", "All Categories"], ...S.categories.map((item) => [item, item])]) {
             const option = el("option", null, label);
@@ -213,6 +213,15 @@
         let selected = today();
         let month = selected.slice(0, 7);
         const order = (a, b) => a.eventDate.localeCompare(b.eventDate) || a.eventTime.localeCompare(b.eventTime);
+        const campusClock = new Intl.DateTimeFormat("en-GB", {
+            timeZone: S.timeZone, hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23"
+        });
+        function upcomingThisMonth() {
+            const date = today();
+            const time = campusClock.format(new Date());
+            return calendar.upcoming.filter((row) => row.eventDate.startsWith(month)
+                && (row.eventDate > date || (row.eventDate === date && row.eventTime.padEnd(8, ":00") >= time)));
+        }
 
         const monthRow = el("div", "flex flex-wrap items-center justify-between gap-gutter-md");
         const monthNav = el("div", "flex items-center gap-2");
@@ -261,7 +270,7 @@
         highlight.type = "button";
         highlight.id = "highlight-event-dates-btn";
         highlight.setAttribute("aria-label", "Highlight upcoming event dates");
-        highlight.title = "Highlight event dates";
+        highlight.title = "Highlight upcoming event dates";
         highlight.append(el("span", "material-symbols-outlined text-[24px]", "event_upcoming"));
         totalSection.append(totalText, highlight);
         side.append(totalSection);
@@ -318,6 +327,7 @@
                 const day = new Date(first.getTime() + (i - offset) * 86400000);
                 const key = day.toISOString().slice(0, 10);
                 const cell = el("div", "min-h-[64px] rounded-lg p-1.5");
+                cell.dataset.date = key;
                 cell.setAttribute("role", "button");
                 cell.setAttribute("tabindex", "0");
                 cell.setAttribute("aria-label", date(key, { dateStyle: "full" }));
@@ -332,7 +342,6 @@
                 }
                 const dayEvents = calendar.registrations.filter((row) => row.eventDate === key).sort(order);
                 if (dayEvents.length) {
-                    cell.dataset.hasEvent = "true";
                     cell.className += " bg-light-surface-subtle" + (key === selected ? " border border-navy-brand" : "");
                     dayEvents.slice(0, 2).forEach((row) => {
                         const style = S.categoryStyle[row.category] || ["bg-gold-soft", "text-on-gold"];
@@ -356,11 +365,11 @@
             }
 
             // side totals
-            const monthUpcoming = calendar.upcoming.filter((row) => row.eventDate.startsWith(month));
+            const monthUpcoming = upcomingThisMonth();
             totalNumber.textContent = String(monthUpcoming.length);
             const next = monthUpcoming.slice().sort(order)[0];
             totalNote.textContent = "In " + date(month + "-01", { month: "long", year: "numeric" })
-                + (next ? " Â· Next in " + Math.max(0, days(next.eventDate)) + " day(s)" : "");
+                + (next ? " \u00b7 Next in " + Math.max(0, days(next.eventDate)) + " day(s)" : "");
 
             // agenda
             agendaTitle.textContent = date(selected, { dateStyle: "full" });
@@ -437,7 +446,12 @@
 
         // highlight animation button (reference behaviour)
         highlight.addEventListener("click", () => {
-            const cells = all("[data-has-event]", dateGrid);
+            const dates = new Set(upcomingThisMonth().map((row) => row.eventDate));
+            const cells = all("[data-date]", dateGrid).filter((cell) => dates.has(cell.dataset.date));
+            if (!cells.length) {
+                say("No upcoming registered events this month.");
+                return;
+            }
             cells.forEach((cell, index) => {
                 cell.classList.remove("animate-event-date-pop");
                 cell.style.animationDelay = "";
@@ -575,9 +589,11 @@
         conversation.append(log);
 
         const form = el("form", "flex items-center gap-gutter-sm pt-gutter-md border-t border-light-outline-variant");
-        const input = el("input", "flex-1 rounded-lg border border-light-outline-variant bg-light-surface px-4 py-2.5"
+        const input = el("input", "flex-1 min-w-0 rounded-lg border border-light-outline-variant"
+            + " px-4 py-2.5"
             + " font-body text-body-md focus:border-navy-brand focus:ring-2 focus:ring-gold-accent/40 focus:outline-none");
         input.type = "text";
+        input.id = "eva-message";
         input.placeholder = "Ask EVA anything about campus events...";
         input.setAttribute("aria-label", "Ask EVA message");
         const send = el("button", "inline-flex items-center gap-1.5 rounded-lg bg-gold-accent text-on-gold px-4 py-2.5"
@@ -593,7 +609,7 @@
                 question);
         }
         function recommendationCard(event) {
-            const card = el("div", "rounded-lg bg-light-surface-card border border-light-outline-variant"
+            const card = el("article", "rounded-lg bg-light-surface-card border border-light-outline-variant"
                 + " shadow-[0_2px_10px_rgba(16,33,84,0.04)] p-gutter-md flex flex-col justify-between gap-2");
             const pill = el("span", "rounded-full bg-purple-50 text-purple-700 px-2 py-0.5 font-label text-label-sm", event.category);
             card.append(pill);
@@ -607,16 +623,18 @@
             card.append(link);
             return card;
         }
-        function answerBubble(answer, events) {
+        function answerBubble(question, reply) {
+            const isGreeting = /^(hi|hello|hey|hai|helo|salam|assalamualaikum)([ ,]+eva)?[.!? ]*$/i.test(question.trim());
             const bubble = el("div", "self-start max-w-2xl rounded-xl bg-light-surface-subtle border"
                 + " border-light-outline-variant p-gutter-lg flex flex-col gap-gutter-md");
-            const text = el("p", "font-body text-body-md text-light-on-surface");
+            const text = el("p", "cp-eva-answer font-body text-body-md text-light-on-surface");
             text.dataset.userContent = "";
-            text.textContent = answer;
+            text.textContent = isGreeting ? "Hello! I'm EVA. How can I help you with campus events?" : reply.answer;
             bubble.append(text);
-            if (events && events.length) {
-                const cards = el("div", "grid grid-cols-1 sm:grid-cols-2 gap-gutter-md");
-                events.forEach((event) => cards.append(recommendationCard(event)));
+            if (!isGreeting && reply.recommendationsRequested === true && reply.events?.length) {
+                const cards = el("section", "grid grid-cols-1 sm:grid-cols-2 gap-gutter-md");
+                cards.setAttribute("aria-label", "Matching events");
+                reply.events.forEach((event) => cards.append(recommendationCard(event)));
                 bubble.append(cards);
                 bubble.append(el("p", "font-body text-body-sm text-light-on-surface-variant",
                     'Click View Event to open full details and complete registration.'));
@@ -628,23 +646,25 @@
         const history = await api.request("GET", "/api/me/eva-chat");
         for (const pair of history) {
             log.append(userBubble(pair.question));
-            answerBubble(pair.answer, pair.events || []);
+            answerBubble(pair.question, pair);
         }
 
         async function submit(question) {
             if (!question.trim() || send.disabled) return;
             log.append(userBubble(question));
-            const waiting = el("p", "self-start text-body-sm text-light-on-surface-variant");
+            const waiting = el("p", "self-start inline-flex items-center gap-2 text-body-sm text-light-on-surface-variant");
+            waiting.setAttribute("role", "status");
             const dots = el("span", "cp-typing");
+            dots.setAttribute("aria-hidden", "true");
             dots.append(el("span"), el("span"), el("span"));
-            waiting.append(dots, " EVA is preparing an answerâ€¦");
+            waiting.append(dots, el("span", null, "EVA is preparing an answer."));
             log.append(waiting);
             log.scrollTop = log.scrollHeight;
             newChat.disabled = true;
             await run(async () => {
                 try {
                     const result = await api.ask(question);
-                    answerBubble(result.answer, result.events || []);
+                    answerBubble(question, result);
                 } catch (error) {
                     waiting.remove();
                     input.value = question;
@@ -1008,7 +1028,7 @@
         });
 
         function row(labelText, description, control) {
-            const wrap = el("div", "py-gutter-lg flex flex-wrap items-center justify-between gap-gutter-md");
+            const wrap = el("div", "cp-settings-row flex flex-wrap items-center justify-between gap-gutter-md");
             const text = el("div");
             text.append(el("h2", "font-label text-label-lg text-light-on-surface", labelText));
             text.append(el("p", "font-body text-body-sm text-light-on-surface-variant", description));
@@ -1107,6 +1127,7 @@
         bgButtons.forEach((button, index) => {
             button.addEventListener("click", () => update({ backgroundMode: index ? "gradient" : "solid" }));
         });
+        document.addEventListener("student-preferences-saved", draw);
         draw();
     });
 
@@ -1135,7 +1156,7 @@
         const field = (label, control, wrapClass = "") => {
             const wrap = el("label", "flex flex-col gap-gutter-xs w-full " + wrapClass);
             wrap.append(el("span", "font-label text-label-md text-light-on-surface", label));
-            control.className = "w-full rounded-lg border border-light-outline-variant bg-light-surface-card"
+            control.className = "w-full rounded-lg border border-light-outline-variant"
                 + " px-3.5 py-2.5 font-body text-body-md text-light-on-surface placeholder:text-light-outline"
                 + " focus:border-navy-brand focus:ring-2 focus:ring-gold-accent/30 focus:outline-none";
             control.required = true;
@@ -1193,9 +1214,11 @@
         description.placeholder = "Briefly describe what students will do, who can join, and why this event benefits the UM community.";
         form.append(field("Event Description & Purpose", description));
 
-        const confirmation = el("div", "hidden rounded-lg bg-success-bg border border-success-green/30 p-gutter-md"
+        const confirmation = el("div", "rounded-lg bg-success-bg border border-success-green/30 p-gutter-md"
             + " flex items-center gap-gutter-sm text-success-green");
         confirmation.id = "submit-confirmation";
+        confirmation.hidden = true;
+        confirmation.setAttribute("role", "status");
         confirmation.append(el("span", "material-symbols-outlined text-[18px]", "check_circle"));
         confirmation.append(el("span", "font-body text-body-sm",
             "Your event request has been sent to System Admin for review."));
@@ -1283,9 +1306,11 @@
         }
         draw(await api.myRequests());
 
-        form.addEventListener("reset", () => confirmation.classList.add("hidden"));
+        form.addEventListener("reset", () => { confirmation.hidden = true; });
+        form.addEventListener("input", () => { confirmation.hidden = true; });
         form.addEventListener("submit", (event) => {
             event.preventDefault();
+            confirmation.hidden = true;
             run(async () => {
                 if (endTime.value <= startTime.value) throw new Error("End time must be after the start time.");
                 await api.submitRequest({
@@ -1294,7 +1319,7 @@
                     organizer: organizer.value, contactEmail: email.value, description: description.value
                 });
                 form.reset();
-                confirmation.classList.remove("hidden");
+                confirmation.hidden = false;
                 draw(await api.myRequests());
             }, submit);
         });

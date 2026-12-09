@@ -1,4 +1,4 @@
-﻿/* global CampusPulseApi, ClubEvents, ClubTools */
+/* global CampusPulseApi, ClubEvents, ClubTools */
 "use strict";
 
 const ClubUI = (() => {
@@ -170,6 +170,11 @@ const ClubUI = (() => {
 
     function applyTheme() {
         document.documentElement.classList.toggle("dark", state.profile.theme === "dark");
+        const mode = state.profile.backgroundMode === "solid" ? "solid" : "gradient";
+        document.body.classList.toggle("workspace-gradient", mode === "gradient");
+        for (const option of all("[data-background-mode]")) {
+            option.setAttribute("aria-pressed", String(option.dataset.backgroundMode === mode));
+        }
         const toggle = q("#theme-toggle span");
         text(toggle, state.profile.theme === "dark" ? "light_mode" : "bedtime");
     }
@@ -181,6 +186,89 @@ const ClubUI = (() => {
     }
 
     const logout = () => run(async () => { await api.logout(); location.replace("/#/login"); });
+
+    function installWorkspaceHeader() {
+        const root = document.body.firstElementChild;
+        const sidebar = q("aside", root);
+        const oldHeader = q("header", root);
+        const header = node("header", null, "workspace-header");
+        const brand = q("a", sidebar);
+        brand.classList.add("workspace-brand");
+        const nav = node("nav", null, "workspace-nav");
+        nav.setAttribute("aria-label", "Club Admin navigation");
+
+        function link(key) {
+            const item = q('a[href="' + path(key) + '"]', sidebar);
+            item.className = "workspace-nav-link";
+            return item;
+        }
+
+        function menu(label, symbol, items) {
+            const wrap = node("details", null, "workspace-menu");
+            const summary = node("summary", null, "workspace-nav-link");
+            summary.append(node("span", symbol, "material-symbols-outlined"), node("span", label));
+            const panel = node("div", null, "workspace-menu-panel");
+            panel.append(...items);
+            wrap.append(summary, panel);
+            document.addEventListener("click", (event) => {
+                if (!wrap.contains(event.target)) wrap.open = false;
+            });
+            wrap.addEventListener("keydown", (event) => {
+                if (event.key === "Escape" && wrap.open) {
+                    wrap.open = false;
+                    summary.focus();
+                }
+            });
+            return wrap;
+        }
+
+        const dashboard = link("dashboard");
+        text(dashboard.lastElementChild, "Dashboard");
+        nav.append(dashboard,
+            menu("Event Management", "event_note", ["create-event", "my-events", "registrations", "club-calendar"].map(link)),
+            menu("Administration", "admin_panel_settings", ["analytics", "notifications", "club-profile"].map(link)),
+            link("ask-eva"), link("settings"));
+
+        const actions = node("div", null, "workspace-nav workspace-header-actions");
+        const theme = q("#theme-toggle", oldHeader);
+        theme.className = "workspace-appearance-option";
+        theme.append(node("span", "Dark Mode"));
+        const appearance = [theme];
+        for (const [mode, label] of [["solid", "Classic Solid"], ["gradient", "Ambient Gradient"]]) {
+            const choice = node("button", label, "workspace-appearance-option");
+            choice.type = "button";
+            choice.dataset.backgroundMode = mode;
+            choice.onclick = () => run(() => save({ backgroundMode: mode }), choice);
+            appearance.push(choice);
+        }
+        const appearanceMenu = menu("", "palette", appearance);
+        appearanceMenu.firstElementChild.setAttribute("aria-label", "Appearance and colors");
+        const bell = q('[aria-label="Notifications"]', oldHeader);
+        bell.className = "workspace-nav-link relative";
+        const logoutButton = node("button", "Log Out", "workspace-nav-link");
+        logoutButton.type = "button";
+        logoutButton.onclick = () => {
+            const confirmation = q("#logout-modal");
+            if (confirmation) modal(confirmation, true);
+            else logout();
+        };
+        const profileLink = node("a", "Club Profile", "workspace-nav-link");
+        profileLink.href = path("club-profile");
+        actions.append(appearanceMenu, bell, menu(state.account.name, "account_circle", [profileLink, logoutButton]));
+        header.append(brand, nav, actions);
+
+        const backdrop = node("div", null, "workspace-backdrop");
+        backdrop.setAttribute("aria-hidden", "true");
+        for (let i = 0; i < 6; i++) backdrop.appendChild(node("div", null, "workspace-mist"));
+        sidebar.remove();
+        oldHeader.lastElementChild.remove();
+        oldHeader.className = "workspace-club-page-heading";
+        root.className = "workspace-shell";
+        root.prepend(backdrop, header);
+        window.addEventListener("scroll", () => {
+            header.classList.toggle("workspace-header-scrolled", window.scrollY > 24);
+        }, { passive: true });
+    }
 
     function wireShell() {
         const { account, profile, notifications, events } = state;
@@ -251,6 +339,7 @@ const ClubUI = (() => {
                 }
             }
         });
+        installWorkspaceHeader();
         applyTheme();
     }
 

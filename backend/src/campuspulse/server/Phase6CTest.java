@@ -206,6 +206,15 @@ public class Phase6CTest {
                     categoriseInvalidFallsBack(base, pekom));
             fakeAi.cannedReply = "Workshop";
 
+            String workspace = base + "/api/club/workspace";
+            test("old club account defaults to gradient",
+                    get(workspace, pekom).body().contains("\"backgroundMode\":\"gradient\""));
+            test("club appearance saves for the active account only",
+                    send("PUT", workspace, "{\"backgroundMode\":\"solid\"}", pekom).statusCode() == 200
+                    && get(workspace, rovers).body().contains("\"backgroundMode\":\"gradient\""));
+            test("invalid club appearance is rejected",
+                    send("PUT", workspace, "{\"backgroundMode\":\"invalid\"}", pekom).statusCode() == 409);
+
             // ============ 10. persistence across restart ============
             localServer.stop();
             CampusPulseServer server2 = new CampusPulseServer(
@@ -214,6 +223,9 @@ public class Phase6CTest {
             try {
                 test("created events persist across restart",
                         persisted(base, dataDir, "club123", "New Free Workshop"));
+                test("club appearance survives restart",
+                        get(workspace, login(base, "C001", "club123")).body()
+                                .contains("\"backgroundMode\":\"solid\""));
             } finally {
                 server2.stop();
             }

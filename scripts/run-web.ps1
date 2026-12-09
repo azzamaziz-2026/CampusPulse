@@ -1,4 +1,4 @@
-﻿# CampusPulse web app starter
+# CampusPulse web app starter
 # Compiles the backend + web server if needed and starts it at
 # http://localhost:8080. Can be run from anywhere:
 #   powershell -ExecutionPolicy Bypass -File scripts\run-web.ps1  [port]
@@ -18,16 +18,15 @@ Write-Host "==> CampusPulse web app" -ForegroundColor Cyan
 $sources = Get-ChildItem -Path backend\src\campuspulse -Recurse -Filter *.java
 $needBuild = -not (Test-Path "out\campuspulse\server\WebMain.class")
 if (-not $needBuild) {
-    $newestClass = (Get-ChildItem -Path out -Recurse -Filter *.class |
-        Sort-Object LastWriteTime -Descending | Select-Object -First 1).LastWriteTime
+    $buildTime = (Get-Item "out/campuspulse/server/WebMain.class").LastWriteTime
     foreach ($src in $sources) {
-        if ($src.LastWriteTime -gt $newestClass) { $needBuild = $true; break }
+        if ($src.LastWriteTime -gt $buildTime) { $needBuild = $true; break }
     }
 }
 
 if ($needBuild) {
     Write-Host "==> Compiling Java sources..." -ForegroundColor Cyan
-    javac -d out backend\src\campuspulse\Main.java backend\src\campuspulse\CampusPulseApp.java `
+    javac -encoding UTF-8 -d out backend\src\campuspulse\Main.java backend\src\campuspulse\CampusPulseApp.java `
         backend\src\campuspulse\Phase3Test.java backend\src\campuspulse\Phase4Test.java `
         backend\src\campuspulse\Phase5_5Test.java backend\src\campuspulse\SeedData.java `
         backend\src\campuspulse\ai\*.java backend\src\campuspulse\exception\*.java `
