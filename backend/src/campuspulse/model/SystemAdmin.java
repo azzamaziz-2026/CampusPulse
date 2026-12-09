@@ -6,9 +6,13 @@ package campuspulse.model;
  */
 public class SystemAdmin extends User {
 
+    private final AdminPreferences preferences = new AdminPreferences();
+
     public SystemAdmin(String id, String name, String password) {
         super(id, name, password);
     }
+
+    public AdminPreferences getPreferences() { return preferences; }
 
     @Override
     public String getRole() {

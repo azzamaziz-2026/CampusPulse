@@ -336,6 +336,38 @@ Automated in `Phase8StudentTest` (run `java -cp out campuspulse.server.Phase8Stu
 | T-8-B3 | Browser: calendar day select shows agenda + jump list; Ask chat live AI answer; dark mode toggle | Correct | **PASS (manual browser)** |
 | Regression | All Phase 3-7 suites re-run after the change | No regressions | **PASS (3 Dec 2026)** |
 
+**Student Account v3 verification (9 Dec 2026)** — see docs/STUDENT_V3_INTEGRATION_REPORT.md
+
+Automated in `Phase9V3Test` (run `java -cp out campuspulse.server.Phase9V3Test`, isolated temp data, no AI):
+
+| ID | Steps | Expected | Result |
+|---|---|---|---|
+| T-9-1..4 | student-account JSON: old-format file loads, backgroundMode defaults to gradient, booleans stay booleans, strings quoted | Correct | **PASS (15/15, 9 Dec 2026)** |
+| T-9-5..10 | backgroundMode=solid saved; persists in payload; invalid value 409; missing CSRF 400; failed update leaves value; second account isolated | Correct | **PASS** |
+| T-9-11..15 | users.txt stores the column; old columns intact; restart keeps solid; old-format account reloads; club admin still logs in | Correct | **PASS** |
+
+Browser verification (Playwright over the live server, real data files):
+
+| Check | Result |
+|---|---|
+| All 11 pages render with real data; zero console errors per page | PASS |
+| Light+Gradient, Light+Solid, Dark+Gradient, Dark+Solid applied without flicker, persisted per account, survive reload and server restart | PASS |
+| Animations: header scroll 380 ms expand/restore, domino dropdown, mist drift, seat bars with real capacity, event-date-pop stagger, carousel highlight, typing dots | PASS (observed live) |
+| Explore: category tabs, filters, sort, debounced search with stale-response guard, grid/list switch preserving state | PASS |
+| Registration end-to-end (free event): dialog, reminder default from settings, success dialog, seats 25→24, notification badge; cancellation restores state | PASS |
+| Calendar: month navigation, day select + agenda, highlight button, ICS export dialog | PASS |
+| Ask EVA: live ILMU answer with recommendation cards; offline fallback path shown correctly | PASS |
+| Translation: Bahasa Melayu request with graceful fallback badge | PASS |
+| Notifications: tabs, read/dismiss/readAll/clear through the API | PASS |
+| Profile: interests select/clear/save persisted; participation history from real records | PASS |
+| Settings: language, theme, backdrop, reminder, toggles persisted; full-page BM translation and revert | PASS |
+| Submit request: PENDING → admin approve → student sees Approved + notification | PASS |
+| Responsive 390 px and 1280 px with no horizontal overflow; nav wraps | PASS |
+| Security: XSS payload inert (textContent rendering), student→admin/club API 403 | PASS |
+| Club Admin + System Admin regression after the change | PASS |
+
+Full regression after the V3 integration: P3 47/47, P4 38/38, P5.5 25/25, 6A 37/37, 6B 53/53, 6C 51/51, 6D 32/32, P7 24/24, P8 26/26, 9V3 15/15, 5B live ILMU SUCCESS.
+
 **Student Onboarding v2 verification (5 Dec 2026)**
 
 - Edge at 1440 × 1024 rendered and visually compared all five reference states. Edge at 390 × 844 rendered all five without horizontal overflow and passed keyboard validation and dark-mode checks.

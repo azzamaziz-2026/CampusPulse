@@ -1,9 +1,9 @@
-PAID|E002|Career Talk: Tech Jobs|PEKOM|2026-12-18|14:00|BK1|Career|100|2026-12-16|APPROVED|PAID: 15.00|RM15 entry|-|-|-|-||||escaped|
-COMP|E003|AI Hackathon|PEKOM|2026-12-23|09:00|Makmal 1|Competition|20|2026-12-18|APPROVED|COMP: 2;4;RM500|Team hackathon|-|-|-|-|||0.0|escaped|
-FREE|E004|Tiny Talk|PEKOM|2026-12-17|10:00|DK2|Academic Talk|1|2026-12-15|APPROVED|-|One seat only|-|-|-|-||||escaped|
-FREE|E005|Futsal Friendly|ROVERS|2026-12-13|17:00|Court A|Sports|30|2026-12-11|REJECTED|-|Friendly match|-|-|-|-||||escaped|
-FREE|E006|Old Workshop|PEKOM|2026-11-23|14:00|DK3|Workshop|40|2026-11-18|APPROVED|-|Already happened|-|-|-|-||||escaped|
-FREE|E007|Today's Meetup|PEKOM|2026-12-03|18:00|DK5|Club Activity|25|2026-12-03|APPROVED|-|Same-day demo event|-|-|-|-||||escaped|
-FREE|E008|Beach Clean-Up|ROVERS|2026-12-08|08:00|Pantai Ceria|Volunteering|50|2026-12-06|APPROVED|-|Community service|-|-|-|-||||escaped|
-PAID|E010|AI Workshop (ML Basics)|PEKOM|2027-01-15|14:00|BK1|Workshop|40|2027-01-12|REJECTED|PAID: 10.00|Bengkel machine learning dari 2pm hingga 4pm.|-|-|-|-||||escaped|
-FREE|E011|Browser Lifecycle Demo|PEKOM|2027-01-20|15:00|BK2|Workshop|25|2027-01-17|APPROVED|-|Created during the Phase 6D browser test|-|-|-|-||||escaped|
+PAID|E002|Career Talk: Tech Jobs|PEKOM|2026-12-18|14:00|BK1|Career|100|2026-12-16|APPROVED|PAID: 15.00|RM15 entry|-|-|-|-||||escaped||-|-
+COMP|E003|AI Hackathon|PEKOM|2026-12-23|09:00|Makmal 1|Competition|20|2026-12-18|APPROVED|COMP: 2;4;RM500|Team hackathon|-|-|-|-|||0.0|escaped||-|-
+FREE|E004|Tiny Talk|PEKOM|2026-12-17|10:00|DK2|Academic Talk|1|2026-12-15|APPROVED|-|One seat only|-|-|-|-||||escaped||-|-
+FREE|E005|Futsal Friendly|ROVERS|2026-12-13|17:00|Court A|Sports|30|2026-12-11|REJECTED|-|Friendly match|-|-|-|-||||escaped||-|-
+FREE|E006|Old Workshop|PEKOM|2026-11-23|14:00|DK3|Workshop|40|2026-11-18|APPROVED|-|Already happened|-|-|-|-||||escaped||-|-
+FREE|E007|Today's Meetup|PEKOM|2026-12-03|18:00|DK5|Club Activity|25|2026-12-03|APPROVED|-|Same-day demo event|-|-|-|-||||escaped||-|-
+FREE|E008|Beach Clean-Up|ROVERS|2026-12-08|08:00|Pantai Ceria|Volunteering|50|2026-12-06|APPROVED|-|Community service|-|-|-|-||||escaped||-|-
+PAID|E010|AI Workshop (ML Basics)|PEKOM|2027-01-15|14:00|BK1|Workshop|40|2027-01-12|REJECTED|PAID: 10.00|Bengkel machine learning dari 2pm hingga 4pm.|-|-|-|-||||escaped||-|-
+FREE|E011|Browser Lifecycle Demo|PEKOM|2027-01-20|15:00|BK2|Workshop|25|2027-01-17|APPROVED|-|Created during the Phase 6D browser test|-|-|-|-||||escaped||-|-

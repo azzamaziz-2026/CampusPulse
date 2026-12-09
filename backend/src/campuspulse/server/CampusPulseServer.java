@@ -50,6 +50,7 @@ public class CampusPulseServer {
             new RegistrationManager();
     private final FileManager fileManager;
     private final SessionManager sessionManager = new SessionManager();
+    private final campuspulse.manager.AuditLogManager auditLogManager;
     private final Path frontendRoot;
 
     private HttpServer server;
@@ -79,6 +80,8 @@ public class CampusPulseServer {
         this.fileManager = new FileManager(dataFolder);
         this.frontendRoot = Path.of(frontendRoot).toAbsolutePath().normalize();
         this.aiAssistant = aiAssistant;
+        this.auditLogManager = new campuspulse.manager.AuditLogManager(
+                Path.of(dataFolder, "audit_logs.txt"));
     }
 
     /** The AI assistant (read by tests to check AI status). */
@@ -110,9 +113,11 @@ public class CampusPulseServer {
         // ---- 1. load existing data (once, shared by all requests) ----
         try {
             fileManager.loadAll(userManager, eventManager, registrationManager);
+            auditLogManager.load();
             System.out.println("Loaded " + userManager.getUserCount() + " users, "
                     + eventManager.getEventCount() + " events, "
-                    + registrationManager.getRegistrationCount() + " registrations.");
+                    + registrationManager.getRegistrationCount() + " registrations, "
+                    + auditLogManager.getLogCount() + " audit entries.");
             if (fileManager.hasLoadReport()) {
                 String[] report = fileManager.getLoadReport();
                 for (int i = 0; i < report.length; i++) {
@@ -133,7 +138,8 @@ public class CampusPulseServer {
         }
 
         ApiRouter router = new ApiRouter(this, userManager, eventManager,
-                registrationManager, fileManager, sessionManager, aiAssistant);
+                registrationManager, fileManager, sessionManager,
+                auditLogManager, aiAssistant);
         this.router = router;
 
         server.setExecutor(executor = Executors.newSingleThreadExecutor());
@@ -148,6 +154,9 @@ public class CampusPulseServer {
                 handle(exchange, router);
             } catch (Exception e) {
                 // never let an unexpected error kill the server thread
+                System.err.println("Request failed: " + exchange.getRequestMethod()
+                        + " " + exchange.getRequestURI().getPath() + " -> " + e);
+                e.printStackTrace();
                 try {
                     sendJson(exchange, 500, JsonUtil.error("SERVER_ERROR",
                             "An unexpected server error occurred"));

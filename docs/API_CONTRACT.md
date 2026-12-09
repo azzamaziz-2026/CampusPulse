@@ -492,8 +492,8 @@ the existing `X-Requested-With: XMLHttpRequest` guard.
 
 | Method and path | Data |
 |---|---|
-| `GET /api/me/student-account` | Profile fields, interests, interface language, theme, default reminder, notification preferences and unread count |
-| `PUT /api/me/student-account` | Partial update of profile and preference fields, or password change with `currentPassword` and `newPassword` |
+| `GET /api/me/student-account` | Profile fields, interests, interface language, theme, background mode, default reminder, notification preferences and unread count |
+| `PUT /api/me/student-account` | Partial update of profile and preference fields (including `backgroundMode`: `solid` or `gradient`), or password change with `currentPassword` and `newPassword` |
 | `GET /api/me/student-registrations` | The student's active and cancelled records, including their own team and payment-reference fields |
 | `GET /api/me/notifications` | The student's inbox with type, date, related event and read state |
 | `PUT /api/me/notifications` | `action` of `read`, `dismiss`, `readAll` or `clear`. Individual actions require `id`. |
@@ -507,6 +507,15 @@ and `custom`. Event responses include `remainingSeats` and numeric
 `teamFee`. `POST /api/me/requests` accepts `organizer` and `contactEmail`;
 those contact fields are available to System Admin reviewers only.
 `GET /api/ai/weekly-summary?refresh=true` refreshes the cached summary.
+
+## Student Account v3 (9 Dec 2026)
+
+No new routes; one new field. `backgroundMode` (`"solid"` | `"gradient"`,
+default `"gradient"` when absent) rides on `GET/PUT /api/me/student-account`
+as a plain string and is stored per student in an optional trailing users.txt
+column (old lines keep their positions; verified by `Phase9V3Test`). The
+student pages under `/student/*.html` now render the V3 design (see
+docs/STUDENT_V3_INTEGRATION_REPORT.md).
 
 ## Club Admin v1 endpoints
 

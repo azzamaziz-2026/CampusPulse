@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CampusPulse — Club Management</title>
+    <link rel="stylesheet" href="/css/fonts.css">
+    <link rel="stylesheet" href="/css/admin.css">
+    <link rel="icon" href="/assets/icons/favicon.svg" type="image/svg+xml">
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased" data-page="clubs">
+<div id="app">
+    <main class="flex-1 p-gutter-lg sm:p-page-pad flex flex-col gap-gutter-xl max-w-6xl w-full mx-auto">
+
+        <div class="flex flex-wrap items-center justify-between gap-gutter-md">
+            <p class="font-body text-body-md text-light-on-surface-variant" data-i18n="clubs.subtitle">Manage clubs, their admins and activity.</p>
+            <button type="button" id="add-club-btn" class="rounded-lg bg-navy-brand text-on-navy px-4 py-2 font-label text-label-md hover:bg-navy-hover">
+                <span class="material-symbols-outlined text-[18px] align-middle mr-1" aria-hidden="true">add</span>
+                <span data-i18n="clubs.add">Add New Club</span>
+            </button>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-stretch">
+            <!-- Club table -->
+            <section aria-label="Clubs table" class="lg:col-span-8 rounded-xl bg-light-surface-card border border-light-outline-variant p-card-pad shadow-card overflow-x-auto">
+                <div class="flex flex-wrap items-center justify-between gap-gutter-md pb-gutter-md border-b border-light-outline-variant">
+                    <div class="flex flex-col gap-gutter-xs">
+                        <h2 class="font-headline text-headline-md text-light-on-surface" data-i18n="clubs.title">Clubs</h2>
+                    </div>
+                    <label class="flex items-center gap-gutter-sm">
+                        <span class="material-symbols-outlined text-[18px] text-light-on-surface-variant" aria-hidden="true">search</span>
+                        <input type="search" id="club-search" placeholder="Club name…" class="w-48">
+                    </label>
+                </div>
+                <table class="admin-table w-full">
+                    <thead>
+                        <tr>
+                            <th data-i18n="clubs.club">Club</th>
+                            <th data-i18n="clubs.admins">Admins</th>
+                            <th data-i18n="clubs.events">Events</th>
+                            <th data-i18n="clubs.regs">Registrations</th>
+                            <th class="text-right" data-i18n="table.action">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="clubs-tbody"></tbody>
+                </table>
+            </section>
+
+            <!-- Most active clubs -->
+            <section aria-label="Most active clubs" class="lg:col-span-4 rounded-xl bg-light-surface-card border border-light-outline-variant p-card-pad shadow-card flex flex-col gap-gutter-lg">
+                <div class="pb-gutter-md border-b border-light-outline-variant">
+                    <h2 class="font-headline text-headline-md text-light-on-surface" data-i18n="clubs.activeTitle">Most Active Clubs</h2>
+                    <p class="font-body text-body-sm text-light-on-surface-variant mt-0.5" data-i18n="clubs.activeSub">Published events per club</p>
+                </div>
+                <ol id="active-clubs" class="flex flex-col gap-gutter-md"></ol>
+            </section>
+        </div>
+    </main>
+</div>
+
+<script src="/js/api.js"></script>
+<script src="/js/admin.js"></script>
+<script src="/js/admin-clubs.js"></script>
+</body>
+</html>

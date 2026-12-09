@@ -1,0 +1,212 @@
+@import url("/css/admin-tailwind.css");
+
+/* =========================================================================
+   CampusPulse System Admin module v2 - page styles
+   Mirrors the SystemAdmin-v2 reference designs. The utility layer
+   (admin-tailwind.css) carries the token classes; this sheet adds the
+   composite components (shell, toggles, pills, badges, modals, chart)
+   plus the dark theme - all themeable through the CSS variables above.
+   ========================================================================= */
+
+body[data-page] > div:first-child {
+    min-height: max(1024px, 100vh);
+}
+[hidden] { display: none !important; }
+
+button:focus-visible, a:focus-visible, select:focus-visible,
+input:focus-visible, textarea:focus-visible {
+    outline: 2px solid var(--gold-accent);
+    outline-offset: 2px;
+}
+
+/* ---------- dark mode (class on <html>, shared with student pages) ---------- */
+.dark { color-scheme: dark; }
+.dark body, .dark.bg-light-surface { background-color: #101830; }
+.dark .bg-light-surface { background-color: #101830; }
+.dark .bg-light-surface-card { background-color: #192541; }
+.dark .bg-light-surface-subtle { background-color: #23314f; }
+.dark .text-light-on-surface { color: #eef2ff; }
+.dark .text-light-on-surface-variant { color: #bcc8df; }
+.dark .text-navy-brand { color: #aabef7; }
+.dark .border-light-outline-variant { border-color: #415477; }
+.dark .border-navy-hover { border-color: #415477; }
+.dark .hover\:bg-light-surface-subtle:hover { background-color: #2a3a5d; }
+.dark .hover\:bg-light-outline-variant:hover { background-color: #2a3a5d; }
+.dark .bg-light-surface-card input:not([type="checkbox"]):not([type="radio"])),
+.dark .bg-light-surface-card select,
+.dark .bg-light-surface-card textarea {
+    background-color: #192541;
+    color: #eef2ff;
+    border-color: #415477;
+}
+.dark .bg-gold-soft { background-color: #574b20; }
+.dark .bg-hibiscus-bg { background-color: #57252a; }
+.dark .bg-success-bg { background-color: #1d3a2c; }
+.dark .shadow-card, .dark .shadow-modal { box-shadow: 0 4px 16px rgb(0 0 0 / .3); }
+.dark .divide-light-outline-variant > * + * { border-color: #415477; }
+.dark thead tr { border-color: #415477; }
+.dark .text-gold-accent { color: #f2c51b; }
+
+/* ---------- reduce motion (also disables CSS transitions) ---------- */
+html.reduce-motion *, html.reduce-motion *::before, html.reduce-motion *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+}
+
+/* ---------- toast / feedback ---------- */
+.admin-toast {
+    position: fixed;
+    z-index: 60;
+    right: 1rem;
+    bottom: 1rem;
+    max-width: min(28rem, calc(100vw - 2rem));
+    border-radius: 10px;
+    padding: 12px 16px;
+    font-size: 13px;
+    line-height: 18px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    border: 1px solid transparent;
+    background: var(--success-bg);
+    color: var(--success-green);
+    border-color: var(--success-green);
+}
+.admin-toast.toast-error { background: var(--hibiscus-bg); color: var(--hibiscus-red); border-color: var(--hibiscus-red); }
+.admin-toast.toast-info { background: var(--gold-soft); color: var(--on-gold); border-color: var(--gold-accent); }
+
+/* ---------- modal shells ---------- */
+.admin-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    background: rgb(16 33 84 / .6);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+}
+.admin-modal > div {
+    width: 100%;
+    background: var(--light-surface-card);
+    color: var(--light-on-surface);
+    border: 1px solid var(--light-outline-variant);
+    border-radius: 16px;
+    padding: var(--card-pad);
+    box-shadow: 0 16px 40px rgb(16 33 84 / .25);
+    max-height: 90vh;
+    overflow-y: auto;
+}
+.admin-modal[data-size="md"] > div { max-width: 448px; }
+.admin-modal[data-size="lg"] > div { max-width: 672px; }
+
+/* ---------- toggle switches (Settings page) ---------- */
+.toggle-switch {
+    position: relative;
+    display: inline-flex;
+    height: 24px;
+    width: 44px;
+    flex-shrink: 0;
+    cursor: pointer;
+    border-radius: 9999px;
+    padding: 2px;
+    background-color: var(--light-outline-variant);
+    border: 0;
+    transition: background-color 150ms ease-out;
+}
+.toggle-switch[aria-checked="true"] { background-color: var(--navy-brand); }
+.dark .toggle-switch[aria-checked="true"] { background-color: #4a5f9e; }
+.toggle-knob {
+    display: inline-block;
+    height: 20px;
+    width: 20px;
+    border-radius: 9999px;
+    background-color: var(--light-surface-card);
+    box-shadow: 0 1px 2px rgb(0 0 0 / .15);
+    transition: transform 150ms ease-out;
+}
+.toggle-switch[aria-checked="true"] .toggle-knob { transform: translateX(20px); }
+
+/* ---------- status badges ---------- */
+.badge { display: inline-flex; align-items: center; gap: 4px; border-radius: 9999px; padding: 2px 10px; font-weight: 600; font-size: 12px; line-height: 16px; }
+.badge-pending { background: var(--gold-soft); color: var(--on-gold); }
+.badge-approved, .badge-success { background: var(--success-bg); color: var(--success-green); }
+.badge-rejected, .badge-danger { background: var(--hibiscus-bg); color: var(--hibiscus-red); }
+.badge-revoked { background: var(--hibiscus-bg); color: var(--hibiscus-red); }
+.badge-deleted { background: var(--light-surface-subtle); color: var(--light-on-surface-variant); }
+.badge-neutral { background: var(--light-surface-subtle); color: var(--navy-brand); }
+.badge-role-student { background: var(--light-surface-subtle); color: var(--navy-brand); }
+.badge-role-club { background: var(--gold-soft); color: var(--on-gold); }
+.badge-role-system { background: var(--success-bg); color: var(--success-green); }
+
+/* ---------- notification panel ---------- */
+.notif-panel {
+    position: absolute;
+    right: 0;
+    top: calc(100% + 8px);
+    width: min(24rem, calc(100vw - 2rem));
+    background: var(--light-surface-card);
+    border: 1px solid var(--light-outline-variant);
+    border-radius: 16px;
+    box-shadow: 0 16px 40px rgb(16 33 84 / .25);
+    z-index: 40;
+    max-height: 26rem;
+    overflow-y: auto;
+}
+.notif-item.read { opacity: .7; }
+
+/* ---------- table helpers ---------- */
+.admin-table { width: 100%; text-align: left; border-collapse: collapse; }
+.admin-table th { padding: 10px 12px; font-weight: 500; font-size: 12px; line-height: 16px; color: var(--light-on-surface-variant); }
+.admin-table td { padding: 14px 12px; font-size: 13px; line-height: 18px; }
+.admin-table tbody tr { border-top: 1px solid var(--light-outline-variant); }
+
+/* ---------- empty state ---------- */
+.empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    padding: 32px 16px;
+    text-align: center;
+    color: var(--light-on-surface-variant);
+    font-size: 13px;
+}
+
+/* ---------- loading ---------- */
+.loading { display: flex; align-items: center; gap: 12px; padding: 24px; color: var(--light-on-surface-variant); font-size: 13px; }
+.spinner {
+    width: 18px; height: 18px;
+    border: 2px solid var(--light-outline-variant);
+    border-top-color: var(--navy-brand);
+    border-radius: 50%;
+    animation: cp-spin 800ms linear infinite;
+}
+@keyframes cp-spin { to { transform: rotate(360deg); } }
+html.reduce-motion .spinner { animation: none; }
+
+/* ---------- chart bars (dashboard) ---------- */
+.chart-bar { width: 100%; max-width: 44px; border-radius: 10px 10px 0 0; background: var(--navy-brand); }
+.chart-bar.muted { background: var(--light-surface-subtle); border: 1px solid var(--light-outline-variant); border-bottom: 0; }
+.chart-bar.current { background: var(--gold-accent); }
+
+/* ---------- sidebar layout (shared shell) ---------- */
+.admin-shell { display: flex; min-height: 100vh; width: 100%; }
+.admin-shell aside {
+    width: 256px;
+    flex-shrink: 0;
+    background: var(--navy-brand);
+    color: var(--on-navy);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: var(--gutter-xl);
+    border-right: 1px solid var(--navy-deep);
+}
+.admin-main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+@media (max-width: 1023px) {
+    .admin-shell aside { width: 100%; border-right: 0; border-bottom: 1px solid var(--navy-deep); }
+    .admin-shell { flex-direction: column; }
+}

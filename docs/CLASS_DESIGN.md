@@ -294,6 +294,14 @@ Older rows default to `NOT_STARTED`.
 | `Student` | Owns `StudentPreferences`, exposed through `getPreferences()`. |
 | `Event` | Stores independent request organizer, contact and submission date, plus an event revision timestamp. `getRegistrationPrice()` is overridden by paid and competition events. |
 | `CompetitionEvent` | Validates an optional per-team fee through `setTeamFee()`; team-name and team-size validation still applies. |
+
+**Student Account v3 addition (9 Dec 2026).** `StudentPreferences` gained a
+tenth validated key, `backgroundMode` (`solid`/`gradient`, default
+`gradient`), stored as an optional trailing users.txt column after the
+app-experience field. The nine legacy values keep their historical file
+positions; `load()` reads the new column by value so lines with or without
+it (and with or without the security-flag group) all parse. Verified by
+`Phase9V3Test` (15/15).
 | `Registration` and `RegistrationManager` | Store cancellation dates and keep a separate archive array. The web cancellation flow calls `cancelKeepingHistory()`, and the student history endpoint uses `getCancelledByStudent()`. |
 | `SessionManager` | `clearChatHistory()` resets the bounded EVA conversation for the active session. |
 | `ApiRouter` | Validates student account writes, filters the approved feed, derives each student's inbox, and returns their account, registration and EVA data. |

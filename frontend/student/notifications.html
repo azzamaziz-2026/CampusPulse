@@ -1,137 +1,58 @@
-<!DOCTYPE html>
-<html lang="en"><head>
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
 <meta charset="utf-8"/>
-<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
 <title>CampusPulse — Notifications</title>
-
-
-
-
 <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
-<link href="/css/fonts.css" rel="stylesheet"/><link href="/css/student-v2.css" rel="stylesheet"/><link href="/assets/icons/favicon.svg" rel="icon"/><script defer="True" src="/js/api.js"></script><script defer="True" src="/js/student-v2.js"></script><script defer="True" src="/js/student-events.js"></script><script defer="True" src="/js/student-account.js"></script></head>
+<link href="/css/fonts.css" rel="stylesheet"/>
+<link href="/css/student-v3-tailwind.css" rel="stylesheet"/>
+<link href="/css/student-v3.css" rel="stylesheet"/>
+<link href="/assets/icons/favicon.svg" rel="icon"/>
+<script defer src="/js/api.js"></script>
+<script defer src="/js/student-v3.js"></script>
+<script defer src="/js/student-v3-pages.js"></script>
+<script defer src="/js/student-v3-account.js"></script>
+<script defer src="/js/student-academics.js"></script>
+</head>
 <body class="bg-light-surface text-light-on-surface font-body antialiased" data-page="notifications">
-<div class="min-h-[1024px] w-full flex flex-col lg:flex-row" data-stitch-vh="min-h-[1024px]===min-h-screen" hidden="">
-<aside class="w-full lg:w-64 shrink-0 min-h-0 lg:min-h-[1024px] bg-navy-brand text-on-navy flex flex-col justify-between p-gutter-xl border-b lg:border-b-0 lg:border-r border-navy-deep" data-stitch-vh="lg:min-h-[1024px]===lg:min-h-screen">
-<div class="flex flex-col gap-gutter-xl">
-<div class="flex flex-col gap-gutter-sm">
-<a class="inline-flex items-center gap-gutter-sm font-headline text-headline-md rounded-sm" href="/student/home.html">
-<span aria-hidden="true" class="material-symbols-outlined text-[22px] text-gold-accent">school</span>
-<span><span class="text-on-navy">Campus</span><span class="text-gold-accent">Pulse</span></span>
-</a>
-<div class="pl-8"><span class="rounded-full bg-navy-deep text-gold-accent border border-navy-hover px-2.5 py-0.5 font-label text-label-sm">Student</span></div>
+<div id="cp-page-root" class="relative min-h-[1024px] w-full flex flex-col overflow-x-clip bg-light-surface">
+  <div class="relative z-10 flex-1 flex flex-col min-w-0">
+    <main class="flex-1 p-gutter-lg sm:p-page-pad flex flex-col gap-gutter-xl gap-gutter-lg max-w-5xl w-full mx-auto">
+      <noscript><p class="p-gutter-md font-body text-body-md">CampusPulse needs JavaScript to display your personalised events.</p></noscript>
+    </main>
+  </div>
 </div>
-<nav aria-label="Student navigation" class="flex flex-col gap-gutter-lg">
-<div class="flex flex-col gap-gutter-xs">
-<span class="font-label text-label-sm uppercase tracking-wider text-on-navy-muted px-3">Main</span>
-<a class="flex items-center gap-gutter-md rounded-lg text-on-navy-muted px-3 py-2.5 font-label text-label-md hover:bg-navy-hover hover:text-on-navy" href="/student/home.html"><span aria-hidden="true" class="material-symbols-outlined text-[18px]">home</span><span>Home</span></a>
-</div>
-<div class="flex flex-col gap-gutter-xs">
-<span class="font-label text-label-sm uppercase tracking-wider text-on-navy-muted px-3">Events</span>
-<a class="flex items-center gap-gutter-md rounded-lg text-on-navy-muted px-3 py-2.5 font-label text-label-md hover:bg-navy-hover hover:text-on-navy" href="/student/explore-events.html"><span aria-hidden="true" class="material-symbols-outlined text-[18px]">explore</span><span>Explore Events</span></a>
-<a class="flex items-center gap-gutter-md rounded-lg text-on-navy-muted px-3 py-2.5 font-label text-label-md hover:bg-navy-hover hover:text-on-navy" href="/student/my-registrations.html"><span aria-hidden="true" class="material-symbols-outlined text-[18px]">confirmation_number</span><span>My Registrations</span></a>
-<a class="flex items-center gap-gutter-md rounded-lg text-on-navy-muted px-3 py-2.5 font-label text-label-md hover:bg-navy-hover hover:text-on-navy" href="/student/my-calendar.html"><span aria-hidden="true" class="material-symbols-outlined text-[18px]">calendar_month</span><span>My Calendar</span></a>
-<a class="flex items-center gap-gutter-md rounded-lg text-on-navy-muted px-3 py-2.5 font-label text-label-md hover:bg-navy-hover hover:text-on-navy" href="/student/submit-event-request.html"><span aria-hidden="true" class="material-symbols-outlined text-[18px]">post_add</span><span>Submit Event Request</span></a>
-</div>
-<div class="flex flex-col gap-gutter-xs">
-<span class="font-label text-label-sm uppercase tracking-wider text-on-navy-muted px-3">Discover</span>
-<a class="flex items-center gap-gutter-md rounded-lg text-on-navy-muted px-3 py-2.5 font-label text-label-md hover:bg-navy-hover hover:text-on-navy" href="/student/ask-eva.html"><span aria-hidden="true" class="material-symbols-outlined text-[18px]">auto_awesome</span><span>Ask EVA</span></a>
-</div>
-<div class="flex flex-col gap-gutter-xs">
-<span class="font-label text-label-sm uppercase tracking-wider text-on-navy-muted px-3">Account</span>
-<a aria-current="page" class="flex items-center justify-between gap-gutter-md rounded-lg bg-navy-hover text-on-navy border-l-4 border-gold-accent px-3 py-2.5 font-label text-label-md" href="/student/notifications.html"><span class="flex items-center gap-gutter-md"><span aria-hidden="true" class="material-symbols-outlined text-[18px] text-gold-accent">notifications</span><span>Notifications</span></span><span class="rounded-full bg-gold-accent text-on-gold px-2 py-0.5 font-label text-label-sm tabular-nums">3</span></a>
-<a class="flex items-center gap-gutter-md rounded-lg text-on-navy-muted px-3 py-2.5 font-label text-label-md hover:bg-navy-hover hover:text-on-navy" href="/student/my-profile.html"><span aria-hidden="true" class="material-symbols-outlined text-[18px]">person</span><span>My Profile</span></a>
-<a class="flex items-center gap-gutter-md rounded-lg text-on-navy-muted px-3 py-2.5 font-label text-label-md hover:bg-navy-hover hover:text-on-navy" href="/student/settings.html"><span aria-hidden="true" class="material-symbols-outlined text-[18px]">settings</span><span>Settings</span></a>
-</div>
-</nav>
-</div>
-<div class="pt-gutter-lg border-t border-navy-hover flex flex-col gap-gutter-md">
-<button class="w-full flex items-center gap-gutter-md rounded-lg text-on-navy-muted px-3 py-2 font-label text-label-md hover:bg-navy-hover hover:text-on-navy text-left" type="button"><span aria-hidden="true" class="material-symbols-outlined text-[18px]">logout</span><span>Log Out</span></button>
-</div>
-</aside>
-<div class="flex-1 flex flex-col min-w-0">
-<header class="bg-light-surface-card border-b border-light-outline-variant px-gutter-lg sm:px-page-pad py-gutter-md flex flex-wrap items-center justify-between gap-gutter-md">
-<div class="flex flex-col gap-gutter-xs">
-<nav aria-label="Breadcrumb" class="flex items-center gap-1.5 font-label text-label-sm text-light-on-surface-variant"><span>Student</span><span aria-hidden="true" class="material-symbols-outlined text-[14px]">chevron_right</span><span class="text-navy-brand">Notifications</span></nav>
-<h1 class="font-headline text-headline-lg text-light-on-surface" data-design-text-token="headline-lg">Notifications</h1>
-</div>
-<div class="flex flex-wrap items-center gap-gutter-sm">
-<button aria-label="Toggle dark mode" class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-light-surface-card text-light-on-surface border border-light-outline-variant hover:bg-light-surface-subtle" id="theme-toggle" type="button"><span aria-hidden="true" class="material-symbols-outlined text-[18px]">bedtime</span></button>
-<button aria-label="Notifications" class="relative inline-flex items-center justify-center w-9 h-9 rounded-full bg-light-surface-card text-light-on-surface border border-light-outline-variant hover:bg-light-surface-subtle" type="button"><span aria-hidden="true" class="material-symbols-outlined text-[18px]">notifications</span><span class="w-2 h-2 rounded-full bg-hibiscus-red absolute top-1.5 right-2"></span></button>
-<button class="rounded-lg border border-light-outline-variant bg-light-surface-card px-3 py-1.5 font-label text-label-sm text-navy-brand hover:bg-light-surface-subtle" type="button">Mark All as Read</button>
-<button class="rounded-lg border border-light-outline-variant bg-light-surface-card px-3 py-1.5 font-label text-label-sm text-hibiscus-red hover:bg-hibiscus-bg" type="button">Clear Notifications</button>
-</div>
-</header>
-<main class="flex-1 p-gutter-lg sm:p-page-pad flex flex-col gap-gutter-lg max-w-5xl w-full mx-auto">
-<p class="font-body text-body-md text-light-on-surface-variant">Stay updated with your campus activities.</p>
-<!-- B. Tabs -->
-<div class="flex flex-wrap gap-1.5" role="tablist">
-<button class="rounded-full bg-navy-brand text-on-navy px-3.5 py-1.5 font-label text-label-sm" type="button">All</button>
-<button class="rounded-full bg-light-surface-card border border-light-outline-variant px-3.5 py-1.5 font-label text-label-sm" type="button">Unread (3)</button>
-<button class="rounded-full bg-light-surface-card border border-light-outline-variant px-3.5 py-1.5 font-label text-label-sm" type="button">Event Reminders</button>
-<button class="rounded-full bg-light-surface-card border border-light-outline-variant px-3.5 py-1.5 font-label text-label-sm" type="button">Registration Updates</button>
-<button class="rounded-full bg-light-surface-card border border-light-outline-variant px-3.5 py-1.5 font-label text-label-sm" type="button">Event Updates</button>
-<button class="rounded-full bg-light-surface-card border border-light-outline-variant px-3.5 py-1.5 font-label text-label-sm" type="button">Requested Events</button>
-</div>
-<!-- D. Notification Cards -->
-<section aria-label="Notification list" class="flex flex-col gap-gutter-md">
-<article class="rounded-xl bg-light-surface-card border border-navy-brand/30 p-gutter-lg shadow-[0_4px_16px_rgba(24,49,120,0.04)] flex flex-wrap items-center justify-between gap-gutter-md">
-<div class="flex items-start gap-gutter-md">
-<span class="w-10 h-10 rounded-lg bg-gold-soft text-on-gold inline-flex items-center justify-center shrink-0"><span aria-hidden="true" class="material-symbols-outlined text-[20px]">notifications_active</span></span>
-<div>
-<div class="flex items-center gap-2"><h2 class="font-label text-label-md text-light-on-surface">Event starts tomorrow</h2><span class="w-2 h-2 rounded-full bg-navy-brand"></span></div>
-<p class="font-body text-body-sm text-light-on-surface-variant">Coding Night 2.0 starts tomorrow at 8:00 PM in DK1 FSKTM.</p>
-<span class="font-label text-label-sm text-light-on-surface-variant">10 mins ago</span>
-</div>
-</div>
-<div class="flex items-center gap-2">
-<a class="rounded-lg bg-navy-brand text-on-navy px-3 py-1.5 font-label text-label-sm" href="/student/event-details.html">View Event</a>
-<button class="rounded-lg border border-light-outline-variant px-3 py-1.5 font-label text-label-sm" type="button">Mark as Read</button>
-</div>
-</article>
-<article class="rounded-xl bg-light-surface-card border border-navy-brand/30 p-gutter-lg shadow-[0_4px_16px_rgba(24,49,120,0.04)] flex flex-wrap items-center justify-between gap-gutter-md">
-<div class="flex items-start gap-gutter-md">
-<span class="w-10 h-10 rounded-lg bg-success-bg text-success-green inline-flex items-center justify-center shrink-0"><span aria-hidden="true" class="material-symbols-outlined text-[20px]">check_circle</span></span>
-<div>
-<div class="flex items-center gap-2"><h2 class="font-label text-label-md text-light-on-surface">Registration successful</h2><span class="w-2 h-2 rounded-full bg-navy-brand"></span></div>
-<p class="font-body text-body-sm text-light-on-surface-variant">Your team "UM FinBuilders" is confirmed for UM Hackathon 2026.</p>
-<span class="font-label text-label-sm text-light-on-surface-variant">Yesterday</span>
-</div>
-</div>
-<div class="flex items-center gap-2">
-<a class="rounded-lg bg-navy-brand text-on-navy px-3 py-1.5 font-label text-label-sm" href="/student/event-details.html">View Event</a>
-<button class="rounded-lg border border-light-outline-variant px-3 py-1.5 font-label text-label-sm" type="button">Mark as Read</button>
-</div>
-</article>
-<article class="rounded-xl bg-light-surface-card border border-navy-brand/30 p-gutter-lg shadow-[0_4px_16px_rgba(24,49,120,0.04)] flex flex-wrap items-center justify-between gap-gutter-md">
-<div class="flex items-start gap-gutter-md">
-<span class="w-10 h-10 rounded-lg bg-gold-soft text-on-gold inline-flex items-center justify-center shrink-0"><span aria-hidden="true" class="material-symbols-outlined text-[20px]">post_add</span></span>
-<div>
-<div class="flex items-center gap-2"><h2 class="font-label text-label-md text-light-on-surface">Requested event approved</h2><span class="w-2 h-2 rounded-full bg-navy-brand"></span></div>
-<p class="font-body text-body-sm text-light-on-surface-variant">Your submitted event "Varsity Lake Clean-Up Drive" was approved by System Admin and is now live.</p>
-<span class="font-label text-label-sm text-light-on-surface-variant">3 hours ago</span>
-</div>
-</div>
-<div class="flex items-center gap-2">
-<a class="rounded-lg bg-navy-brand text-on-navy px-3 py-1.5 font-label text-label-sm" href="/student/submit-event-request.html">View Request</a>
-<button class="rounded-lg border border-light-outline-variant px-3 py-1.5 font-label text-label-sm" type="button">Mark as Read</button>
-</div>
-</article>
-<article class="rounded-xl bg-light-surface-card border border-light-outline-variant p-gutter-lg shadow-[0_4px_16px_rgba(24,49,120,0.04)] flex flex-wrap items-center justify-between gap-gutter-md">
-<div class="flex items-start gap-gutter-md">
-<span class="w-10 h-10 rounded-lg bg-light-surface-subtle text-navy-brand inline-flex items-center justify-center shrink-0"><span aria-hidden="true" class="material-symbols-outlined text-[20px]">location_on</span></span>
-<div>
-<h2 class="font-label text-label-md text-light-on-surface">Venue updated</h2>
-<p class="font-body text-body-sm text-light-on-surface-variant">PEKOM Industry Night moved to Dewan Tunku Canselor (Main Hall).</p>
-<span class="font-label text-label-sm text-light-on-surface-variant">2 days ago</span>
-</div>
-</div>
-<div class="flex items-center gap-2">
-<a class="rounded-lg border border-light-outline-variant px-3 py-1.5 font-label text-label-sm text-navy-brand" href="/student/event-details.html">View Event</a>
-<button class="rounded-lg border border-light-outline-variant px-3 py-1.5 font-label text-label-sm text-light-on-surface-variant" type="button">Dismiss</button>
-</div>
-</article>
-</section>
-</main>
-</div>
-</div>
-</body></html>
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+    StudentV3.boot({
+    breadcrumb: "Notifications",
+    guide: {
+        title: "Notifications",
+        intro: "View reminders for upcoming events, registration confirmations, and deadline alerts.",
+        tips: [
+            "Filter by Unread or Reminders using the tabs.",
+            "Click Mark all as read to clear your badge."
+        ]
+    },
+    actions: function () {
+        const box = document.createElement("div");
+        box.className = "flex flex-wrap items-center gap-gutter-sm";
+        const markAll = document.createElement("button");
+        markAll.type = "button";
+        markAll.className = "rounded-lg border border-light-outline-variant bg-light-surface-card px-3 py-1.5 font-label text-label-sm text-navy-brand hover:bg-light-surface-card";
+        markAll.textContent = "Mark All as Read";
+        markAll.id = "mark-all-read";
+        const clearAll = document.createElement("button");
+        clearAll.type = "button";
+        clearAll.className = "rounded-lg border border-light-outline-variant bg-light-surface-card px-3 py-1.5 font-label text-label-sm text-hibiscus-red hover:bg-hibiscus-bg";
+        clearAll.textContent = "Clear Notifications";
+        clearAll.id = "clear-notifications";
+        box.append(markAll, clearAll);
+        return box;
+    }
+});
+});
+</script>
+</body>
+</html>

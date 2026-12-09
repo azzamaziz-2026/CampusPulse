@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CampusPulse — All Events</title>
+    <link rel="stylesheet" href="/css/fonts.css">
+    <link rel="stylesheet" href="/css/admin.css">
+    <link rel="icon" href="/assets/icons/favicon.svg" type="image/svg+xml">
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased" data-page="all-events">
+<div id="app">
+    <main class="flex-1 p-gutter-lg sm:p-page-pad flex flex-col gap-gutter-xl max-w-6xl w-full mx-auto">
+
+        <p class="font-body text-body-md text-light-on-surface-variant" data-i18n="allevents.subtitle">Every campus event across clubs and independent student organizers.</p>
+
+        <!-- Tabs -->
+        <div class="flex flex-wrap items-center gap-gutter-sm border-b border-light-outline-variant pb-gutter-sm" role="tablist" aria-label="Event status tabs" id="tabs"></div>
+
+        <!-- Filters -->
+        <section aria-label="Search and filter events" class="rounded-xl bg-light-surface-card border border-light-outline-variant p-gutter-lg shadow-card grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-gutter-md items-end">
+            <label class="lg:col-span-2 flex flex-col gap-gutter-xs">
+                <span class="font-label text-label-sm text-light-on-surface-variant" data-i18n="allevents.search">Search</span>
+                <input type="search" id="event-search" placeholder="Event name or ID…" class="w-full">
+            </label>
+            <label class="flex flex-col gap-gutter-xs">
+                <span class="font-label text-label-sm text-light-on-surface-variant" data-i18n="table.category">Category</span>
+                <select id="filter-cat" class="w-full"><option value="all">All</option></select>
+            </label>
+            <label class="flex flex-col gap-gutter-xs">
+                <span class="font-label text-label-sm text-light-on-surface-variant" data-i18n="table.eventType">Event type</span>
+                <select id="filter-type" class="w-full">
+                    <option value="all">Any</option>
+                    <option value="FREE">Free</option>
+                    <option value="PAID">Paid</option>
+                    <option value="COMPETITION">Competition</option>
+                </select>
+            </label>
+            <label class="flex flex-col gap-gutter-xs">
+                <span class="font-label text-label-sm text-light-on-surface-variant" data-i18n="allevents.creator">Creator</span>
+                <select id="filter-creator" class="w-full">
+                    <option value="all">All</option>
+                    <option value="CLUB_ADMIN">Club Admin</option>
+                    <option value="STUDENT">Student</option>
+                </select>
+            </label>
+            <button type="button" id="reset-filters" class="rounded-lg border border-light-outline-variant bg-light-surface-subtle px-3 py-2 font-label text-label-sm text-navy-brand hover:bg-light-outline-variant" data-i18n="action.resetFilters">Reset Filters</button>
+        </section>
+
+        <!-- Table -->
+        <section aria-label="All events table" class="rounded-xl bg-light-surface-card border border-light-outline-variant p-card-pad shadow-card overflow-x-auto">
+            <table class="admin-table w-full">
+                <thead>
+                    <tr>
+                        <th data-i18n="allevents.event">Event</th>
+                        <th data-i18n="allevents.creatorCol">Creator</th>
+                        <th data-i18n="allevents.club">Club</th>
+                        <th data-i18n="table.category">Category</th>
+                        <th data-i18n="table.eventDate">Event date</th>
+                        <th data-i18n="table.status">Status</th>
+                        <th data-i18n="allevents.regs">Registrations</th>
+                        <th class="text-right" data-i18n="table.action">Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="events-tbody"></tbody>
+            </table>
+        </section>
+    </main>
+</div>
+
+<script src="/js/api.js"></script>
+<script src="/js/admin.js"></script>
+<script src="/js/admin-all-events.js"></script>
+</body>
+</html>

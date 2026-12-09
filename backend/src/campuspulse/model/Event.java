@@ -30,11 +30,20 @@ public abstract class Event {
     public static final String STATUS_APPROVED = "APPROVED";
     public static final String STATUS_CANCELLED = "CANCELLED";
     public static final String STATUS_REJECTED = "REJECTED";
+    // System Admin moderation statuses (System Admin module v2):
+    // REVOKED = a published event withdrawn from public availability,
+    // DELETED = soft-deleted event kept for history/audit integrity.
+    public static final String STATUS_REVOKED = "REVOKED";
+    public static final String STATUS_DELETED = "DELETED";
 
     private String requestOrganizer = "";
     private String requestEmail = "";
     private String submittedOn = "";
     private String revisedOn = "";
+    // moderation trail: why the event was rejected / revoked / deleted
+    private String moderationReason = "";
+    // who performed the last moderation ("A001" - System Admin ID)
+    private String moderatedBy = "";
 
     public void setRequestContact(String organizer, String email, String submittedOn) {
         this.requestOrganizer = organizer;
@@ -47,6 +56,11 @@ public abstract class Event {
     public String getSubmittedOn() { return submittedOn; }
     public String getRevisedOn() { return revisedOn; }
     public void setRevisedOn(String value) { revisedOn = value; }
+
+    public String getModerationReason() { return moderationReason; }
+    public void setModerationReason(String reason) { moderationReason = reason; }
+    public String getModeratedBy() { return moderatedBy; }
+    public void setModeratedBy(String adminId) { moderatedBy = adminId; }
 
     private String id;          // e.g. E001
     private String title;

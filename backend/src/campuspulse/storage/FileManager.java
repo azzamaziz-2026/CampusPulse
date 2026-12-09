@@ -129,10 +129,42 @@ public class FileManager {
                     admin.getPreferences().load(f);
                     user = admin;
                 } else if (type.equals("SYS")) {
-                    user = new SystemAdmin(id, name, password);
+                    campuspulse.model.SystemAdmin sysAdmin =
+                            new campuspulse.model.SystemAdmin(id, name, password);
+                    sysAdmin.getPreferences().load(f);
+                    user = sysAdmin;
                 } else {
                     throw new InvalidFileFormatException(
                             "users.txt line " + (i + 1) + ": unknown type " + type);
+                }
+                // optional account security flags (System Admin module v2).
+                // Position depends on the role's own extra fields; for
+                // STU/CLUB they follow the preferences block, for SYS they
+                // follow the AdminPreferences block.
+                int flagBase;
+                if (type.equals("STU")) {
+                    // 6 base + 9 prefs + read ids + onboarding + experience
+                    // (+ optional backgroundMode, field 18) + security flags.
+                    // When the line carries the V3 background column the
+                    // flags start one field later; detect it by value.
+                    flagBase = 18;
+                    if (f.length > 18 && (f[18].isEmpty() || f[18].equals("solid")
+                            || f[18].equals("gradient"))) {
+                        flagBase = 19;
+                    }
+                } else if (type.equals("CLUB")) {
+                    flagBase = 14;   // 6 base + club prefs (8 incl. readIds)
+                } else {
+                    flagBase = 15;   // 6 base + AdminPreferences (9 incl. profile)
+                }
+                if (f.length > flagBase + 3) {
+                    // flag columns always written as a complete group
+                    if (f[flagBase].equals("true")) {
+                        user.suspend(f[flagBase + 1], f[flagBase + 2]);
+                    }
+                    if (f[flagBase + 3].equals("true")) {
+                        user.setMustChangePassword(true);
+                    }
                 }
                 user.setEmail(email);
                 um.addLoadedUser(user);
@@ -231,6 +263,8 @@ public class FileManager {
                 competition.setTeamFee(Double.parseDouble(f[19]));
             }
             if (f.length > 21) event.setPaymentInstructions(f[21]);
+            if (f.length > 22 && !f[22].isBlank()) event.setModerationReason(f[22]);
+            if (f.length > 23 && !f[23].isBlank()) event.setModeratedBy(f[23]);
             return event;
         } catch (java.time.format.DateTimeParseException e) {
             throw new InvalidFileFormatException("events.txt line " + lineNumber
@@ -401,11 +435,23 @@ public class FileManager {
             type = "SYS";
             extra = "-";
         }
+        String accountFlags = "";
+        if (u.isSuspended() || u.mustChangePassword()) {
+            // security flags appended after the role-specific fields:
+            // |suspended|reason|date|mustChangePassword
+            accountFlags = "|" + (u.isSuspended() ? "true" : "false")
+                    + "|" + sanitize(u.getSuspensionReason())
+                    + "|" + sanitize(u.getSuspendedOn())
+                    + "|" + (u.mustChangePassword() ? "true" : "false");
+        }
         return type + "|" + sanitize(u.getId()) + "|" + sanitize(u.getName()) + "|"
                 + sanitize(u.getPassword()) + "|" + sanitize(extra) + "|"
                 + sanitize(u.getEmail()) + (u instanceof Student student
                         ? student.getPreferences().fileFields() : u instanceof ClubAdmin admin
-                                ? admin.getPreferences().fileFields() : "");
+                                ? admin.getPreferences().fileFields() : "")
+                + (u instanceof campuspulse.model.SystemAdmin sysAdmin
+                        ? sysAdmin.getPreferences().fileFields() : "")
+                + accountFlags;
     }
 
     /** Builds one events.txt line for any Event subclass. */
@@ -428,7 +474,8 @@ public class FileManager {
                 + encodeDescription(e.getDescription()) + "|" + end + "|" + submitter
                 + "|" + sanitize(e.getRequestOrganizer()) + "|" + sanitize(e.getRequestEmail())
                 + "|" + e.getSubmittedOn() + "|" + e.getRevisedOn()
-                + "|" + (e instanceof CompetitionEvent ? e.getRegistrationPrice() : "") + "|escaped|" + e.getPaymentInstructions();
+                + "|" + (e instanceof CompetitionEvent ? e.getRegistrationPrice() : "") + "|escaped|" + e.getPaymentInstructions()
+                + "|" + sanitize(e.getModerationReason()) + "|" + sanitize(e.getModeratedBy());
     }
 
     // =================================================================

@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CampusPulse — System Audit Log</title>
+    <link rel="stylesheet" href="/css/fonts.css">
+    <link rel="stylesheet" href="/css/admin.css">
+    <link rel="icon" href="/assets/icons/favicon.svg" type="image/svg+xml">
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased" data-page="logs">
+<div id="app">
+    <main class="flex-1 p-gutter-lg sm:p-page-pad flex flex-col gap-gutter-xl max-w-6xl w-full mx-auto">
+
+        <div class="flex flex-wrap items-center justify-between gap-gutter-md">
+            <p class="font-body text-body-md text-light-on-surface-variant" data-i18n="log.subtitle">Persistent, append-only audit trail of every administrative action.</p>
+            <a id="export-csv" href="/api/admin/audit/export" class="rounded-lg bg-light-surface-subtle text-navy-brand px-4 py-2 font-label text-label-md hover:bg-light-outline-variant transition-colors inline-flex items-center gap-gutter-sm">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">download</span>
+                <span data-i18n="log.export">Export Log CSV</span>
+            </a>
+        </div>
+
+        <!-- Filters -->
+        <section aria-label="Search and filter audit entries" class="rounded-xl bg-light-surface-card border border-light-outline-variant p-gutter-lg shadow-card grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-md items-end">
+            <label class="lg:col-span-2 flex flex-col gap-gutter-xs">
+                <span class="font-label text-label-sm text-light-on-surface-variant" data-i18n="log.search">Search</span>
+                <input type="search" id="audit-search" placeholder="Log ID, actor, target…" class="w-full">
+            </label>
+            <label class="flex flex-col gap-gutter-xs">
+                <span class="font-label text-label-sm text-light-on-surface-variant" data-i18n="log.category">Category</span>
+                <select id="filter-category" class="w-full">
+                    <option value="ALL">All</option>
+                    <option value="MODERATION">Moderation</option>
+                    <option value="USERS">Users &amp; Roles</option>
+                    <option value="CLUBS">Clubs</option>
+                    <option value="SECURITY">Security</option>
+                </select>
+            </label>
+            <button type="button" id="reset-filters" class="rounded-lg border border-light-outline-variant bg-light-surface-subtle px-3 py-2 font-label text-label-sm text-navy-brand hover:bg-light-outline-variant" data-i18n="action.resetFilters">Reset Filters</button>
+        </section>
+
+        <!-- Table -->
+        <section aria-label="Audit log table" class="rounded-xl bg-light-surface-card border border-light-outline-variant p-card-pad shadow-card overflow-x-auto">
+            <table class="admin-table w-full">
+                <thead>
+                    <tr>
+                        <th data-i18n="log.id">Log ID</th>
+                        <th data-i18n="log.timestamp">Timestamp</th>
+                        <th data-i18n="log.actor">Actor</th>
+                        <th data-i18n="log.action">Action</th>
+                        <th data-i18n="log.target">Target</th>
+                        <th data-i18n="log.category">Category</th>
+                        <th data-i18n="log.outcome">Outcome</th>
+                        <th class="text-right" data-i18n="table.action">Action</th>
+                    </tr>
+                </thead>
+                <tbody id="audit-tbody"></tbody>
+            </table>
+        </section>
+
+        <!-- Pagination -->
+        <div class="flex items-center justify-between gap-gutter-md">
+            <p id="page-info" class="font-label text-label-sm text-light-on-surface-variant"></p>
+            <div class="flex items-center gap-gutter-sm">
+                <button type="button" id="prev-page" class="rounded-lg border border-light-outline-variant bg-light-surface-card px-4 py-2 font-label text-label-md text-light-on-surface hover:bg-light-surface-subtle disabled:opacity-50">Previous</button>
+                <button type="button" id="next-page" class="rounded-lg border border-light-outline-variant bg-light-surface-card px-4 py-2 font-label text-label-md text-light-on-surface hover:bg-light-surface-subtle disabled:opacity-50">Next</button>
+            </div>
+        </div>
+    </main>
+</div>
+
+<script src="/js/api.js"></script>
+<script src="/js/admin.js"></script>
+<script src="/js/admin-logs.js"></script>
+</body>
+</html>

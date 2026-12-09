@@ -193,7 +193,7 @@ Key documentation (all in `docs/`): `API_CONTRACT.md` (web API endpoints),
 `FRONTEND_INTEGRATION.md` (Phase 6 screen ↔ backend contract), `ARCHITECTURE.md`,
 `CLASS_DESIGN.md`, `BUSINESS_RULES.md`, `REQUIREMENTS.md`, `TASKS.md`,
 `TEST_PLAN.md`, `DEPLOYMENT.md` (local run + tunnel guide), plus the historical
-phase reports (PHASE_5_5 through PHASE_6D, GO/NO-GO decisions), the revised
+phase reports (PHASE_5_5 through PHASE_6E, GO/NO-GO decisions), the revised
 frontend roadmap and the frontend↔backend gap analysis. See
 [docs/RESTRUCTURING_REPORT.md](docs/RESTRUCTURING_REPORT.md) for how the repo
 was reorganized into this layout.
@@ -203,7 +203,34 @@ was reorganized into this layout.
 Phases 0–5 complete: the whole backend (no-AI core + AI features + offline fallbacks)
 works and is tested. Phase 6A complete: web foundation. Phase 6B complete: the full
 student web interface. Phase 6C complete: the Club Admin interface. Phase 6D complete:
-the System Admin interface (dashboard, pending-events approval, all events, user
-management, club overview, statistics) — **all three roles now have functional web
-interfaces**, 376 offline checks passing. Phase 7 (visual theme, video, submission
-package) remains.
+the System Admin interface. **Phase 6E complete (8 Dec 2026): System Admin module
+v2** — eight redesigned pages in `frontend/admin/` (dashboard, event approvals,
+all events, user management, club management, admin profile, system audit log,
+settings) with the v2 moderation rules (club events publish directly and cannot
+be rejected; student events require approval with a reason; revoke/soft-delete),
+persistent audit log + CSV export, admin notifications, account
+suspension/reactivation and admin-assisted password resets, per-admin settings
+(EN/BM, light/dark, reduce motion) persisted in text files — 376+ offline checks
+passing (see [docs/PHASE_6E_REPORT.md](docs/PHASE_6E_REPORT.md)).
+**Student Account v3 complete (9 Dec 2026):** the eleven
+`design-reference/Student-account-layout-v3` layouts are live at the existing
+`/student/*.html` URLs — floating nav bar with scroll expansion, animated
+ambient gradient / classic solid backgrounds, full glassmorphism dark and
+light themes, grid+list Explore, animated seat bars, calendar date-pop,
+Ask EVA, notifications, profile, settings and event requests, all on real
+backend data with a new per-account background preference persisted in
+users.txt (see
+[docs/STUDENT_V3_INTEGRATION_REPORT.md](docs/STUDENT_V3_INTEGRATION_REPORT.md)).
+Phase 7 (visual theme, video, submission package) remains.
+
+## Using the System Admin module
+
+Sign in as `A001 / admin123`. You land on the System Admin dashboard
+(`/admin/dashboard.html`). Moderation: approve/reject pending **student**
+event requests (rejection needs a reason); revoke or soft-delete published
+events; inspect registration lists. Manage users (create, suspend,
+reactivate, temporary password reset — the user must change the password at
+next login), clubs (create/rename/assign admin) and your own profile.
+The System Audit Log page shows every administrative action and exports a
+CSV of the filtered entries. Settings persist per administrator across
+restarts. Audit data lives in `data/audit_logs.txt`.

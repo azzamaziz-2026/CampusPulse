@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CampusPulse — Admin Profile</title>
+    <link rel="stylesheet" href="/css/fonts.css">
+    <link rel="stylesheet" href="/css/admin.css">
+    <link rel="icon" href="/assets/icons/favicon.svg" type="image/svg+xml">
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased" data-page="profile">
+<div id="app">
+    <main class="flex-1 p-gutter-lg sm:p-page-pad flex flex-col gap-gutter-xl max-w-4xl w-full mx-auto">
+
+        <!-- Profile card -->
+        <section aria-label="Admin profile" class="rounded-xl bg-light-surface-card border border-light-outline-variant p-card-pad shadow-card flex flex-col sm:flex-row items-start gap-gutter-xl">
+            <div class="flex flex-col items-center gap-gutter-md">
+                <span id="profile-avatar" class="w-20 h-20 rounded-full bg-navy-brand text-on-navy inline-flex items-center justify-center font-headline text-headline-lg"></span>
+                <span class="badge badge-role-system">System Admin</span>
+            </div>
+            <div class="flex-1 flex flex-col gap-gutter-md min-w-0">
+                <div class="flex flex-col gap-gutter-xs">
+                    <h2 id="profile-name" class="font-headline text-headline-md text-light-on-surface"></h2>
+                    <p id="profile-role" class="font-body text-body-sm text-light-on-surface-variant"></p>
+                </div>
+                <dl class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md font-body text-body-sm" id="profile-fields"></dl>
+                <div class="flex flex-wrap gap-gutter-sm">
+                    <button type="button" id="edit-profile-btn" class="rounded-lg border border-light-outline-variant bg-light-surface-card px-4 py-2 font-label text-label-sm text-light-on-surface hover:bg-light-surface transition-colors">Edit Profile</button>
+                    <button type="button" id="change-password-btn" class="rounded-lg bg-navy-brand text-on-navy px-4 py-2 font-label text-label-sm hover:bg-navy-hover transition-colors">Change Password</button>
+                </div>
+            </div>
+        </section>
+    </main>
+</div>
+
+<script src="/js/api.js"></script>
+<script src="/js/admin.js"></script>
+<script src="/js/admin-profile.js"></script>
+</body>
+</html>

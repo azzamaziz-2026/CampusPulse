@@ -16,7 +16,7 @@ questions about events. Track 2 (Campus Life & Student Services), Universiti Mal
 |---|---|
 | Language | Java 25 (backend only) |
 | IDE | Visual Studio Code |
-| Frontend | **Not decided yet.** The backend must stay frontend-independent until it is chosen. |
+| Frontend | **HTML5 + CSS3 + vanilla JavaScript** served by the Java web server (decided 3 Dec 2026; no frameworks). The backend stays frontend-independent. |
 | AI provider | ILMU (HTTP API, https://api.ilmu.ai/v1, OpenAI-compatible) |
 | Data storage | Plain Java arrays with counters + text files (.txt) |
 | Telegram integration | Optional bonus only — never blocks the core project |

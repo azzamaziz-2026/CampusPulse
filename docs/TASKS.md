@@ -202,6 +202,41 @@ the student scope is complete).
 - [x] Tests: `Phase6DTest` **32/32** (isolated data; includes the full 22-step cross-role lifecycle + restart persistence); total offline **376/376**; browser-verified the whole lifecycle live (create→pending→approve→visible→register→calendar→seats→club-sees→restart) plus rejection scenario, users/clubs/stats pages
 - [x] User data impact: only demo data evolved (lifecycle event added + approved, AI Workshop rejected — resubmittable via Edit)
 
+## Phase 6E — System Admin module v2 (COMPLETE, 8 Dec 2026)
+
+Replaced the Phase 6D System Admin screens with the eight SystemAdmin-v2 reference
+designs and implemented their full functionality. Moderation rules follow the v2
+brief and override older docs: **official club events publish immediately and can
+never be rejected; only individual student events require approval.**
+
+### Backend (Java, plain arrays + counters only)
+- [x] Event lifecycle: new `REVOKED` / `DELETED` statuses; `Event.moderationReason` / `moderatedBy` fields (events.txt fields 22-23, backwards compatible); `EventManager.approveStudentEvent` / `rejectStudentEvent` (student-event + PENDING-only + reason guards) / `revokeEvent` / `softDeleteEvent`; pending queue now `getPendingStudentEvents()` (club events excluded)
+- [x] Account security: `User.suspended` / `suspensionReason` / `suspendedOn` / `mustChangePassword` flags (users.txt optional columns, old lines keep working); login refuses suspended accounts; mandatory password-change gate in `handleApi` (403 `PASSWORD_CHANGE_REQUIRED`); `UserManager.adminCreateUser` / `suspendUser` (self + last-admin guards) / `reactivateUser` / `resetPassword`
+- [x] Audit log: `AuditLog` model + `AuditLogManager` (plain array, 5000 cap, atomic temp-file writes) persisted to `data/audit_logs.txt`; entries recorded in Java for every moderation/admin action; CSV export with quoting + formula-injection guard; **never** stores passwords
+- [x] Admin notifications: persisted via existing NoticeArchive (`admin:{id}` owner key); unread counts, mark-read/mark-all-read; preferences control submission alerts / 48h pending reminders / new-user notices
+- [x] Admin settings: `AdminPreferences` (language, theme, reduce motion, notification prefs, department, bio) persisted as extra SYS users.txt fields; `SystemAdmin` now carries preferences
+- [x] New endpoints (all SYSTEM_ADMIN-gated + CSRF-protected): `PUT /api/admin/events/{id}` with reason + REVOKED/DELETED, `GET /api/admin/events/{id}/registrations`, `POST /api/admin/users/create`, `PUT /api/admin/users/{id}/suspend|reactivate|reset-password`, `POST /api/admin/clubs/create`, `GET /api/admin/audit` (search/category/pagination), `GET /api/admin/audit/export`, `GET/PUT /api/admin/account`, `GET/PUT /api/admin/notifications`, `PUT /api/admin/password`; dashboard extended with suspended/revoked/deleted counts, recent audit activity and 6-month registration chart buckets (computed in Java)
+
+### Frontend (frontend/admin/, 8 pages + shared shell)
+- [x] Shared shell `frontend/js/admin.js`: sidebar + topbar + notification panel + profile pill rendered from the real session; route guard (401/FORBIDDEN → login); light/dark theme; EN/Bahasa Malaysia i18n; toasts; XSS-safe (textContent only)
+- [x] Styles `frontend/css/admin-tailwind.css` + `admin.css`: token utilities compiled from the reference palette (no CDN — offline-safe for the demo), dark mode, toggle switches, pills, badges, modals, chart
+- [x] Dashboard: 4 KPI cards, pending approvals table with inline reject, 6-month registration bar chart, recent activity from the audit log
+- [x] Event Approvals: pending/approved/rejected tabs with live counts, search + category/type filters, review modal, approve confirm + reject reason dialogs (blank reason blocked client- and server-side)
+- [x] All Events: 8 status tabs (incl. Revoked/Deleted), creator filter, per-status action matrix, registrations modal (student, ID, reg ID, date, status, team), revoke/delete with required reasons
+- [x] User Management: create-account modal (role-dependent validation), profile viewer, suspend/reactivate with guards, temporary password reset (never logged)
+- [x] Club Management: clubs table with real stats, Most Active Clubs ranking, create club (first admin account), edit (rename propagates through admins/events/registrations), assign admin
+- [x] Admin Profile: real record, edit modal (name/email/department/bio), change password
+- [x] System Audit Log: server-side pagination + filters, inspect modal (read-only), CSV export matching current filters
+- [x] Settings: language/theme pills, 3 notification toggles, reduce motion (CSS + JS), edit profile + change password links, sign-out
+- [x] Routing: SYSTEM_ADMIN users are sent to `/admin/dashboard.html` after login (app.js)
+
+### Verification
+- [x] `Phase6DTest` updated to the v2 rules (student events in queue; club event never queues; rejection needs a reason): **32/32**
+- [x] Full regression: Phase3 47/47, Phase4 38/38, Phase6A 37/37, Phase6B 53/53, Phase6C 51/51, Phase6D 32/32, Phase7 24/24, Phase8 26/26, 5C 42/42, 5D 51/51 (Phase5_5 has 1 pre-existing failure, identical on the baseline commit)
+- [x] Live API rule checks (Java test client): club-event rejection refused (409), blank reasons refused, suspended login refused (401), last-admin/self-suspend refused, must-change-password flag set on temp login, no passwords in audit/CSV, CSV export + filter export correct
+- [x] Browser-verified live: all 8 pages render with real data, reject flow end-to-end, dark mode + BM translation, settings persisted across server restart (in-file, not localStorage)
+- [x] Data preserved: original data/*.txt untouched (test runs used restored files)
+
 ## Phase 7 — Polish and submission preparation (next)
 - [ ] Final visual theme (deferred decision: after all functionality)
 - [ ] Video recording, report template, submission package (see Phase 9 list)
@@ -282,6 +317,16 @@ the student scope is complete).
 
 - [x] Apply the four Stage 1 references and connect the searchable faculty and programme controls to the existing UM catalogue and validation flow.
 - [x] Verify keyboard navigation, manual entry, clear and dismissal controls, viewport fit, and persistence.
+
+### Student Account v3 (9 Dec 2026) — see docs/STUDENT_V3_INTEGRATION_REPORT.md
+
+- [x] Replace the ten Student V2 pages with the eleven V3 reference layouts (explore grid + list are one page with two view modes) at the existing URLs; onboarding untouched.
+- [x] Implement the shared V3 shell: floating rounded nav bar with 380 ms scroll expansion, animated ambient mist backdrop (4 drift keyframes), glassmorphism card treatment, breadcrumbs, quick-guide popovers, profile dropdown with domino animation, unread badge.
+- [x] Implement every reference animation: entrance headline/card, domino, mist drift 6.5/8/9/7.5 s, cp-bar-grow + shimmer seat bars, event-date-pop with 75 ms stagger, carousel scale/opacity, explore hover dimming, typing dots; all disabled under prefers-reduced-motion.
+- [x] Add the per-account Ambient Gradient / Classic Solid background preference (StudentPreferences `backgroundMode`, users.txt optional trailing column, validated in Java, backward compatible; header popover + Settings row).
+- [x] Rebuild Inter/Playfair local subsets (old files lacked Basic Latin glyphs) and verify all Material Symbols ligatures locally; zero runtime CDN requests.
+- [x] Wire every control to the existing APIs through js/api.js: feed filters/sort/search with stale-response guard, free/paid/competition registration dialogs on real backend rules, cancellation, calendar (month nav, agenda, reminders, ICS export, highlight button), Ask EVA (ILMU + fallback + recommendation cards), notifications actions, profile editing + interests, settings persistence, event requests; all rendering textContent-only (XSS-safe).
+- [x] Tests: new Phase9V3Test 15/15 (backgroundMode JSON/validation/persistence/restart/back-compat/role isolation); full regression P3 47, P4 38, P5.5 25, 6A 37, 6B 53, 6C 51, 6D 32, P7 24, P8 26 — all PASS; live browser verification of all pages, four appearance combinations, registration + cancellation + request-approval flows, BM translation, responsive 390/1280 px, zero console errors; Club Admin + System Admin regression verified.
 
 ### Club Admin v1
 

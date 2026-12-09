@@ -340,6 +340,11 @@
             + (route.startsWith("/edit-event/") ? "?id=" + encodeURIComponent(route.slice(12)) : ""));
     }
 
+    function openAdminPage() {
+        // System Admin module v2: dedicated /admin/*.html pages
+        location.replace("/admin/dashboard.html");
+    }
+
     /** Landing page per role (from the backend-confirmed role). */
     function homePathFor(role) {
         if (role === "CLUB_ADMIN") {
@@ -384,6 +389,10 @@
                 }
                 if (user.role === "CLUB_ADMIN") {
                     openClubPage();
+                    return;
+                }
+                if (user.role === "SYSTEM_ADMIN") {
+                    openAdminPage();
                     return;
                 }
                 document.body.classList.remove("login-dark");
@@ -620,6 +629,10 @@
         }
         if (currentUser && currentUser.role === "CLUB_ADMIN") {
             openClubPage();
+            return;
+        }
+        if (currentUser && currentUser.role === "SYSTEM_ADMIN") {
+            openAdminPage();
             return;
         }
         if (currentUser) {

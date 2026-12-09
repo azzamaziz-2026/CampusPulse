@@ -15,6 +15,14 @@ public abstract class User {
     private String name;      // full name
     private String password;  // login password (plain text per the project plan)
     private String email;     // e.g. user@siswa.um.edu.my ("" when not set)
+    // ---- System Admin module v2 account security flags ----
+    // suspended accounts cannot log in or continue any operation
+    private boolean suspended = false;
+    private String suspensionReason = "";
+    private String suspendedOn = "";
+    // set by an admin password reset: the user MUST pick a new
+    // password at the next login before using normal features
+    private boolean mustChangePassword = false;
 
     public User(String id, String name, String password) {
         this(id, name, password, "");
@@ -61,6 +69,29 @@ public abstract class User {
 
     public void setEmail(String email) {
         this.email = email == null ? "" : email.trim().toLowerCase();
+    }
+
+    // ----- account security (System Admin module v2) -----
+
+    public boolean isSuspended() { return suspended; }
+    public String getSuspensionReason() { return suspensionReason; }
+    public String getSuspendedOn() { return suspendedOn; }
+
+    public void suspend(String reason, String date) {
+        this.suspended = true;
+        this.suspensionReason = reason == null ? "" : reason;
+        this.suspendedOn = date == null ? "" : date;
+    }
+
+    public void reactivate() {
+        this.suspended = false;
+        this.suspensionReason = "";
+        this.suspendedOn = "";
+    }
+
+    public boolean mustChangePassword() { return mustChangePassword; }
+    public void setMustChangePassword(boolean value) {
+        this.mustChangePassword = value;
     }
 
     /**

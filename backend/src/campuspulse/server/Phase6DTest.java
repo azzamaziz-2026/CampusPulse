@@ -93,12 +93,12 @@ public class Phase6DTest {
                     decideMissing(base, admin, "ENOPE"));
 
             // ============ 5. rejection ============
-            test("reject pending event works",
+            test("reject pending event works (with reason)",
                     decideWorks(base, admin, "E004", "REJECTED"));
             test("rejected event hidden from students",
                     !visibleToStudents(base, student, "E004"));
-            test("rejection status visible to owning club admin",
-                    statusVisibleToClub(base, club, "E004", "REJECTED"));
+            test("rejection status visible to submitting student",
+                    statusVisibleToClub(base, student2, "E004", "REJECTED"));
             test("invalid status value rejected (400)",
                     invalidStatusRejected(base, admin, "E005"));
             test("approve without CSRF rejected (400)",
@@ -191,18 +191,24 @@ public class Phase6DTest {
                 // E001: approved, has registrations
                 "FREE|E001|Alpha Workshop|PEKOM|" + later + "|20:00|DK1|"
                 + "Workshop|60|" + soon + "|APPROVED|-|coding\r\n"
-                // E003: pending (approval test target)
-                + "FREE|E003|Pending Talk|PEKOM|" + later + "|10:00|DK2|"
-                + "Academic Talk|50|" + soon + "|PENDING|-|waiting\r\n"
-                // E004: pending (rejection test target)
-                + "FREE|E004|Reject Me|PEKOM|" + later + "|12:00|DK3|"
-                + "Club Activity|40|" + soon + "|PENDING|-|no\r\n"
-                // E005: pending (invalid transition tests)
-                + "FREE|E005|Guard Event|PEKOM|" + later + "|14:00|DK4|"
-                + "Volunteering|30|" + soon + "|PENDING|-|guards\r\n"
+                // E003: pending STUDENT request (approval test target).
+                // System Admin module v2: only independent student events
+                // enter the approval queue - club events publish directly.
+                // Fields: ...|Extra|Desc|EndTime|Submitter|Org|Email|Submitted|Revised|Fee|escaped|Pay|Reason|By
+                + "FREE|E003|Pending Talk|INDEPENDENT|" + later + "|10:00|DK2|"
+                + "Academic Talk|50|" + soon + "|PENDING|-|waiting|-|S001|-|-|2026-01-01|-||escaped|-|-|-\r\n"
+                // E004: pending STUDENT request (rejection test target)
+                + "FREE|E004|Reject Me|INDEPENDENT|" + later + "|12:00|DK3|"
+                + "Club Activity|40|" + soon + "|PENDING|-|no|-|S002|-|-|2026-01-01|-||escaped|-|-|-\r\n"
+                // E005: pending STUDENT request (invalid transition tests)
+                + "FREE|E005|Guard Event|INDEPENDENT|" + later + "|14:00|DK4|"
+                + "Volunteering|30|" + soon + "|PENDING|-|guards|-|S001|-|-|2026-01-01|-||escaped|-|-|-\r\n"
                 // E006: ROVERS approved (other club)
                 + "FREE|E006|Rovers Hike|ROVERS|" + later + "|08:00|Trail|"
-                + "Sports|30|" + soon + "|APPROVED|-|hike\r\n");
+                + "Sports|30|" + soon + "|APPROVED|-|hike\r\n"
+                // E007: pending CLUB event - must NOT appear in the queue
+                + "FREE|E007|Club Direct Publish|PEKOM|" + later + "|16:00|DK5|"
+                + "Career|30|" + soon + "|PENDING|-|club event never queues\r\n");
         Files.writeString(dataDir.resolve("registrations.txt"),
                 "R001|S001|E001|" + today + "|1D;-;-;0\r\n"
                 + "R002|S002|E001|" + today + "|NONE;-;-;0\r\n");
@@ -278,8 +284,8 @@ public class Phase6DTest {
                 && r.body().contains("\"students\":2")
                 && r.body().contains("\"clubAdmins\":2")
                 && r.body().contains("\"systemAdmins\":2")
-                && r.body().contains("\"totalEvents\":5")
-                && r.body().contains("\"pendingEvents\":3")
+                && r.body().contains("\"totalEvents\":6")
+                && r.body().contains("\"pendingEvents\":4")
                 && r.body().contains("\"registrations\":2");
     }
 
@@ -288,9 +294,11 @@ public class Phase6DTest {
     private static boolean pendingWorks(String base, String cookie)
             throws Exception {
         HttpResponse<String> r = get(base + "/api/admin/pending", cookie);
+        // student requests appear with their submitter; the pending
+        // CLUB event (E007) must NOT be in the approval queue
         return r.statusCode() == 200 && r.body().contains("E003")
                 && r.body().contains("E004") && r.body().contains("E005")
-                && r.body().contains("PEKOM Admin (C001)");
+                && r.body().contains("Ann Student") && !r.body().contains("E007");
     }
 
     private static boolean pendingOnlyPending(String base, String cookie)
@@ -303,9 +311,12 @@ public class Phase6DTest {
 
     private static boolean decideWorks(String base, String cookie,
             String eventId, String status) throws Exception {
+        // rejections now require a meaningful reason (module v2 rules)
+        String body = "{\"status\":\"" + status + "\""
+                + (status.equals("REJECTED") ? ",\"reason\":\"Test rejection reason\"" : "")
+                + "}";
         HttpResponse<String> r = send("PUT",
-                base + "/api/admin/events/" + eventId,
-                "{\"status\":\"" + status + "\"}", cookie);
+                base + "/api/admin/events/" + eventId, body, cookie);
         return r.statusCode() == 200 && r.body().contains("\"success\":true");
     }
 
@@ -318,11 +329,12 @@ public class Phase6DTest {
     private static boolean duplicateApprovalRejected(String base,
             String cookie, String eventId) throws Exception {
         // E003 is already APPROVED -> deciding again is 409
+        // (module v2 message comes from EventManager.approveStudentEvent)
         HttpResponse<String> r = send("PUT",
                 base + "/api/admin/events/" + eventId,
                 "{\"status\":\"APPROVED\"}", cookie);
         return r.statusCode() == 409
-                && r.body().contains("already APPROVED");
+                && r.body().contains("Only PENDING");
     }
 
     private static boolean decideMissing(String base, String cookie,
@@ -335,7 +347,9 @@ public class Phase6DTest {
 
     private static boolean statusVisibleToClub(String base, String cookie,
             String eventId, String expectedStatus) throws Exception {
-        HttpResponse<String> r = get(base + "/api/club/events", cookie);
+        // E004 is an independent STUDENT request (module v2 rules):
+        // its rejection status is visible to the submitter instead
+        HttpResponse<String> r = get(base + "/api/me/requests", cookie);
         return r.statusCode() == 200 && r.body().contains(eventId)
                 && r.body().contains(expectedStatus);
     }

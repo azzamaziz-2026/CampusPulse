@@ -182,6 +182,125 @@ public class EventManager {
         e.setStatus(status);
     }
 
+    // ----- System Admin moderation (System Admin module v2) -----
+
+    /**
+     * Approves a PENDING individual Student event (BUSINESS_RULES:
+     * official club events publish immediately and are never queued).
+     * Guards: System Admin only, event exists, event is an
+     * independent student request, event is still PENDING.
+     */
+    public void approveStudentEvent(User actingUser, String id)
+            throws UnauthorizedActionException, EventNotFoundException,
+            InvalidEventDataException {
+        requireModerator(actingUser);
+        Event e = requireEvent(id);
+        if (!e.isIndependentRequest()) {
+            throw new InvalidEventDataException(
+                    "Official club events do not require approval");
+        }
+        if (!e.getStatus().equals(Event.STATUS_PENDING)) {
+            throw new InvalidEventDataException(
+                    "Only PENDING events can be approved (status: "
+                    + e.getStatus() + ")");
+        }
+        e.setStatus(Event.STATUS_APPROVED);
+        e.setModeratedBy(actingUser.getId());
+        e.setModerationReason("");
+    }
+
+    /**
+     * Rejects a PENDING individual Student event with a meaningful
+     * reason. Club Admin events can NEVER be rejected - the backend
+     * refuses even when the frontend button is hidden.
+     */
+    public void rejectStudentEvent(User actingUser, String id, String reason)
+            throws UnauthorizedActionException, EventNotFoundException,
+            InvalidEventDataException {
+        requireModerator(actingUser);
+        Event e = requireEvent(id);
+        if (!e.isIndependentRequest()) {
+            throw new InvalidEventDataException(
+                    "Official club events cannot be rejected");
+        }
+        if (!e.getStatus().equals(Event.STATUS_PENDING)) {
+            throw new InvalidEventDataException(
+                    "Only PENDING events can be rejected (status: "
+                    + e.getStatus() + ")");
+        }
+        if (reason == null || reason.trim().isEmpty()) {
+            throw new InvalidEventDataException(
+                    "A rejection reason is required");
+        }
+        e.setStatus(Event.STATUS_REJECTED);
+        e.setModerationReason(reason.trim());
+        e.setModeratedBy(actingUser.getId());
+    }
+
+    /**
+     * Revokes a published event (club or student) so it disappears
+     * from public listings and accepts no new registrations, while
+     * all existing registration records are preserved.
+     */
+    public void revokeEvent(User actingUser, String id, String reason)
+            throws UnauthorizedActionException, EventNotFoundException,
+            InvalidEventDataException {
+        requireModerator(actingUser);
+        Event e = requireEvent(id);
+        if (!e.getStatus().equals(Event.STATUS_APPROVED)) {
+            throw new InvalidEventDataException(
+                    "Only published events can be revoked (status: "
+                    + e.getStatus() + ")");
+        }
+        if (reason == null || reason.trim().isEmpty()) {
+            throw new InvalidEventDataException(
+                    "A revocation reason is required");
+        }
+        e.setStatus(Event.STATUS_REVOKED);
+        e.setModerationReason(reason.trim());
+        e.setModeratedBy(actingUser.getId());
+    }
+
+    /**
+     * Soft-deletes any event. The record and its registration
+     * history stay intact (status DELETED); it just never appears
+     * in active listings again.
+     */
+    public void softDeleteEvent(User actingUser, String id, String reason)
+            throws UnauthorizedActionException, EventNotFoundException,
+            InvalidEventDataException {
+        requireModerator(actingUser);
+        Event e = requireEvent(id);
+        if (e.getStatus().equals(Event.STATUS_DELETED)) {
+            throw new InvalidEventDataException(
+                    "The event is already deleted");
+        }
+        if (reason == null || reason.trim().isEmpty()) {
+            throw new InvalidEventDataException(
+                    "A deletion reason is required");
+        }
+        e.setStatus(Event.STATUS_DELETED);
+        e.setModerationReason(reason.trim());
+        e.setModeratedBy(actingUser.getId());
+    }
+
+    private void requireModerator(User actingUser)
+            throws UnauthorizedActionException {
+        if (!actingUser.canApproveEvents()) {
+            throw new UnauthorizedActionException(
+                    "Only a System Admin can moderate events");
+        }
+    }
+
+    private Event requireEvent(String id) throws EventNotFoundException {
+        Event e = findById(id);
+        if (e == null) {
+            throw new EventNotFoundException("No event with ID " + id);
+        }
+        return e;
+    }
+
+
     // ----- searching and filtering -----
 
     public Event findById(String id) {
@@ -276,6 +395,32 @@ public class EventManager {
     public Event[] getPendingEvents() {
         return filterByStatus(Event.STATUS_PENDING);
     }
+
+    /**
+     * PENDING events submitted by individual Students only - the
+     * System Admin approval queue. Club Admin events publish
+     * immediately and never appear here.
+     */
+    public Event[] getPendingStudentEvents() {
+        int count = 0;
+        for (int i = 0; i < eventCount; i++) {
+            if (events[i].getStatus().equals(Event.STATUS_PENDING)
+                    && events[i].isIndependentRequest()) {
+                count++;
+            }
+        }
+        Event[] result = new Event[count];
+        int pos = 0;
+        for (int i = 0; i < eventCount; i++) {
+            if (events[i].getStatus().equals(Event.STATUS_PENDING)
+                    && events[i].isIndependentRequest()) {
+                result[pos] = events[i];
+                pos++;
+            }
+        }
+        return result;
+    }
+
 
     private Event[] filterByStatus(String status) {
         int count = 0;

@@ -1,245 +1,42 @@
-<!DOCTYPE html>
-<html lang="en"><head>
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
 <meta charset="utf-8"/>
-<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
 <title>CampusPulse — Submit Event Request</title>
-
-
-
-
 <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
-<link href="/css/fonts.css" rel="stylesheet"/><link href="/css/student-v2.css" rel="stylesheet"/><link href="/assets/icons/favicon.svg" rel="icon"/><script defer="True" src="/js/api.js"></script><script defer="True" src="/js/student-v2.js"></script><script defer="True" src="/js/student-events.js"></script><script defer="True" src="/js/student-account.js"></script></head>
+<link href="/css/fonts.css" rel="stylesheet"/>
+<link href="/css/student-v3-tailwind.css" rel="stylesheet"/>
+<link href="/css/student-v3.css" rel="stylesheet"/>
+<link href="/assets/icons/favicon.svg" rel="icon"/>
+<script defer src="/js/api.js"></script>
+<script defer src="/js/student-v3.js"></script>
+<script defer src="/js/student-v3-pages.js"></script>
+<script defer src="/js/student-v3-account.js"></script>
+<script defer src="/js/student-academics.js"></script>
+</head>
 <body class="bg-light-surface text-light-on-surface font-body antialiased" data-page="submit-event-request">
-<div class="min-h-[1024px] w-full flex flex-col lg:flex-row" data-stitch-vh="min-h-[1024px]===min-h-screen" hidden="">
-<!-- Persistent Student Sidebar -->
-<aside class="w-full lg:w-64 shrink-0 min-h-0 lg:min-h-[1024px] bg-navy-brand text-on-navy flex flex-col justify-between p-gutter-xl border-b lg:border-b-0 lg:border-r border-navy-deep" data-stitch-vh="lg:min-h-[1024px]===lg:min-h-screen">
-<div class="flex flex-col gap-gutter-xl">
-<div class="flex flex-col gap-gutter-sm">
-<a class="inline-flex items-center gap-gutter-sm font-headline text-headline-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-accent rounded-sm" href="/student/home.html">
-<span aria-hidden="true" class="material-symbols-outlined text-[22px] text-gold-accent">school</span>
-<span><span class="text-on-navy" data-design-text-token="headline-md">Campus</span><span class="text-gold-accent" data-design-text-token="headline-md">Pulse</span></span>
-</a>
-<div class="pl-8 flex items-center gap-gutter-sm">
-<span class="rounded-full bg-navy-deep text-gold-accent border border-navy-hover px-2.5 py-0.5 font-label text-label-sm" data-design-text-token="label-sm">Student</span>
+<div id="cp-page-root" class="relative min-h-[1024px] w-full flex flex-col overflow-x-clip bg-light-surface">
+  <div class="relative z-10 flex-1 flex flex-col min-w-0">
+    <main class="flex-1 p-gutter-lg sm:p-page-pad flex flex-col gap-gutter-xl  w-full mx-auto">
+      <noscript><p class="p-gutter-md font-body text-body-md">CampusPulse needs JavaScript to display your personalised events.</p></noscript>
+    </main>
+  </div>
 </div>
-</div>
-<nav aria-label="Student navigation" class="flex flex-col gap-gutter-lg">
-<div class="flex flex-col gap-gutter-xs">
-<span class="font-label text-label-sm uppercase tracking-wider text-on-navy-muted px-3" data-design-text-token="label-sm">Main</span>
-<a class="flex items-center gap-gutter-md rounded-lg text-on-navy-muted px-3 py-2.5 font-label text-label-md transition-colors duration-state-change ease-state-change hover:bg-navy-hover hover:text-on-navy" href="/student/home.html">
-<span aria-hidden="true" class="material-symbols-outlined text-[18px]">home</span>
-<span data-design-text-token="label-md">Home</span>
-</a>
-</div>
-<div class="flex flex-col gap-gutter-xs">
-<span class="font-label text-label-sm uppercase tracking-wider text-on-navy-muted px-3" data-design-text-token="label-sm">Events</span>
-<a class="flex items-center gap-gutter-md rounded-lg text-on-navy-muted px-3 py-2.5 font-label text-label-md transition-colors duration-state-change ease-state-change hover:bg-navy-hover hover:text-on-navy" href="/student/explore-events.html">
-<span aria-hidden="true" class="material-symbols-outlined text-[18px]">explore</span>
-<span data-design-text-token="label-md">Explore Events</span>
-</a>
-<a class="flex items-center gap-gutter-md rounded-lg text-on-navy-muted px-3 py-2.5 font-label text-label-md transition-colors duration-state-change ease-state-change hover:bg-navy-hover hover:text-on-navy" href="/student/my-registrations.html">
-<span aria-hidden="true" class="material-symbols-outlined text-[18px]">confirmation_number</span>
-<span data-design-text-token="label-md">My Registrations</span>
-</a>
-<a class="flex items-center gap-gutter-md rounded-lg text-on-navy-muted px-3 py-2.5 font-label text-label-md transition-colors duration-state-change ease-state-change hover:bg-navy-hover hover:text-on-navy" href="/student/my-calendar.html">
-<span aria-hidden="true" class="material-symbols-outlined text-[18px]">calendar_month</span>
-<span data-design-text-token="label-md">My Calendar</span>
-</a>
-<a aria-current="page" class="flex items-center gap-gutter-md rounded-lg bg-navy-hover text-on-navy border-l-4 border-gold-accent px-3 py-2.5 font-label text-label-md" href="/student/submit-event-request.html">
-<span aria-hidden="true" class="material-symbols-outlined text-[18px] text-gold-accent">post_add</span>
-<span data-design-text-token="label-md">Submit Event Request</span>
-</a>
-</div>
-<div class="flex flex-col gap-gutter-xs">
-<span class="font-label text-label-sm uppercase tracking-wider text-on-navy-muted px-3" data-design-text-token="label-sm">Discover</span>
-<a class="flex items-center gap-gutter-md rounded-lg text-on-navy-muted px-3 py-2.5 font-label text-label-md transition-colors duration-state-change ease-state-change hover:bg-navy-hover hover:text-on-navy" href="/student/ask-eva.html">
-<span aria-hidden="true" class="material-symbols-outlined text-[18px]">auto_awesome</span>
-<span data-design-text-token="label-md">Ask EVA</span>
-</a>
-</div>
-<div class="flex flex-col gap-gutter-xs">
-<span class="font-label text-label-sm uppercase tracking-wider text-on-navy-muted px-3" data-design-text-token="label-sm">Account</span>
-<a class="flex items-center justify-between gap-gutter-md rounded-lg text-on-navy-muted px-3 py-2.5 font-label text-label-md transition-colors duration-state-change ease-state-change hover:bg-navy-hover hover:text-on-navy" href="/student/notifications.html">
-<span class="flex items-center gap-gutter-md">
-<span aria-hidden="true" class="material-symbols-outlined text-[18px]">notifications</span>
-<span data-design-text-token="label-md">Notifications</span>
-</span>
-<span class="rounded-full bg-gold-accent text-on-gold px-2 py-0.5 font-label text-label-sm tabular-nums" data-design-text-token="label-sm">3</span>
-</a>
-<a class="flex items-center gap-gutter-md rounded-lg text-on-navy-muted px-3 py-2.5 font-label text-label-md transition-colors duration-state-change ease-state-change hover:bg-navy-hover hover:text-on-navy" href="/student/my-profile.html">
-<span aria-hidden="true" class="material-symbols-outlined text-[18px]">person</span>
-<span data-design-text-token="label-md">My Profile</span>
-</a>
-<a class="flex items-center gap-gutter-md rounded-lg text-on-navy-muted px-3 py-2.5 font-label text-label-md transition-colors duration-state-change ease-state-change hover:bg-navy-hover hover:text-on-navy" href="/student/settings.html">
-<span aria-hidden="true" class="material-symbols-outlined text-[18px]">settings</span>
-<span data-design-text-token="label-md">Settings</span>
-</a>
-</div>
-</nav>
-</div>
-<!-- Bottom Student Profile -->
-<div class="pt-gutter-lg border-t border-navy-hover flex flex-col gap-gutter-md">
-<button class="w-full flex items-center gap-gutter-md rounded-lg text-on-navy-muted px-3 py-2 font-label text-label-md transition-colors duration-state-change ease-state-change hover:bg-navy-hover hover:text-on-navy text-left" type="button">
-<span aria-hidden="true" class="material-symbols-outlined text-[18px]">logout</span>
-<span data-design-text-token="label-md">Log Out</span>
-</button>
-</div>
-</aside>
-<!-- Main Workspace -->
-<div class="flex-1 flex flex-col min-w-0">
-<!-- Top Header -->
-<header class="bg-light-surface-card border-b border-light-outline-variant px-gutter-lg sm:px-page-pad py-gutter-lg flex flex-wrap items-center justify-between gap-gutter-md">
-<div class="flex flex-col gap-gutter-xs">
-<h1 class="font-headline text-headline-lg text-light-on-surface" data-design-text-token="headline-lg">Submit Event Request</h1>
-<p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Propose an independent student-led UM event not affiliated with any club</p>
-</div>
-<div class="flex flex-wrap items-center gap-gutter-md">
-<button aria-label="Toggle dark mode" class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-light-surface-card text-light-on-surface border border-light-outline-variant transition-colors duration-state-change ease-state-change hover:bg-light-surface-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy-brand" id="theme-toggle" type="button">
-<span aria-hidden="true" class="material-symbols-outlined text-[18px]">bedtime</span>
-</button>
-<button aria-label="Notifications" class="relative inline-flex items-center justify-center w-9 h-9 rounded-full bg-light-surface-card text-light-on-surface border border-light-outline-variant hover:bg-light-surface-subtle" type="button"><span aria-hidden="true" class="material-symbols-outlined text-[18px]">notifications</span><span class="w-2 h-2 rounded-full bg-hibiscus-red absolute top-1.5 right-2"></span></button>
-<div class="inline-flex items-center gap-gutter-sm rounded-full bg-light-surface-subtle border border-light-outline-variant pl-3.5 pr-2 py-1.5">
-<span class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Aiman Hakim</span>
-<span class="rounded-full bg-navy-brand text-on-navy px-2.5 py-0.5 font-label text-label-sm" data-design-text-token="label-sm">Student</span>
-</div>
-<button class="inline-flex items-center gap-1.5 rounded-lg bg-light-surface-card text-light-on-surface border border-light-outline-variant px-3.5 py-2 font-label text-label-md transition-colors duration-state-change ease-state-change hover:bg-light-surface-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy-brand" type="button">
-<span aria-hidden="true" class="material-symbols-outlined text-[18px] text-light-on-surface-variant">logout</span>
-<span data-design-text-token="label-md">Logout</span>
-</button>
-</div>
-</header>
-<!-- Main Content -->
-<main class="flex-1 p-gutter-lg sm:p-page-pad max-w-6xl w-full mx-auto grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start">
-<!-- Left Column: Independent Event Proposal Form -->
-<section aria-label="Event request form" class="lg:col-span-7 rounded-xl bg-light-surface-card border border-light-outline-variant p-card-pad shadow-[0_4px_16px_rgba(24,49,120,0.04)] flex flex-col gap-gutter-lg">
-<!-- Info Banner -->
-<div class="rounded-lg bg-light-surface-subtle border border-light-outline-variant p-gutter-md flex items-start gap-gutter-md">
-<span aria-hidden="true" class="material-symbols-outlined text-[20px] text-navy-brand shrink-0 mt-0.5">info</span>
-<div class="flex flex-col gap-gutter-xs">
-<span class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Independent Student Event</span>
-<p class="font-body text-body-sm text-light-on-surface-variant text-pretty" data-design-text-token="body-sm">Not part of a registered club? Submit your proposal here for System Admin review before it appears on the UM Event Feed.</p>
-</div>
-</div>
-<form class="flex flex-col gap-gutter-md" id="request-form">
-<label class="flex flex-col gap-gutter-xs w-full">
-<span class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Event Title</span>
-<input class="w-full rounded-lg border border-light-outline-variant bg-light-surface-card px-3.5 py-2.5 font-body text-body-md text-light-on-surface placeholder:text-light-outline focus:border-navy-brand focus:ring-2 focus:ring-gold-accent/30 focus:outline-none" id="event-title-input" placeholder="e.g. UM Indie Study Jam &amp; Peer Coding Night" type="text"/>
-</label>
-<div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
-<label class="flex flex-col gap-gutter-xs w-full">
-<span class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Category</span>
-<select class="w-full rounded-lg border border-light-outline-variant bg-light-surface-card px-3.5 py-2.5 font-body text-body-md text-light-on-surface focus:border-navy-brand focus:ring-2 focus:ring-gold-accent/30 focus:outline-none">
-<option>Academic Talk</option>
-<option selected="">Workshop</option>
-<option>Competition</option>
-<option>Sports</option>
-<option>Community / Social</option>
-<option>Career</option>
-</select>
-</label>
-<label class="flex flex-col gap-gutter-xs w-full">
-<span class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Expected Attendance</span>
-<input class="w-full rounded-lg border border-light-outline-variant bg-light-surface-card px-3.5 py-2.5 font-body text-body-md text-light-on-surface placeholder:text-light-outline focus:border-navy-brand focus:ring-2 focus:ring-gold-accent/30 focus:outline-none tabular-nums" max="500" min="5" placeholder="e.g. 40" type="number"/>
-</label>
-</div>
-<div class="grid grid-cols-1 sm:grid-cols-3 gap-gutter-md">
-<label class="flex flex-col gap-gutter-xs w-full">
-<span class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Date</span>
-<input class="w-full rounded-lg border border-light-outline-variant bg-light-surface-card px-3.5 py-2.5 font-body text-body-md text-light-on-surface focus:border-navy-brand focus:ring-2 focus:ring-gold-accent/30 focus:outline-none tabular-nums" type="date" value="2026-12-22"/>
-</label>
-<label class="flex flex-col gap-gutter-xs w-full">
-<span class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Start Time</span>
-<input class="w-full rounded-lg border border-light-outline-variant bg-light-surface-card px-3.5 py-2.5 font-body text-body-md text-light-on-surface focus:border-navy-brand focus:ring-2 focus:ring-gold-accent/30 focus:outline-none tabular-nums" type="time" value="19:30"/>
-</label>
-<label class="flex flex-col gap-gutter-xs w-full">
-<span class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">End Time</span>
-<input class="w-full rounded-lg border border-light-outline-variant bg-light-surface-card px-3.5 py-2.5 font-body text-body-md text-light-on-surface focus:border-navy-brand focus:ring-2 focus:ring-gold-accent/30 focus:outline-none tabular-nums" type="time" value="21:30"/>
-</label>
-</div>
-<label class="flex flex-col gap-gutter-xs w-full">
-<span class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Proposed Venue</span>
-<input class="w-full rounded-lg border border-light-outline-variant bg-light-surface-card px-3.5 py-2.5 font-body text-body-md text-light-on-surface placeholder:text-light-outline focus:border-navy-brand focus:ring-2 focus:ring-gold-accent/30 focus:outline-none" placeholder="e.g. Perdanasiswa Courtyard or DK2, FCSIT" type="text"/>
-</label>
-<div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
-<label class="flex flex-col gap-gutter-xs w-full">
-<span class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Lead Organizer</span>
-<input class="w-full rounded-lg border border-light-outline-variant bg-light-surface-card px-3.5 py-2.5 font-body text-body-md text-light-on-surface focus:border-navy-brand focus:ring-2 focus:ring-gold-accent/30 focus:outline-none" type="text" value="Aiman Hakim"/>
-</label>
-<label class="flex flex-col gap-gutter-xs w-full">
-<span class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">UM Contact Email</span>
-<input class="w-full rounded-lg border border-light-outline-variant bg-light-surface-card px-3.5 py-2.5 font-body text-body-md text-light-on-surface focus:border-navy-brand focus:ring-2 focus:ring-gold-accent/30 focus:outline-none" type="email" value="aiman@siswa.um.edu.my"/>
-</label>
-</div>
-<label class="flex flex-col gap-gutter-xs w-full">
-<span class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Event Description &amp; Purpose</span>
-<textarea class="w-full rounded-lg border border-light-outline-variant bg-light-surface-card px-3.5 py-2.5 font-body text-body-md text-light-on-surface placeholder:text-light-outline focus:border-navy-brand focus:ring-2 focus:ring-gold-accent/30 focus:outline-none" placeholder="Briefly describe what students will do, who can join, and why this event benefits the UM community." rows="3"></textarea>
-</label>
-<div class="hidden rounded-lg bg-success-bg border border-success-green/30 p-gutter-md flex items-center gap-gutter-sm text-success-green" id="submit-confirmation">
-<span aria-hidden="true" class="material-symbols-outlined text-[18px]">check_circle</span>
-<span class="font-body text-body-sm" data-design-text-token="body-sm">Your event request has been sent to System Admin for review.</span>
-</div>
-<div class="flex flex-wrap items-center justify-end gap-gutter-md pt-gutter-xs">
-<button class="rounded-lg border border-light-outline-variant bg-light-surface-card text-light-on-surface px-4 py-2.5 font-label text-label-md hover:bg-light-surface-subtle transition-colors duration-state-change ease-state-change" type="reset">
-<span data-design-text-token="label-md">Clear Form</span>
-</button>
-<button class="inline-flex items-center gap-2 rounded-lg bg-gold-accent text-on-gold px-5 py-2.5 font-label text-label-lg hover:bg-gold-hover transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy-brand" id="submit-btn" type="submit">
-<span aria-hidden="true" class="material-symbols-outlined text-[18px]">send</span>
-<span data-design-text-token="label-lg">Submit Event Request</span>
-</button>
-</div>
-</form>
-</section>
-<!-- Right Column: My Submitted Requests + Review Guidelines -->
-<aside class="lg:col-span-5 flex flex-col gap-gutter-lg">
-<!-- My Submitted Requests -->
-<section aria-label="My submitted requests" class="rounded-xl bg-light-surface-card border border-light-outline-variant p-card-pad shadow-[0_4px_16px_rgba(24,49,120,0.04)] flex flex-col gap-gutter-lg">
-<div class="flex items-center justify-between gap-gutter-md pb-gutter-md border-b border-light-outline-variant">
-<div class="flex flex-col gap-gutter-xs">
-<h2 class="font-headline text-headline-md text-light-on-surface" data-design-text-token="headline-md">My Requests</h2>
-<p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Track independent proposals you submitted</p>
-</div>
-<span class="rounded-full bg-light-surface-subtle text-navy-brand px-2.5 py-1 font-label text-label-sm tabular-nums shrink-0" data-design-text-token="label-sm">2 total</span>
-</div>
-<div class="flex flex-col gap-gutter-md">
-<article class="rounded-lg border border-light-outline-variant bg-light-surface-card p-gutter-md flex flex-col gap-gutter-sm">
-<div class="flex items-center justify-between gap-gutter-sm">
-<span class="rounded-full bg-gold-soft text-on-gold px-2.5 py-0.5 font-label text-label-sm" data-design-text-token="label-sm">Pending Review</span>
-<span class="font-label text-label-sm text-light-on-surface-variant tabular-nums" data-design-text-token="label-sm">Dec 2, 2026</span>
-</div>
-<h3 class="font-label text-title-md text-light-on-surface" data-design-text-token="title-md">Varsity Lake Clean-Up Drive</h3>
-<p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Community · Dec 19 · 8:30 AM</p>
-</article>
-<article class="rounded-lg border border-light-outline-variant bg-light-surface-card p-gutter-md flex flex-col gap-gutter-sm">
-<div class="flex items-center justify-between gap-gutter-sm">
-<span class="rounded-full bg-success-bg text-success-green px-2.5 py-0.5 font-label text-label-sm" data-design-text-token="label-sm">Approved</span>
-<span class="font-label text-label-sm text-light-on-surface-variant tabular-nums" data-design-text-token="label-sm">Nov 24, 2026</span>
-</div>
-<h3 class="font-label text-title-md text-light-on-surface" data-design-text-token="title-md">FCSIT Peer Study Marathon</h3>
-<p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Workshop · Dec 14 · 4:00 PM</p>
-</article>
-</div>
-</section>
-<!-- Review Guidelines -->
-<section aria-label="Submission guidelines" class="rounded-xl bg-light-surface-card border border-light-outline-variant p-card-pad shadow-[0_4px_16px_rgba(24,49,120,0.04)] flex flex-col gap-gutter-md">
-<h2 class="font-headline text-headline-md text-light-on-surface" data-design-text-token="headline-md">Approval Guidelines</h2>
-<ul class="flex flex-col gap-gutter-sm">
-<li class="flex items-start gap-gutter-sm">
-<span aria-hidden="true" class="material-symbols-outlined text-[18px] text-navy-brand shrink-0 mt-0.5">check_circle</span>
-<span class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Events must be open to Universiti Malaya students and hosted safely on or near campus.</span>
-</li>
-<li class="flex items-start gap-gutter-sm">
-<span aria-hidden="true" class="material-symbols-outlined text-[18px] text-navy-brand shrink-0 mt-0.5">check_circle</span>
-<span class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Commercial promotions or external paid ticket sales are not eligible.</span>
-</li>
-<li class="flex items-start gap-gutter-sm">
-<span aria-hidden="true" class="material-symbols-outlined text-[18px] text-navy-brand shrink-0 mt-0.5">schedule</span>
-<span class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">System Admins typically review independent requests within 2–3 working days.</span>
-</li>
-</ul>
-</section>
-</aside>
-</main>
-</div>
-</div>
-
-</body></html>
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+    StudentV3.boot({
+    breadcrumb: "Submit Request",
+    guide: {
+        title: "Submit Event Request",
+        intro: "Propose a student-led event or community activity for review by CampusPulse admins.",
+        tips: [
+            "Fill in the event title, proposed date, venue, and expected pax.",
+            "Track approval status of your past requests on the right."
+        ]
+    }
+});
+});
+</script>
+</body>
+</html>

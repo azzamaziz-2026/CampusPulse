@@ -22,6 +22,7 @@ import campuspulse.model.PaidEvent;
 import campuspulse.model.Registration;
 import campuspulse.model.Student;
 import campuspulse.model.ClubAdmin;
+import campuspulse.model.AdminPreferences;
 import campuspulse.model.ClubPreferences;
 import campuspulse.model.StudentPreferences;
 import campuspulse.model.User;
@@ -93,11 +94,13 @@ public class ApiRouter {
     private final FileManager fileManager;
     private final NoticeArchive noticeArchive;
     private final SessionManager sessionManager;
+    private final campuspulse.manager.AuditLogManager auditLogManager;
     private final AIAssistant aiAssistant;
 
     public ApiRouter(CampusPulseServer server, UserManager userManager,
             EventManager eventManager, RegistrationManager registrationManager,
             FileManager fileManager, SessionManager sessionManager,
+            campuspulse.manager.AuditLogManager auditLogManager,
             AIAssistant aiAssistant) {
         this.server = server;
         this.userManager = userManager;
@@ -106,6 +109,7 @@ public class ApiRouter {
         this.fileManager = fileManager;
         this.noticeArchive = new NoticeArchive(fileManager.noticeFile());
         this.sessionManager = sessionManager;
+        this.auditLogManager = auditLogManager;
         this.aiAssistant = aiAssistant;
     }
 
@@ -115,6 +119,24 @@ public class ApiRouter {
         String method = exchange.getRequestMethod();
 
         try {
+            // ---- System Admin module v2: mandatory password change ----
+            // Accounts using an admin-assigned temporary password must
+            // pick a new one before using any normal feature. Only the
+            // endpoints needed to see the profile and set a new password
+            // stay available.
+            User pending = sessionManager.getUser(getSessionToken(exchange));
+            if (pending != null && pending.mustChangePassword()
+                    && !path.startsWith("/api/auth/")
+                    && !path.equals("/api/me/student-account")
+                    && !path.equals("/api/admin/account")
+                    && !path.equals("/api/admin/password")
+                    && !path.equals("/api/health")) {
+                CampusPulseServer.sendJson(exchange, 403, JsonUtil.error(
+                        "PASSWORD_CHANGE_REQUIRED",
+                        "Please choose a new password before continuing"));
+                return;
+            }
+
             // ---- Phase 6A endpoints ----
             if (path.equals("/api/health")) {
                 handleHealth(exchange, method);
@@ -200,7 +222,7 @@ public class ApiRouter {
             } else if (path.equals("/api/ai/categorise")) {
                 runOnAiThread(exchange, path, method);
 
-            // ---- Phase 6D: System Admin ----
+            // ---- Phase 6D / System Admin module v2 ----
             } else if (path.equals("/api/admin/dashboard")) {
                 handleAdminDashboard(exchange, method);
             } else if (path.equals("/api/admin/pending")) {
@@ -209,19 +231,46 @@ public class ApiRouter {
                 handleAdminEvents(exchange, method);
             } else if (path.startsWith("/api/admin/events/")
                     && path.length() > "/api/admin/events/".length()) {
-                handleAdminEventItem(exchange, method,
-                        path.substring("/api/admin/events/".length()));
+                String sub = path.substring("/api/admin/events/".length());
+                if (sub.endsWith("/registrations")) {
+                    handleAdminEventRegistrations(exchange, method,
+                            sub.substring(0, sub.length() - "/registrations".length()));
+                } else {
+                    handleAdminEventItem(exchange, method, sub);
+                }
             } else if (path.equals("/api/admin/users")) {
                 handleAdminUsers(exchange, method);
             } else if (path.startsWith("/api/admin/users/")
                     && path.length() > "/api/admin/users/".length()) {
-                handleAdminUserDelete(exchange, method,
-                        path.substring("/api/admin/users/".length()));
+                String sub = path.substring("/api/admin/users/".length());
+                if (sub.endsWith("/suspend")) {
+                    handleAdminUserSuspend(exchange, method,
+                            sub.substring(0, sub.length() - "/suspend".length()));
+                } else if (sub.endsWith("/reactivate")) {
+                    handleAdminUserReactivate(exchange, method,
+                            sub.substring(0, sub.length() - "/reactivate".length()));
+                } else if (sub.endsWith("/reset-password")) {
+                    handleAdminUserResetPassword(exchange, method,
+                            sub.substring(0, sub.length() - "/reset-password".length()));
+                } else if (sub.equals("create")) {
+                    handleAdminUserCreate(exchange, method);
+                } else {
+                    handleAdminUserDelete(exchange, method, sub);
+                }
             } else if (path.equals("/api/admin/clubs")) {
                 handleAdminClubs(exchange, method);
+            } else if (path.equals("/api/admin/clubs/create")) {
+                handleAdminClubCreate(exchange, method);
             } else if (path.equals("/api/admin/stats")) {
                 handleAdminStats(exchange, method);
-
+            } else if (path.equals("/api/admin/audit")
+                    || path.equals("/api/admin/audit/export")) {
+                handleAdminAudit(exchange, method, path);
+            } else if (path.equals("/api/admin/account")
+                    || path.equals("/api/admin/notifications")) {
+                handleAdminAccount(exchange, method, path);
+            } else if (path.equals("/api/admin/password")) {
+                handleAdminChangePassword(exchange, method);
             } else {
                 CampusPulseServer.sendJson(exchange, 404, JsonUtil.error(
                         "NOT_FOUND", "Unknown API endpoint: " + path));
@@ -375,8 +424,14 @@ public class ApiRouter {
                 sessionCookie(exchange, token,
                         SessionManager.SESSION_LIFETIME_MINUTES * 60));
 
+        String data = safeProfile(user);
+        if (user.mustChangePassword()) {
+            // the account uses an admin-assigned temporary password:
+            // the user must choose a new one before normal use
+            data = rebuildEntryWith(data, "\"mustChangePassword\":true");
+        }
         CampusPulseServer.sendJson(exchange, 200,
-                JsonUtil.success("Login successful", safeProfile(user)));
+                JsonUtil.success("Login successful", data));
     }
 
     // =================================================================
@@ -1139,7 +1194,7 @@ public class ApiRouter {
         for (int i = 0; i < StudentPreferences.KEYS.length; i++) {
             String value = preferences.get(i);
             json = rebuildEntryWith(json, JsonUtil.quoted(StudentPreferences.KEYS[i]) + ":"
-                    + (i < 6 ? JsonUtil.quoted(value) : value));
+                    + (i == 6 || i == 7 || i == 8 ? value : JsonUtil.quoted(value)));
         }
         return rebuildEntryWith(json,
                 "\"onboardingStatus\":" + JsonUtil.quoted(preferences.getOnboardingStatus())
@@ -1182,7 +1237,10 @@ public class ApiRouter {
         student.getPreferences().update(changes);
         if (name != null) student.setName(name.trim().replace('|', '/'));
         if (interests != null) student.setInterests(interests);
-        if (password != null) student.setPassword(password);
+        if (password != null) {
+            student.setPassword(password);
+            student.setMustChangePassword(false);
+        }
     }
 
     private String studentRegistrationJson(Registration registration) {
@@ -3034,7 +3092,25 @@ public class ApiRouter {
         String[] keys = { "students", "clubAdmins", "systemAdmins", "clubs",
                 "totalEvents", "pendingEvents", "approvedEvents",
                 "rejectedEvents", "upcomingEvents", "pastEvents",
-                "registrations", "recentPending" };
+                "registrations", "recentPending", "revokedEvents",
+                "deletedEvents", "suspendedUsers", "totalUsers" };
+        int suspended = 0;
+        User[] allUsersArr = userManager.getUsers();
+        for (int i = 0; i < userCount; i++) {
+            if (allUsersArr[i].isSuspended()) {
+                suspended++;
+            }
+        }
+        int revoked = 0;
+        int deleted = 0;
+        for (int i = 0; i < eventCount; i++) {
+            String st = allEvents[i].getStatus();
+            if (st.equals(Event.STATUS_REVOKED)) {
+                revoked++;
+            } else if (st.equals(Event.STATUS_DELETED)) {
+                deleted++;
+            }
+        }
         String[] values = {
                 String.valueOf(students), String.valueOf(clubAdmins),
                 String.valueOf(systemAdmins),
@@ -3043,9 +3119,82 @@ public class ApiRouter {
                 String.valueOf(approved), String.valueOf(rejected),
                 String.valueOf(upcoming), String.valueOf(past),
                 String.valueOf(registrationManager.getRegistrationCount()),
-                String.valueOf(pending) };
+                String.valueOf(pending),
+                String.valueOf(revoked), String.valueOf(deleted),
+                String.valueOf(suspended), String.valueOf(userCount) };
+        String data = JsonUtil.object(keys, values);
+        // recent activity: newest audit entries (Java-side selection)
+        campuspulse.model.AuditLog[] recent = auditLogManager
+                .getLogsNewestFirst();
+        int recentCount = Math.min(8, recent.length);
+        String[] rows = new String[recentCount];
+        for (int i = 0; i < recentCount; i++) {
+            rows[i] = auditLogJson(recent[i]);
+        }
+        data = rebuildEntryWith(data, "\"recentActivity\":"
+                + jsonArray(rows) + ",\"registrationChart\":"
+                + registrationChartJson());
         CampusPulseServer.sendJson(exchange, 200, JsonUtil.success(
-                "Admin dashboard loaded", JsonUtil.object(keys, values)));
+                "Admin dashboard loaded", data));
+    }
+
+    /**
+     * Monthly registration buckets for the dashboard chart, computed
+     * in Java. Counts ACTIVE registrations per month over the last 6
+     * months (cancelled registrations excluded).
+     */
+    private String registrationChartJson() {
+        LocalDate today = LocalDate.now();
+        String[] labels = new String[6];
+        int[] counts = new int[6];
+        for (int i = 5; i >= 0; i--) {
+            LocalDate month = today.minusMonths(i);
+            labels[5 - i] = month.getMonthValue() + "-" + month.getYear();
+        }
+        Registration[] all = registrationManager.getRegistrations();
+        int total = registrationManager.getRegistrationCount();
+        for (int r = 0; r < total; r++) {
+            LocalDate d = all[r].getDate();
+            for (int i = 0; i < 6; i++) {
+                String[] parts = labels[i].split("-");
+                if (d.getMonthValue() == Integer.parseInt(parts[0])
+                        && d.getYear() == Integer.parseInt(parts[1])) {
+                    counts[i]++;
+                }
+            }
+        }
+        String[] items = new String[6];
+        for (int i = 0; i < 6; i++) {
+            items[i] = JsonUtil.object(
+                    new String[] { "month", "label", "registrations" },
+                    new String[] { JsonUtil.quoted(labels[i]),
+                            JsonUtil.quoted(monthShortLabel(labels[i])),
+                            String.valueOf(counts[i]) });
+        }
+        return jsonArray(items);
+    }
+
+    /** "12-2026" -> "Dec" (short month label for the chart axis). */
+    private String monthShortLabel(String monthYear) {
+        String[] names = { "Jan", "Feb", "Mar", "Apr", "May", "Jun",
+                "Jul", "Aug", "Sep", "Oct", "Nov", "Dec" };
+        int month = Integer.parseInt(monthYear.split("-")[0]);
+        return names[month - 1];
+    }
+
+    /** Serialises one audit log entry (read-only view). */
+    private String auditLogJson(campuspulse.model.AuditLog l) {
+        String[] keys = { "logId", "timestamp", "actorId", "actorName",
+                "actorRole", "action", "targetType", "targetId",
+                "category", "outcome", "description", "reason" };
+        String[] values = {
+                JsonUtil.quoted(l.getLogId()), JsonUtil.quoted(l.getTimestamp()),
+                JsonUtil.quoted(l.getActorId()), JsonUtil.quoted(l.getActorName()),
+                JsonUtil.quoted(l.getActorRole()), JsonUtil.quoted(l.getAction()),
+                JsonUtil.quoted(l.getTargetType()), JsonUtil.quoted(l.getTargetId()),
+                JsonUtil.quoted(l.getCategory()), JsonUtil.quoted(l.getOutcome()),
+                JsonUtil.quoted(l.getDescription()), JsonUtil.quoted(l.getReason()) };
+        return JsonUtil.object(keys, values);
     }
 
     // =================================================================
@@ -3053,9 +3202,9 @@ public class ApiRouter {
     // =================================================================
 
     /**
-     * The pending-events review queue. Submitter names come from
-     * UserManager by matching the club to a ClubAdmin (the events
-     * store the club, not the submitter - documented).
+     * The pending-events review queue: PENDING individual student
+     * requests only (official club events publish immediately and
+     * never appear here - System Admin module v2 rule).
      */
     private void handleAdminPending(HttpExchange exchange, String method)
             throws IOException {
@@ -3073,7 +3222,7 @@ public class ApiRouter {
             return;
         }
 
-        Event[] pending = eventManager.getPendingEvents();
+        Event[] pending = eventManager.getPendingStudentEvents();
         String[] items = new String[pending.length];
         for (int i = 0; i < pending.length; i++) {
             String submitter;
@@ -3211,10 +3360,13 @@ public class ApiRouter {
     // =================================================================
 
     /**
-     * GET: full event details for review.
-     * PUT with {"status":"APPROVED"} or {"status":"REJECTED"}: the
-     * existing Java approval logic (EventManager.setStatus checks the
-     * System Admin permission; only meaningful transitions allowed).
+     * GET: full event details for review (safe fields + moderation
+     * trail + registration count).
+     * PUT with {"status":"APPROVED"|"REJECTED"|"REVOKED"|"DELETED",
+     * "reason": "..."}: the System Admin moderation rules in
+     * EventManager (approve/reject only pending STUDENT events;
+     * revoke/delete work on published events; club events can
+     * never be rejected - enforced in Java, not just the UI).
      */
     private void handleAdminEventItem(HttpExchange exchange, String method,
             String id) throws IOException, CampusPulseException {
@@ -3246,42 +3398,63 @@ public class ApiRouter {
             String body = CampusPulseServer.readBody(exchange);
             String[][] fields = JsonUtil.parseObject(body);
             String status = JsonUtil.getValue(fields, "status");
+            String reason = JsonUtil.getValue(fields, "reason");
             if (status == null || status.trim().isEmpty()) {
                 throw new InvalidFileFormatException(
-                        "'status' is required (APPROVED or REJECTED)");
+                        "'status' is required (APPROVED, REJECTED, REVOKED or DELETED)");
             }
             String newStatus = status.trim().toUpperCase();
             if (!newStatus.equals(Event.STATUS_APPROVED)
-                    && !newStatus.equals(Event.STATUS_REJECTED)) {
+                    && !newStatus.equals(Event.STATUS_REJECTED)
+                    && !newStatus.equals(Event.STATUS_REVOKED)
+                    && !newStatus.equals(Event.STATUS_DELETED)) {
                 throw new InvalidFileFormatException(
-                        "Status must be APPROVED or REJECTED");
+                        "Status must be APPROVED, REJECTED, REVOKED or DELETED");
             }
-            // guard: only PENDING events can be decided (the existing
-            // lifecycle rule; setStatus itself enforces the permission)
             Event event = eventManager.findById(id);
             if (event == null) {
                 throw new EventNotFoundException("No event with ID " + id);
             }
-            boolean moderateLive = !event.isIndependentRequest() && Event.STATUS_APPROVED.equals(event.getStatus())
-                    && Event.STATUS_REJECTED.equals(newStatus);
-            if (!event.getStatus().equals(Event.STATUS_PENDING) && !moderateLive) {
-                throw new InvalidEventDataException(
-                        "Event " + id + " is already " + event.getStatus()
-                        + " - only PENDING events can be approved or "
-                        + "rejected");
-            }
 
-            // the authoritative permission + status change in Java
-            eventManager.setStatus(user, id, newStatus);
+            // the authoritative moderation rules live in EventManager
+            switch (newStatus) {
+                case Event.STATUS_APPROVED ->
+                    eventManager.approveStudentEvent(user, id);
+                case Event.STATUS_REJECTED ->
+                    eventManager.rejectStudentEvent(user, id, reason);
+                case Event.STATUS_REVOKED ->
+                    eventManager.revokeEvent(user, id, reason);
+                default ->
+                    eventManager.softDeleteEvent(user, id, reason);
+            }
             event.setRevisedOn(java.time.LocalDateTime.now().toString());
             saveAll(exchange);
             recordEventNotices(event);
-            if (event.isIndependentRequest() && userManager.findById(event.getSubmitterId()) instanceof Student student) {
+            if (event.isIndependentRequest()
+                    && userManager.findById(event.getSubmitterId()) instanceof Student student) {
                 studentNotices(student);
             }
+            if (newStatus.equals(Event.STATUS_REVOKED)
+                    || newStatus.equals(Event.STATUS_DELETED)) {
+                notifyRegisteredStudentsOfModeration(event, newStatus, reason);
+            }
+            String auditAction = switch (newStatus) {
+                case Event.STATUS_APPROVED -> "EVENT_APPROVED";
+                case Event.STATUS_REJECTED -> "EVENT_REJECTED";
+                case Event.STATUS_REVOKED -> "EVENT_REVOKED";
+                default -> "EVENT_DELETED";
+            };
+            auditLogManager.record(user, auditAction, "EVENT", event.getId(),
+                    "MODERATION", "SUCCESS",
+                    event.getTitle() + " (" + newStatus + ")",
+                    reason == null ? "" : reason);
 
-            String message = newStatus.equals(Event.STATUS_APPROVED)
-                    ? "Event approved" : "Event rejected";
+            String message = switch (newStatus) {
+                case Event.STATUS_APPROVED -> "Event approved";
+                case Event.STATUS_REJECTED -> "Event rejected";
+                case Event.STATUS_REVOKED -> "Event revoked";
+                default -> "Event deleted";
+            };
             CampusPulseServer.sendJson(exchange, 200, JsonUtil.success(
                     message, null));
             return;
@@ -3289,6 +3462,23 @@ public class ApiRouter {
 
         CampusPulseServer.sendJson(exchange, 405, JsonUtil.error(
                 "METHOD_NOT_ALLOWED", "Use GET or PUT"));
+    }
+
+    /**
+     * Notifies every student registered to a revoked/deleted event
+     * (System Admin module v2 moderation rule). Registrations are
+     * preserved, only a notice is recorded.
+     */
+    private void notifyRegisteredStudentsOfModeration(Event event,
+            String newStatus, String reason) throws IOException {
+        Registration[] history = registrationManager
+                .getHistoryByEvent(event.getId());
+        for (int i = 0; i < history.length; i++) {
+            if (userManager.findById(history[i].getStudentId())
+                    instanceof Student student) {
+                studentNotices(student);
+            }
+        }
     }
 
     // =================================================================
@@ -3350,12 +3540,19 @@ public class ApiRouter {
 
     /** Serialises a user (safe fields only; NEVER the password). */
     private String userJson(User u) {
-        String[] keys = { "id", "name", "role", "roleDescription" };
+        String[] keys = { "id", "name", "role", "roleDescription",
+                "email", "suspended", "suspensionReason", "suspendedOn",
+                "mustChangePassword" };
         String[] values = {
                 JsonUtil.quoted(u.getId()),
                 JsonUtil.quoted(u.getName()),
                 JsonUtil.quoted(u.getRole()),
-                JsonUtil.quoted(u.getRoleDescription()) };
+                JsonUtil.quoted(u.getRoleDescription()),
+                JsonUtil.quoted(u.getEmail()),
+                String.valueOf(u.isSuspended()),
+                JsonUtil.quoted(u.getSuspensionReason()),
+                JsonUtil.quoted(u.getSuspendedOn()),
+                String.valueOf(u.mustChangePassword()) };
         String json = JsonUtil.object(keys, values);
         // role-specific field: club for admins, interests for students
         if (u instanceof campuspulse.model.ClubAdmin) {
@@ -3411,9 +3608,185 @@ public class ApiRouter {
         // existing Java rule: System Admin only (permission inside)
         userManager.deleteUser(user, id.trim());
         saveAll(exchange);
+        auditLogManager.record(user, "USER_DELETED", "USER", id.trim(),
+                "USERS", "SUCCESS",
+                "Account " + id.trim() + " deleted", "");
 
         CampusPulseServer.sendJson(exchange, 200, JsonUtil.success(
                 "User deleted", null));
+    }
+
+    // =================================================================
+    // System Admin module v2: user administration endpoints
+    // =================================================================
+
+    /** POST /api/admin/users/create - Create User Account. */
+    private void handleAdminUserCreate(HttpExchange exchange, String method)
+            throws IOException, CampusPulseException {
+        if (!method.equals("POST")) {
+            CampusPulseServer.sendJson(exchange, 405, JsonUtil.error(
+                    "METHOD_NOT_ALLOWED", "Use POST"));
+            return;
+        }
+        User user = requireUser(exchange);
+        if (user == null) {
+            return;
+        }
+        requireSystemAdmin(exchange, user);
+        requireXhr(exchange);
+        String[][] fields = JsonUtil.parseObject(
+                CampusPulseServer.readBody(exchange));
+        String name = JsonUtil.getValue(fields, "name");
+        String email = JsonUtil.getValue(fields, "email");
+        String password = JsonUtil.getValue(fields, "password");
+        String role = JsonUtil.getValue(fields, "role");
+        String club = JsonUtil.getValue(fields, "club");
+        User created = userManager.adminCreateUser(user, name, email,
+                password, role == null ? "" : role.trim().toUpperCase(),
+                club);
+        saveAll(exchange);
+        auditLogManager.record(user, "USER_CREATED", "USER",
+                created.getId(), "USERS", "SUCCESS",
+                created.getName() + " (" + created.getRole() + ")", "");
+        CampusPulseServer.sendJson(exchange, 200, JsonUtil.success(
+                "Account created", userJson(created)));
+    }
+
+    /** PUT /api/admin/users/{id}/suspend - suspend an account. */
+    private void handleAdminUserSuspend(HttpExchange exchange, String method,
+            String id) throws IOException, CampusPulseException {
+        if (!method.equals("PUT")) {
+            CampusPulseServer.sendJson(exchange, 405, JsonUtil.error(
+                    "METHOD_NOT_ALLOWED", "Use PUT"));
+            return;
+        }
+        User user = requireUser(exchange);
+        if (user == null) {
+            return;
+        }
+        requireSystemAdmin(exchange, user);
+        requireXhr(exchange);
+        String[][] fields = JsonUtil.parseObject(
+                CampusPulseServer.readBody(exchange));
+        String reason = JsonUtil.getValue(fields, "reason");
+        userManager.suspendUser(user, id.trim(), reason);
+        saveAll(exchange);
+        auditLogManager.record(user, "USER_SUSPENDED", "USER", id.trim(),
+                "SECURITY", "SUCCESS",
+                "Account " + id.trim() + " suspended",
+                reason == null ? "" : reason);
+        CampusPulseServer.sendJson(exchange, 200, JsonUtil.success(
+                "Account suspended", null));
+    }
+
+    /** PUT /api/admin/users/{id}/reactivate - restore an account. */
+    private void handleAdminUserReactivate(HttpExchange exchange, String method,
+            String id) throws IOException, CampusPulseException {
+        if (!method.equals("PUT")) {
+            CampusPulseServer.sendJson(exchange, 405, JsonUtil.error(
+                    "METHOD_NOT_ALLOWED", "Use PUT"));
+            return;
+        }
+        User user = requireUser(exchange);
+        if (user == null) {
+            return;
+        }
+        requireSystemAdmin(exchange, user);
+        requireXhr(exchange);
+        userManager.reactivateUser(user, id.trim());
+        saveAll(exchange);
+        auditLogManager.record(user, "USER_REACTIVATED", "USER", id.trim(),
+                "SECURITY", "SUCCESS",
+                "Account " + id.trim() + " reactivated", "");
+        CampusPulseServer.sendJson(exchange, 200, JsonUtil.success(
+                "Account reactivated", null));
+    }
+
+    /**
+     * PUT /api/admin/users/{id}/reset-password - temporary password
+     * reset. The temporary password itself is NEVER logged, put in
+     * notices, or echoed beyond this response.
+     */
+    private void handleAdminUserResetPassword(HttpExchange exchange,
+            String method, String id) throws IOException, CampusPulseException {
+        if (!method.equals("PUT")) {
+            CampusPulseServer.sendJson(exchange, 405, JsonUtil.error(
+                    "METHOD_NOT_ALLOWED", "Use PUT"));
+            return;
+        }
+        User user = requireUser(exchange);
+        if (user == null) {
+            return;
+        }
+        requireSystemAdmin(exchange, user);
+        requireXhr(exchange);
+        String[][] fields = JsonUtil.parseObject(
+                CampusPulseServer.readBody(exchange));
+        String tempPassword = JsonUtil.getValue(fields, "password");
+        String confirm = JsonUtil.getValue(fields, "confirm");
+        if (tempPassword != null && confirm != null
+                && !tempPassword.equals(confirm)) {
+            throw new InvalidEventDataException(
+                    "The temporary passwords do not match");
+        }
+        userManager.resetPassword(user, id.trim(), tempPassword);
+        saveAll(exchange);
+        auditLogManager.record(user, "PASSWORD_RESET", "USER", id.trim(),
+                "SECURITY", "SUCCESS",
+                "Temporary password set for " + id.trim(), "");
+        CampusPulseServer.sendJson(exchange, 200, JsonUtil.success(
+                "Temporary password set - the user must change it at next login",
+                null));
+    }
+
+    /**
+     * GET /api/admin/events/{id}/registrations - the registration
+     * list for one event (System Admin view). Team and payment
+     * details are included; passwords never are.
+     */
+    private void handleAdminEventRegistrations(HttpExchange exchange,
+            String method, String id) throws IOException, CampusPulseException {
+        if (!method.equals("GET")) {
+            CampusPulseServer.sendJson(exchange, 405, JsonUtil.error(
+                    "METHOD_NOT_ALLOWED", "Use GET"));
+            return;
+        }
+        User user = requireUser(exchange);
+        if (user == null) {
+            return;
+        }
+        requireSystemAdmin(exchange, user);
+        Event event = eventManager.findById(id.trim());
+        if (event == null) {
+            throw new EventNotFoundException("No event with ID " + id);
+        }
+        Registration[] active = registrationManager.getByEvent(id.trim());
+        Registration[] history = registrationManager
+                .getHistoryByEvent(id.trim());
+        String[] rows = new String[active.length + history.length];
+        int n = 0;
+        for (int i = 0; i < active.length + history.length; i++) {
+            Registration r = i < active.length ? active[i] : history[i - active.length];
+            String studentName = r.getStudentId();
+            String faculty = "";
+            User u = userManager.findById(r.getStudentId());
+            if (u instanceof Student student) {
+                studentName = student.getName();
+                faculty = student.getPreferences().get(1);
+            }
+            rows[n] = rebuildEntryWith(registrationJson(r, event),
+                    "\"studentName\":" + JsonUtil.quoted(studentName)
+                    + ",\"faculty\":" + JsonUtil.quoted(faculty)
+                    + ",\"paymentRef\":" + JsonUtil.quoted(r.getPaymentRef())
+                    + ",\"teamName\":" + JsonUtil.quoted(r.getTeamName())
+                    + ",\"teamSize\":" + r.getTeamSize()
+                    + ",\"cancelled\":" + String.valueOf(r.getCancelledOn() != null)
+                    + ",\"cancelledOn\":" + JsonUtil.quoted(
+                            r.getCancelledOn() == null ? "" : r.getCancelledOn().toString()));
+            n++;
+        }
+        CampusPulseServer.sendJson(exchange, 200, JsonUtil.success(
+                "Registrations loaded", jsonArray(rows)));
     }
 
     // =================================================================
@@ -3433,8 +3806,19 @@ public class ApiRouter {
         if (user == null || requireSystemAdmin(exchange, user) == null) return;
         if (method.equals("PUT")) {
             requireXhr(exchange);
-            updateClubAssignment(JsonUtil.parseObject(CampusPulseServer.readBody(exchange)));
+            String[][] fields = JsonUtil.parseObject(
+                    CampusPulseServer.readBody(exchange));
+            updateClubAssignment(fields);
             saveAll(exchange);
+            String clubName = JsonUtil.getValue(fields, "name") == null
+                    ? JsonUtil.getValue(fields, "club")
+                    : JsonUtil.getValue(fields, "name");
+            auditLogManager.record(user, "CLUB_EDITED", "CLUB",
+                    clubName == null ? "" : clubName, "CLUBS", "SUCCESS",
+                    "Club " + (clubName == null ? "" : clubName) + " updated", "");
+            CampusPulseServer.sendJson(exchange, 200, JsonUtil.success(
+                    "Club updated", null));
+            return;
         } else if (!method.equals("GET")) {
             CampusPulseServer.sendJson(exchange, 405, JsonUtil.error("METHOD_NOT_ALLOWED", "Use GET or PUT"));
             return;
@@ -3577,6 +3961,64 @@ public class ApiRouter {
         return false;
     }
 
+    /**
+     * POST /api/admin/clubs/create (System Admin module v2).
+     * Creates a club by registering its first Club Admin account
+     * (the existing architecture represents a club through the club
+     * field of ClubAdmins and Events).
+     */
+    private void handleAdminClubCreate(HttpExchange exchange, String method)
+            throws IOException, CampusPulseException {
+        if (!method.equals("POST")) {
+            CampusPulseServer.sendJson(exchange, 405, JsonUtil.error(
+                    "METHOD_NOT_ALLOWED", "Use POST"));
+            return;
+        }
+        User user = requireUser(exchange);
+        if (user == null) {
+            return;
+        }
+        requireSystemAdmin(exchange, user);
+        requireXhr(exchange);
+        String[][] fields = JsonUtil.parseObject(
+                CampusPulseServer.readBody(exchange));
+        String clubName = JsonUtil.getValue(fields, "club");
+        if (clubName == null || clubName.trim().isEmpty()
+                || clubName.trim().length() > 100
+                || clubName.matches("(?s).*[|\r\n].*")) {
+            throw new InvalidEventDataException("Enter a club name of 1-100 characters");
+        }
+        clubName = clubName.trim().replace('|', '/');
+        if (Event.INDEPENDENT.equalsIgnoreCase(clubName)
+                || clubSeen(collectClubNames(), collectClubNames().length, clubName)) {
+            throw new InvalidEventDataException("Enter a unique club name");
+        }
+        String adminName = JsonUtil.getValue(fields, "adminName");
+        String adminEmail = JsonUtil.getValue(fields, "adminEmail");
+        String adminPassword = JsonUtil.getValue(fields, "adminPassword");
+        if (adminName == null || adminName.trim().isEmpty()) {
+            throw new InvalidEventDataException(
+                    "Enter the name of the first club admin");
+        }
+        if (adminPassword == null || adminPassword.length() < 6) {
+            throw new InvalidEventDataException(
+                    "Enter a password of at least 6 characters for the club admin");
+        }
+        String faculty = JsonUtil.getValue(fields, "faculty");
+        User created = userManager.adminCreateUser(user, adminName,
+                adminEmail, adminPassword, "CLUB_ADMIN", clubName);
+        if (faculty != null && !faculty.isBlank()
+                && created instanceof ClubAdmin clubAdmin) {
+            clubAdmin.getPreferences().setFaculty(
+                    cleanClubText(faculty, 120));
+        }
+        saveAll(exchange);
+        auditLogManager.record(user, "CLUB_CREATED", "CLUB", clubName,
+                "CLUBS", "SUCCESS", "Club " + clubName + " created", "");
+        CampusPulseServer.sendJson(exchange, 200, JsonUtil.success(
+                "Club created", null));
+    }
+
     // =================================================================
     // GET /api/admin/stats (Phase 6D)
     // =================================================================
@@ -3668,13 +4110,405 @@ public class ApiRouter {
     }
 
     // =================================================================
+    // System Admin module v2: audit log endpoints
+    // =================================================================
+
+    /**
+     * GET /api/admin/audit - the persisted audit trail (newest
+     * first) with search and category filters, paginated in Java.
+     * GET /api/admin/audit/export - CSV download of the entries
+     * matching the CURRENT filters (same selection logic).
+     */
+    private void handleAdminAudit(HttpExchange exchange, String method,
+            String path) throws IOException, CampusPulseException {
+        if (!method.equals("GET")) {
+            CampusPulseServer.sendJson(exchange, 405, JsonUtil.error(
+                    "METHOD_NOT_ALLOWED", "Use GET"));
+            return;
+        }
+        User user = requireUser(exchange);
+        if (user == null) {
+            return;
+        }
+        requireSystemAdmin(exchange, user);
+
+        String query = exchange.getRequestURI().getRawQuery();
+        String category = getQueryParam(query, "category");
+        String q = getQueryParam(query, "q");
+        String pageText = getQueryParam(query, "page");
+        int page = 1;
+        int pageSize = 20;
+        if (pageText != null) {
+            try {
+                page = Math.max(1, Integer.parseInt(pageText.trim()));
+            } catch (NumberFormatException e) {
+                page = 1;
+            }
+        }
+
+        // filter in Java (never trust client-side filtering)
+        campuspulse.model.AuditLog[] all = auditLogManager.getLogsNewestFirst();
+        int count = 0;
+        for (int i = 0; i < all.length; i++) {
+            if (auditLogMatches(all[i], category, q)) {
+                count++;
+            }
+        }
+        campuspulse.model.AuditLog[] filtered =
+                new campuspulse.model.AuditLog[count];
+        int pos = 0;
+        for (int i = 0; i < all.length; i++) {
+            if (auditLogMatches(all[i], category, q)) {
+                filtered[pos] = all[i];
+                pos++;
+            }
+        }
+
+        if (path.endsWith("/export")) {
+            String csv = auditLogManager.exportCsv(filtered);
+            exchange.getResponseHeaders().set("Content-Type",
+                    "text/csv; charset=utf-8");
+            exchange.getResponseHeaders().set("Content-Disposition",
+                    "attachment; filename=\"campuspulse-audit-log.csv\"");
+            byte[] bytes = csv.getBytes(java.nio.charset.StandardCharsets.UTF_8);
+            exchange.sendResponseHeaders(200, bytes.length);
+            try (java.io.OutputStream out = exchange.getResponseBody()) {
+                out.write(bytes);
+            }
+            return;
+        }
+
+        int totalPages = Math.max(1, (filtered.length + pageSize - 1) / pageSize);
+        if (page > totalPages) {
+            page = totalPages;
+        }
+        int start = (page - 1) * pageSize;
+        int end = Math.min(start + pageSize, filtered.length);
+        String[] rows = new String[Math.max(0, end - start)];
+        for (int i = start; i < end; i++) {
+            rows[i - start] = auditLogJson(filtered[i]);
+        }
+        String data = JsonUtil.object(new String[] {
+                "total", "page", "pageSize", "totalPages", "entries" },
+                new String[] {
+                        String.valueOf(filtered.length), String.valueOf(page),
+                        String.valueOf(pageSize), String.valueOf(totalPages),
+                        jsonArray(rows) });
+        CampusPulseServer.sendJson(exchange, 200, JsonUtil.success(
+                "Audit log loaded", data));
+    }
+
+    /** One audit entry against the search/category filters. */
+    private boolean auditLogMatches(campuspulse.model.AuditLog l,
+            String category, String q) {
+        if (category != null && !category.trim().isEmpty()
+                && !"ALL".equalsIgnoreCase(category.trim())
+                && !l.getCategory().equalsIgnoreCase(category.trim())) {
+            return false;
+        }
+        if (q != null && !q.trim().isEmpty()) {
+            String lower = q.trim().toLowerCase();
+            boolean found = l.getLogId().toLowerCase().contains(lower)
+                    || l.getActorName().toLowerCase().contains(lower)
+                    || l.getActorId().toLowerCase().contains(lower)
+                    || l.getTargetId().toLowerCase().contains(lower)
+                    || l.getDescription().toLowerCase().contains(lower)
+                    || l.getAction().toLowerCase().contains(lower);
+            if (!found) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    // =================================================================
+    // System Admin module v2: admin account + notifications
+    // =================================================================
+
+    /**
+     * GET/PUT /api/admin/account - the admin's own profile and
+     * settings (name, email, department, bio, language, theme,
+     * reduce motion, notification preferences).
+     * GET/PUT /api/admin/notifications - the admin notification
+     * panel with unread counts, mark-read and mark-all-read.
+     */
+    private void handleAdminAccount(HttpExchange exchange, String method,
+            String path) throws IOException, CampusPulseException {
+        User user = requireUser(exchange);
+        if (user == null) {
+            return;
+        }
+        campuspulse.model.SystemAdmin admin = requireSystemAdmin(exchange, user);
+        if (admin == null) {
+            return;
+        }
+        AdminPreferences preferences = admin.getPreferences();
+
+        if (path.endsWith("/notifications")) {
+            if (method.equals("PUT")) {
+                requireXhr(exchange);
+                String[][] fields = JsonUtil.parseObject(
+                        CampusPulseServer.readBody(exchange));
+                String action = JsonUtil.getValue(fields, "action");
+                String id = JsonUtil.getValue(fields, "id");
+                StudentNotice[] notices = adminNotices(admin);
+                boolean bulk = "readAll".equals(action);
+                if (!bulk && !"read".equals(action)) {
+                    throw new InvalidEventDataException("Invalid action");
+                }
+                boolean found = bulk;
+                for (int i = 0; i < notices.length; i++) {
+                    if (bulk || notices[i].id().equals(id)) {
+                        preferences.mark(notices[i].id(), false);
+                        found = true;
+                    }
+                }
+                if (!found) {
+                    throw new EventNotFoundException("Notification is unavailable");
+                }
+                saveAll(exchange);
+            }
+            StudentNotice[] notices = adminNotices(admin);
+            String[] rows = new String[notices.length];
+            int unread = 0;
+            for (int i = 0; i < notices.length; i++) {
+                StudentNotice n = notices[i];
+                boolean read = preferences.isRead(n.id());
+                if (!read) {
+                    unread++;
+                }
+                rows[i] = JsonUtil.object(
+                        new String[] { "id", "type", "title", "message",
+                                "date", "eventId", "read" },
+                        new String[] { JsonUtil.quoted(n.id()),
+                                JsonUtil.quoted(n.type()),
+                                JsonUtil.quoted(n.title()),
+                                JsonUtil.quoted(n.message()),
+                                JsonUtil.quoted(n.date()),
+                                JsonUtil.quoted(n.eventId()),
+                                String.valueOf(read) });
+            }
+            CampusPulseServer.sendJson(exchange, 200, JsonUtil.success(
+                    "Notifications loaded",
+                    JsonUtil.object(new String[] { "unread", "notifications" },
+                            new String[] { String.valueOf(unread),
+                                    jsonArray(rows) })));
+            return;
+        }
+
+        if (method.equals("PUT")) {
+            requireXhr(exchange);
+            String[][] fields = JsonUtil.parseObject(
+                    CampusPulseServer.readBody(exchange));
+            String name = JsonUtil.getValue(fields, "name");
+            String email = JsonUtil.getValue(fields, "email");
+            String department = JsonUtil.getValue(fields, "department");
+            String bio = JsonUtil.getValue(fields, "bio");
+            if (name != null && (name.isBlank() || name.length() > 120
+                    || name.matches("(?s).*[\r\n].*"))) {
+                throw new InvalidEventDataException(
+                        "Enter a name of at most 120 characters");
+            }
+            if (email != null && !email.isBlank()
+                    && !userManager.isValidUmEmail(email.trim())) {
+                throw new InvalidEventDataException(
+                        "Enter a valid UM email address");
+            }
+            String[] changes = new String[AdminPreferences.KEYS.length];
+            for (int i = 0; i < changes.length; i++) {
+                changes[i] = JsonUtil.getValue(fields, AdminPreferences.KEYS[i]);
+            }
+            preferences.update(changes);
+            boolean profileChanged = false;
+            if (name != null) {
+                admin.setName(name.trim().replace('|', '/'));
+                profileChanged = true;
+            }
+            if (email != null) {
+                admin.setEmail(email.trim());
+                profileChanged = true;
+            }
+            if (department != null) {
+                preferences.setDepartment(
+                        department.trim().replace('|', '/'));
+                profileChanged = true;
+            }
+            if (bio != null) {
+                preferences.setBio(bio.trim().replace('|', '/'));
+                profileChanged = true;
+            }
+            saveAll(exchange);
+            if (profileChanged) {
+                auditLogManager.record(admin, "PROFILE_UPDATED", "USER",
+                        admin.getId(), "PROFILE", "SUCCESS",
+                        "Admin profile updated", "");
+            }
+        }
+        CampusPulseServer.sendJson(exchange, 200, JsonUtil.success(
+                "Admin account loaded", adminAccountJson(admin)));
+    }
+
+    /** The admin's own profile/settings JSON (no password). */
+    private String adminAccountJson(campuspulse.model.SystemAdmin admin) {
+        AdminPreferences preferences = admin.getPreferences();
+        StudentNotice[] notices = adminNoticesQuiet(admin);
+        int unread = 0;
+        for (int i = 0; i < notices.length; i++) {
+            if (!preferences.isRead(notices[i].id())) {
+                unread++;
+            }
+        }
+        String json = JsonUtil.object(new String[] {
+                "id", "name", "email", "role", "roleDescription",
+                "department", "bio", "unreadCount", "mustChangePassword" },
+                new String[] {
+                        JsonUtil.quoted(admin.getId()),
+                        JsonUtil.quoted(admin.getName()),
+                        JsonUtil.quoted(admin.getEmail()),
+                        JsonUtil.quoted(admin.getRole()),
+                        JsonUtil.quoted(admin.getRoleDescription()),
+                        JsonUtil.quoted(preferences.getDepartment()),
+                        JsonUtil.quoted(preferences.getBio()),
+                        String.valueOf(unread),
+                        String.valueOf(admin.mustChangePassword()) });
+        for (int i = 0; i < AdminPreferences.KEYS.length; i++) {
+            json = rebuildEntryWith(json, JsonUtil.quoted(
+                    AdminPreferences.KEYS[i]) + ":" + JsonUtil.quoted(
+                    preferences.get(i)));
+        }
+        return json;
+    }
+
+    /**
+     * The admin's notices (System Admin module v2): pending student
+     * submissions, stale pending items and new user accounts, as
+     * allowed by the admin's notification preferences.
+     */
+    private StudentNotice[] adminNotices(
+            campuspulse.model.SystemAdmin admin) throws IOException {
+        StudentNotice[] notices = adminNoticesQuiet(admin);
+        // deduplicated + persisted through the existing archive
+        return noticeArchive.merge("admin:" + admin.getId(), notices);
+    }
+
+    private StudentNotice[] adminNoticesQuiet(
+            campuspulse.model.SystemAdmin admin) {
+        AdminPreferences preferences = admin.getPreferences();
+        Event[] pending = eventManager.getPendingStudentEvents();
+        LocalDate today = LocalDate.now();
+        int capacity = pending.length * 2 + 8;
+        StudentNotice[] notices = new StudentNotice[capacity];
+        int count = 0;
+        for (int i = 0; i < pending.length; i++) {
+            Event e = pending[i];
+            if (preferences.hasNotifySubmissions()) {
+                notices[count++] = new StudentNotice(
+                        "submission-" + e.getId(), "SUBMISSION",
+                        "New event submission",
+                        e.getTitle() + " by " + submitterName(e),
+                        e.getSubmittedOn().isEmpty()
+                                ? today.toString() : e.getSubmittedOn(),
+                        e.getId());
+            }
+            if (preferences.hasNotifyPendingReminders()) {
+                // reminder only when the request has waited > 48h
+                LocalDate submitted = today;
+                if (!e.getSubmittedOn().isEmpty()) {
+                    try {
+                        submitted = LocalDate.parse(e.getSubmittedOn()
+                                .substring(0, 10));
+                    } catch (Exception parseError) {
+                        submitted = today;
+                    }
+                }
+                if (submitted.isBefore(today.minusDays(2))) {
+                    notices[count++] = new StudentNotice(
+                            "reminder-" + e.getId(), "REMINDER",
+                            "Pending approval reminder",
+                            e.getTitle() + " has been waiting since "
+                                    + submitted,
+                            today.toString(), e.getId());
+                }
+            }
+        }
+        if (preferences.hasNotifyUsers()) {
+            User[] users = userManager.getUsers();
+            for (int i = 0; i < users.length; i++) {
+                if (users[i].mustChangePassword()) {
+                    notices[count++] = new StudentNotice(
+                            "newuser-" + users[i].getId(), "USER",
+                            "New user account",
+                            users[i].getName() + " (" + users[i].getRole()
+                            + ") awaiting first password change",
+                            today.toString(), users[i].getId());
+                }
+            }
+        }
+        return java.util.Arrays.copyOf(notices, count);
+    }
+
+    /** Display name of a student event's submitter. */
+    private String submitterName(Event e) {
+        User u = userManager.findById(e.getSubmitterId());
+        return u == null ? e.getSubmitterId() : u.getName();
+    }
+
+    /**
+     * PUT /api/admin/password - the admin changes their own
+     * password (current password required, backend validated).
+     */
+    private void handleAdminChangePassword(HttpExchange exchange,
+            String method) throws IOException, CampusPulseException {
+        if (!method.equals("PUT")) {
+            CampusPulseServer.sendJson(exchange, 405, JsonUtil.error(
+                    "METHOD_NOT_ALLOWED", "Use PUT"));
+            return;
+        }
+        User user = requireUser(exchange);
+        if (user == null) {
+            return;
+        }
+        campuspulse.model.SystemAdmin admin = requireSystemAdmin(exchange, user);
+        if (admin == null) {
+            return;
+        }
+        requireXhr(exchange);
+        String[][] fields = JsonUtil.parseObject(
+                CampusPulseServer.readBody(exchange));
+        String current = JsonUtil.getValue(fields, "currentPassword");
+        String next = JsonUtil.getValue(fields, "newPassword");
+        String confirm = JsonUtil.getValue(fields, "confirmPassword");
+        if (!admin.getPassword().equals(current == null ? "" : current)) {
+            throw new InvalidEventDataException(
+                    "The current password is incorrect");
+        }
+        if (next != null && confirm != null && !next.equals(confirm)) {
+            throw new InvalidEventDataException(
+                    "The new passwords do not match");
+        }
+        if (next == null || next.length() < 6 || next.length() > 128
+                || next.matches("(?s).*[|\r\n].*")) {
+            throw new InvalidEventDataException(
+                    "Use 6 to 128 characters without line breaks or the pipe character");
+        }
+        admin.setPassword(next);
+        admin.setMustChangePassword(false);
+        saveAll(exchange);
+        auditLogManager.record(admin, "PASSWORD_CHANGED", "USER",
+                admin.getId(), "SECURITY", "SUCCESS",
+                "Admin changed their own password", "");
+        CampusPulseServer.sendJson(exchange, 200, JsonUtil.success(
+                "Password changed", null));
+    }
+
+    // =================================================================
     // shared JSON builders (all output is escaped by JsonUtil)
     // =================================================================
 
     /** Serialises an event for the browser (safe fields only). */
     private String eventJson(Event e, boolean highlight, boolean withDescription) {
         // count the final fields first (plain counting, no Collections)
-        int n = 16 + (withDescription ? 2 : 0);
+        int n = 19 + (withDescription ? 2 : 0);
         if (e instanceof CompetitionEvent) {
             n += 4;   // type, teamMin, teamMax, prize
         } else if (e instanceof PaidEvent) {
@@ -3702,6 +4536,9 @@ public class ApiRouter {
         keys[i] = "endTime";       values[i] = e.getEndTime() == null
                 ? "null" : JsonUtil.quoted(String.valueOf(e.getEndTime()));           i++;
         keys[i] = "submitterId";   values[i] = JsonUtil.quoted(e.getSubmitterId());   i++;
+        keys[i] = "submittedOn";   values[i] = JsonUtil.quoted(e.getSubmittedOn());   i++;
+        keys[i] = "moderationReason"; values[i] = JsonUtil.quoted(e.getModerationReason()); i++;
+        keys[i] = "moderatedBy";   values[i] = JsonUtil.quoted(e.getModeratedBy());   i++;
         if (withDescription) {
             keys[i] = "description"; values[i] = JsonUtil.quoted(e.getDescription()); i++;
             keys[i] = "paymentInstructions"; values[i] = JsonUtil.quoted(e.getPaymentInstructions()); i++;
@@ -3892,6 +4729,9 @@ public class ApiRouter {
         values[4] = menu.toString();
         values[5] = JsonUtil.quoted(user.getEmail());
         String json = JsonUtil.object(keys, values);
+        if (user.mustChangePassword()) {
+            json = rebuildEntryWith(json, "\"mustChangePassword\":true");
+        }
         if (user instanceof Student student) {
             return rebuildEntryWith(json, "\"onboardingStatus\":"
                     + JsonUtil.quoted(student.getPreferences().getOnboardingStatus()));

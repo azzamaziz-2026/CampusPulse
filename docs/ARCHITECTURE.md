@@ -262,16 +262,56 @@ block ordinary traffic meanwhile. Recommended approach for Phase 6B:
   extra class in `ai/` or a small `telegram/` package that only creates
   drafts, decided after the 5 Dec checkpoint.
 
-## Student Account v2
+## Student Account v3 (current, 9 Dec 2026)
 
-Student sign-in and existing student bookmarks route to the ten static pages
-in `frontend/student/`. They use the CampusPulse session cookie and the same
-Java API as the original web frontend. The student pages use locally compiled
-reference Tailwind styles and the existing self-hosted Inter, Playfair Display,
-and Material Symbols fonts. The application serves these assets without a
-Tailwind or font CDN. Authentication and administrator pages continue to use
-the existing hash router.
+Student sign-in and existing student bookmarks route to the static pages in
+`frontend/student/`. They use the CampusPulse session cookie and the same
+Java API as the original web frontend. The eleven Student-account-layout-v3
+reference designs are reproduced by three JavaScript modules â€”
+`frontend/js/student-v3.js` (shared floating nav shell, animated ambient
+backdrop, appearance popovers, per-account theme + background preferences
+applied server-authoritatively before render), `student-v3-pages.js`
+(Home / Explore grid+list / Event Details + registration dialogs) and
+`student-v3-account.js` (registrations, calendar, Ask EVA, notifications,
+profile, settings, event requests, plus the carried-over BM interface
+translation and password dialog). Styles are hand-compiled utilities from
+the reference Tailwind token config (`frontend/css/student-v3-tailwind.css`)
+plus the shared component layer (`student-v3.css`) â€” no CDN, offline-safe;
+all page content is built with textContent (XSS-safe). Explore grid and
+list are two view modes of one page. Onboarding keeps the Quick Setup v4
+pages. See docs/STUDENT_V3_INTEGRATION_REPORT.md.
 
 Optional trailing text-file fields store preferences, request metadata,
 competition team fees, and cancellation dates. Legacy rows still load.
 Cancellation history uses an array separate from active registrations.
+Students have one extra optional preference column, `backgroundMode`
+(`solid`/`gradient`, default `gradient`), appended after the app-experience
+field; the loader keeps all legacy positions and detects the column by
+value so old lines (with or without security flags) keep working.
+
+## System Admin Module v2 (Phase 6E)
+
+System Admin sign-in routes to the eight static pages in `frontend/admin/`,
+built from the SystemAdmin-v2 reference designs. A shared shell
+(`frontend/js/admin.js`) renders the sidebar, topbar, notification panel and
+profile pill from the authenticated session, enforces the client-side route
+guard (backend re-checks every request), applies light/dark themes and
+English/Bahasa Malaysia translations, and persists all preferences
+per-administrator through `PUT /api/admin/account` (text-file backed, not
+localStorage). Styles are locally compiled token utilities
+(`frontend/css/admin-tailwind.css` + `admin.css`) — no CDN, offline-safe.
+
+Moderation rules (v2, override older docs): official club events publish
+immediately, never appear in the approval queue, and can never be rejected
+(the Java backend refuses, not just the UI); individual student events
+require approval with a mandatory rejection reason; REVOKED withdraws a
+published event while preserving registrations; DELETED is a soft delete
+that keeps history.
+
+New backend pieces: `AuditLog` + `AuditLogManager` (plain array + counter,
+atomic writes to `data/audit_logs.txt`, CSV export with formula-injection
+guard), `AdminPreferences` on SystemAdmin (persisted in users.txt),
+account-security flags on `User` (suspension, mandatory password change)
+enforced at login and in the API router, and a new `/api/admin/*` endpoint
+family — every endpoint validates session, SYSTEM_ADMIN role, record state
+and input, and records an audit entry for each administrative action.

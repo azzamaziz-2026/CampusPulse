@@ -24,11 +24,16 @@ public class UserManager {
     /**
      * Checks the ID and password. The SAME message is used for a
      * wrong ID and a wrong password, so we never reveal which part
-     * was wrong.
+     * was wrong. Suspended accounts are refused (System Admin
+     * module v2 account security rule).
      */
     public User login(String id, String password) throws InvalidLoginException {
         User user = findByIdOrEmail(id);
         if (user != null && user.getPassword().equals(password)) {
+            if (user.isSuspended()) {
+                throw new InvalidLoginException(
+                        "This account is suspended. Contact a system admin.");
+            }
             return user;   // login OK
         }
         throw new InvalidLoginException("Wrong ID or password");
@@ -265,5 +270,171 @@ public class UserManager {
     public void addLoadedUser(User u)
             throws StorageFullException, InvalidEventDataException {
         addUser(u);
+    }
+
+    // ----- System Admin module v2: account administration -----
+
+    /**
+     * Creates an account on behalf of a System Admin (User
+     * Management "Create User Account"). Role may be STUDENT,
+     * CLUB_ADMIN or SYSTEM_ADMIN. Validates name, unique email,
+     * password and role, then stores the user.
+     */
+    public User adminCreateUser(User actingUser, String name, String email,
+            String password, String role, String club)
+            throws UnauthorizedActionException, InvalidEventDataException,
+            StorageFullException {
+        if (!actingUser.canManageUsers()) {
+            throw new UnauthorizedActionException(
+                    "Only a System Admin can create accounts");
+        }
+        if (name == null || name.trim().isEmpty() || name.length() > 120) {
+            throw new InvalidEventDataException("Enter a name of 1-120 characters");
+        }
+        if (password == null || password.length() < 6 || password.length() > 128
+                || password.matches("(?s).*[|\r\n].*")) {
+            throw new InvalidEventDataException(
+                    "Password must be 6-128 characters without line breaks or '|'");
+        }
+        String normalizedEmail = email == null ? "" : email.trim().toLowerCase();
+        if (!normalizedEmail.isEmpty()) {
+            if (!isValidUmEmail(normalizedEmail)) {
+                throw new InvalidEventDataException(
+                        "Enter a valid UM email (e.g. user@siswa.um.edu.my)");
+            }
+            if (findByEmail(normalizedEmail) != null) {
+                throw new InvalidEventDataException(
+                        "An account with this email already exists");
+            }
+        }
+        User user;
+        if ("STUDENT".equals(role)) {
+            user = new campuspulse.model.Student(nextUserId("STUDENT"),
+                    name.trim().replace('|', '/'), password, "");
+        } else if ("CLUB_ADMIN".equals(role)) {
+            String clubName = club == null ? "" : club.trim();
+            if (clubName.isEmpty() || clubName.length() > 100
+                    || clubName.matches("(?s).*[|\r\n].*")) {
+                throw new InvalidEventDataException(
+                        "Club Admin accounts need a valid club name");
+            }
+            user = new campuspulse.model.ClubAdmin(nextUserId("CLUB_ADMIN"),
+                    name.trim().replace('|', '/'), password, clubName);
+        } else if ("SYSTEM_ADMIN".equals(role)) {
+            user = new campuspulse.model.SystemAdmin(nextSystemAdminId(),
+                    name.trim().replace('|', '/'), password);
+        } else {
+            throw new InvalidEventDataException("Invalid role");
+        }
+        user.setEmail(normalizedEmail);
+        addUser(user);
+        return user;
+    }
+
+    /**
+     * Suspends an account so it can no longer log in. Guards: System
+     * Admin only, target exists, the admin cannot suspend themself,
+     * and the last active System Admin can never be suspended.
+     */
+    public void suspendUser(User actingUser, String id, String reason)
+            throws UnauthorizedActionException, InvalidEventDataException {
+        if (!actingUser.canManageUsers()) {
+            throw new UnauthorizedActionException(
+                    "Only a System Admin can suspend accounts");
+        }
+        User target = findById(id);
+        if (target == null) {
+            throw new InvalidEventDataException("No user with ID " + id);
+        }
+        if (target.getId().equals(actingUser.getId())) {
+            throw new InvalidEventDataException(
+                    "You cannot suspend your own account");
+        }
+        if (target instanceof campuspulse.model.SystemAdmin) {
+            int activeAdmins = countActiveSystemAdmins();
+            if (activeAdmins <= 1) {
+                throw new InvalidEventDataException(
+                        "Cannot suspend the last usable System Admin account");
+            }
+        }
+        if (reason == null || reason.trim().isEmpty()) {
+            throw new InvalidEventDataException("A suspension reason is required");
+        }
+        target.suspend(reason.trim().replace('|', '/'),
+                java.time.LocalDate.now().toString());
+    }
+
+    /** Restores a suspended account (same account, no duplicates). */
+    public void reactivateUser(User actingUser, String id)
+            throws UnauthorizedActionException, InvalidEventDataException {
+        if (!actingUser.canManageUsers()) {
+            throw new UnauthorizedActionException(
+                    "Only a System Admin can reactivate accounts");
+        }
+        User target = findById(id);
+        if (target == null) {
+            throw new InvalidEventDataException("No user with ID " + id);
+        }
+        if (!target.isSuspended()) {
+            throw new InvalidEventDataException("That account is not suspended");
+        }
+        target.reactivate();
+    }
+
+    /**
+     * Admin-assisted temporary password reset: sets the temporary
+     * password and marks the account so the user MUST choose a new
+     * password at the next login.
+     */
+    public void resetPassword(User actingUser, String id,
+            String temporaryPassword)
+            throws UnauthorizedActionException, InvalidEventDataException {
+        if (!actingUser.canManageUsers()) {
+            throw new UnauthorizedActionException(
+                    "Only a System Admin can reset passwords");
+        }
+        User target = findById(id);
+        if (target == null) {
+            throw new InvalidEventDataException("No user with ID " + id);
+        }
+        if (temporaryPassword == null || temporaryPassword.length() < 6
+                || temporaryPassword.length() > 128
+                || temporaryPassword.matches("(?s).*[|\r\n].*")) {
+            throw new InvalidEventDataException(
+                    "Temporary password must be 6-128 characters");
+        }
+        target.setPassword(temporaryPassword);
+        target.setMustChangePassword(true);
+    }
+
+    /** Number of non-suspended System Admin accounts. */
+    public int countActiveSystemAdmins() {
+        int count = 0;
+        for (int i = 0; i < userCount; i++) {
+            if (users[i] instanceof campuspulse.model.SystemAdmin
+                    && !users[i].isSuspended()) {
+                count++;
+            }
+        }
+        return count;
+    }
+
+    /** Next free A-prefixed ID for a new System Admin. */
+    public String nextSystemAdminId() {
+        int highest = 0;
+        for (int i = 0; i < userCount; i++) {
+            String uid = users[i].getId();
+            if (uid.length() == 4 && uid.charAt(0) == 'A') {
+                try {
+                    int value = Integer.parseInt(uid.substring(1));
+                    if (value > highest) {
+                        highest = value;
+                    }
+                } catch (NumberFormatException e) {
+                    // ignore non-numeric IDs
+                }
+            }
+        }
+        return String.format("A%03d", highest + 1);
     }
 }

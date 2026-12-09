@@ -5,8 +5,8 @@ import campuspulse.exception.InvalidEventDataException;
 /** Optional account columns appended to the original student record. */
 public class StudentPreferences {
     public static final String[] KEYS = { "major", "faculty", "matric", "language", "theme",
-        "reminder", "eventReminders", "registrationUpdates", "eventUpdates" };
-    private final String[] values = { "", "", "", "en", "light", "1D", "true", "true", "true" };
+        "reminder", "eventReminders", "registrationUpdates", "eventUpdates", "backgroundMode" };
+    private final String[] values = { "", "", "", "en", "light", "1D", "true", "true", "true", "gradient" };
     private final String[] seen = new String[6000];
     private int seenCount;
     public static final String NOT_STARTED = "NOT_STARTED";
@@ -52,7 +52,17 @@ public class StudentPreferences {
     public String get(int index) { return values[index]; }
 
     public void load(String[] fields) {
-        for (int i = 0; i < values.length && i + 6 < fields.length; i++) values[i] = fields[i + 6];
+        // values[] now holds 10 entries, but backgroundMode is stored
+        // at the END of the line (after app experience) so older
+        // files keep their exact field positions. Load the original
+        // nine from their historical positions, then backgroundMode.
+        for (int i = 0; i < 9 && i + 6 < fields.length; i++) values[i] = fields[i + 6];
+        // backgroundMode: field 18 ("solid"/"gradient"); empty means
+        // gradient (the V3 default appearance)
+        if (fields.length > 18) {
+            if (fields[18].equals("solid")) values[9] = "solid";
+            else if (fields[18].equals("gradient") || fields[18].isEmpty()) values[9] = "gradient";
+        }
         if (fields.length > 16 && (COMPLETED.equals(fields[16]) || SKIPPED.equals(fields[16]))) {
             onboardingStatus = fields[16];
         }
@@ -67,12 +77,19 @@ public class StudentPreferences {
     }
 
     public String fileFields() {
-        StringBuilder result = new StringBuilder("|" + String.join("|", values) + "|");
+        StringBuilder result = new StringBuilder("|");
+        for (int i = 0; i < 9; i++) {
+            if (i > 0) result.append('|');
+            result.append(values[i]);
+        }
+        result.append('|');
         for (int i = 0; i < seenCount; i++) {
             if (i > 0) result.append(',');
             result.append(seen[i]);
         }
-        return result.append("|").append(onboardingStatus).append("|").append(appExperience).toString();
+        return result.append("|").append(onboardingStatus).append("|")
+                .append(appExperience).append("|")
+                .append(values[9].isEmpty() ? "gradient" : values[9]).toString();
     }
 
     public void update(String[] changes) throws InvalidEventDataException {
@@ -84,6 +101,7 @@ public class StudentPreferences {
                 case 4 -> value.equals("light") || value.equals("dark");
                 case 5 -> Registration.isValidReminder(value);
                 case 6, 7, 8 -> value.equals("true") || value.equals("false");
+                case 9 -> value.equals("solid") || value.equals("gradient");
                 default -> value.length() <= 120 && !value.matches("(?s).*[\r\n].*");
             };
             if (!valid) throw new InvalidEventDataException("Invalid value for " + KEYS[i]);
