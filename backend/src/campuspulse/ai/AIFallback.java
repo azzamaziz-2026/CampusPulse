@@ -308,6 +308,16 @@ public class AIFallback {
      */
     public static String searchAnswer(String question,
                                       campuspulse.model.Event[] contextEvents) {
+        return searchAnswer(question, contextEvents, null);
+    }
+
+    /**
+     * Same as above with optional seats-left data (aligned to the
+     * events array) so the basic results can show real availability.
+     */
+    public static String searchAnswer(String question,
+                                      campuspulse.model.Event[] contextEvents,
+                                      int[] seatsLeft) {
         StringBuilder out = new StringBuilder();
         out.append("(AI chatbot is temporarily unavailable - showing basic ")
                 .append("search results instead)\n");
@@ -322,12 +332,16 @@ public class AIFallback {
                         out.append("\n");
                     }
                     out.append("- ").append(e.getTitle())
-                            .append(" (").append(e.getDate())
+                            .append(" (organiser: ").append(e.getClub())
+                            .append(", ").append(e.getDate())
                             .append(" ").append(e.getTime())
                             .append(", ").append(e.getVenue())
                             .append(", ").append(e.getCategory())
-                            .append(", fee: ").append(e.getFeeDisplay())
-                            .append(", register by ").append(e.getDeadline())
+                            .append(", fee: ").append(e.getFeeDisplay());
+                    if (seatsLeft != null && i < seatsLeft.length) {
+                        out.append(", seats left: ").append(seatsLeft[i]);
+                    }
+                    out.append(", register by ").append(e.getDeadline())
                             .append(")");
                     shown++;
                 }
