@@ -1,0 +1,214 @@
+<template id="eva-connected">
+
+        <!-- B. Welcome State -->
+        <section class="rounded-xl bg-light-surface-card border border-light-outline-variant shadow-[0_2px_10px_rgba(16,33,84,0.04)] p-card-pad shadow-[0_4px_16px_rgba(24,49,120,0.04)] flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-md">
+          <div class="flex items-center gap-gutter-md">
+            <span class="w-12 h-12 rounded-xl bg-gold-soft text-on-gold inline-flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-[26px]" aria-hidden="true">auto_awesome</span></span>
+            <div>
+              <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface">How can I help you today?</h2>
+              <p class="font-body text-body-sm text-light-on-surface-variant">I&#39;m EVA, your Event Virtual Assistant. I answer using approved CampusPulse event data only.</p>
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 shrink-0 self-start sm:self-center">
+            <button type="button" id="ai-status-btn" title="Connected to live CampusPulse AI" class="inline-flex items-center gap-2 rounded-full bg-emerald-50 border border-emerald-300 px-3 py-1.5 font-label text-label-sm text-emerald-800 shadow-[0_2px_10px_rgba(22,163,74,0.12)]">
+              <span class="w-2 h-2 rounded-full bg-[#16A34A] shadow-[0_0_6px_rgba(22,163,74,0.65)]" aria-hidden="true"></span>
+              <span>AI Connected</span>
+            </button>
+            <button type="button" id="new-chat-btn" class="inline-flex items-center gap-1.5 rounded-lg border border-light-outline-variant bg-light-surface-card px-3.5 py-2 font-label text-label-sm text-navy-brand hover:bg-light-surface-subtle"><span class="material-symbols-outlined text-[16px]" aria-hidden="true">add</span><span>New Chat</span></button>
+          </div>
+        </section>
+
+        <!-- C. Suggested Questions -->
+        <section aria-label="Suggested questions" class="flex flex-col gap-gutter-sm">
+          <span class="font-label text-label-sm uppercase tracking-wider text-light-on-surface-variant">Try asking (or type any custom question below)</span>
+          <div id="suggested-questions" class="flex flex-wrap gap-2">
+            <button type="button" class="rounded-full bg-light-surface-card border border-light-outline-variant shadow-[0_2px_10px_rgba(16,33,84,0.04)] px-3.5 py-1.5 font-label text-label-sm text-navy-brand hover:bg-light-surface-subtle">What events are happening this week?</button>
+            <button type="button" class="rounded-full bg-light-surface-card border border-light-outline-variant shadow-[0_2px_10px_rgba(16,33,84,0.04)] px-3.5 py-1.5 font-label text-label-sm text-navy-brand hover:bg-light-surface-subtle">Are there any free workshops?</button>
+            <button type="button" class="rounded-full bg-light-surface-card border border-light-outline-variant shadow-[0_2px_10px_rgba(16,33,84,0.04)] px-3.5 py-1.5 font-label text-label-sm text-navy-brand hover:bg-light-surface-subtle">What competitions are available?</button>
+            <button type="button" class="rounded-full bg-light-surface-card border border-light-outline-variant shadow-[0_2px_10px_rgba(16,33,84,0.04)] px-3.5 py-1.5 font-label text-label-sm text-navy-brand hover:bg-light-surface-subtle">Which events are closing registration soon?</button>
+            <button type="button" class="rounded-full bg-light-surface-card border border-light-outline-variant shadow-[0_2px_10px_rgba(16,33,84,0.04)] px-3.5 py-1.5 font-label text-label-sm text-navy-brand hover:bg-light-surface-subtle">Are there any sports events?</button>
+            <button type="button" class="rounded-full bg-light-surface-card border border-light-outline-variant shadow-[0_2px_10px_rgba(16,33,84,0.04)] px-3.5 py-1.5 font-label text-label-sm text-navy-brand hover:bg-light-surface-subtle">What events are organised by PEKOM?</button>
+            <button type="button" class="rounded-full bg-light-surface-card border border-light-outline-variant shadow-[0_2px_10px_rgba(16,33,84,0.04)] px-3.5 py-1.5 font-label text-label-sm text-navy-brand hover:bg-light-surface-subtle">Which events still have available seats?</button>
+          </div>
+        </section>
+
+        <!-- D. Chat Interface + E. AI Event Recommendations -->
+        <section aria-label="Conversation" class="rounded-xl bg-light-surface-card border border-light-outline-variant shadow-[0_2px_10px_rgba(16,33,84,0.04)] p-card-pad shadow-[0_4px_16px_rgba(24,49,120,0.04)] flex flex-col gap-gutter-lg">
+          <div id="chat-messages" role="log" aria-live="polite" class="flex flex-col gap-gutter-md">
+          </div>
+
+          <!-- Input Row -->
+          <form id="eva-chat-form" class="flex items-center gap-gutter-sm pt-gutter-md border-t border-light-outline-variant">
+            <input type="text" id="eva-chat-input" maxlength="500" placeholder="Ask EVA anything about campus events..." aria-label="Ask EVA message" class="flex-1 rounded-lg border border-light-outline-variant bg-light-surface px-4 py-2.5 font-body text-body-md focus:border-navy-brand focus:ring-2 focus:ring-gold-accent/40 focus:outline-none">
+            <button type="submit" class="inline-flex items-center gap-1.5 rounded-lg bg-gold-accent text-on-gold px-4 py-2.5 font-label text-label-md hover:bg-gold-hover"><span>Send</span><span class="material-symbols-outlined text-[18px]" aria-hidden="true">send</span></button>
+          </form>
+        </section>
+      
+</template>
+<template id="eva-disconnected">
+
+        <!-- B. Welcome State -->
+        <section class="rounded-xl bg-light-surface-card border border-light-outline-variant shadow-[0_2px_10px_rgba(16,33,84,0.04)] p-card-pad shadow-[0_4px_16px_rgba(24,49,120,0.04)] flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-md">
+          <div class="flex items-center gap-gutter-md">
+            <span class="w-12 h-12 rounded-xl bg-gold-soft text-on-gold inline-flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-[26px]" aria-hidden="true">auto_awesome</span></span>
+            <div>
+              <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface">How can I help you today?</h2>
+              <p class="font-body text-body-sm text-light-on-surface-variant">Live AI is currently disconnected. Select a preselected question below — custom prompts outside this list will be rejected.</p>
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 shrink-0 self-start sm:self-center">
+            <button type="button" id="ai-status-btn" title="AI is disconnected — preselected questions only" class="inline-flex items-center gap-2 rounded-full bg-rose-50 border border-rose-300 px-3 py-1.5 font-label text-label-sm text-rose-700 shadow-[0_2px_10px_rgba(225,29,72,0.12)]">
+              <span class="w-2 h-2 rounded-full bg-[#E11D48] shadow-[0_0_6px_rgba(225,29,72,0.6)]" aria-hidden="true"></span>
+              <span>AI Disconnected</span>
+            </button>
+            <button type="button" id="new-chat-btn" class="inline-flex items-center gap-1.5 rounded-lg border border-light-outline-variant bg-light-surface-card px-3.5 py-2 font-label text-label-sm text-navy-brand hover:bg-light-surface-subtle"><span class="material-symbols-outlined text-[16px]" aria-hidden="true">add</span><span>New Chat</span></button>
+          </div>
+        </section>
+
+        <!-- C. Categorized Preselected Questions (Per-Category Dropdowns) -->
+        <section aria-label="Preselected questions" class="relative z-30 rounded-xl bg-light-surface-card border border-light-outline-variant shadow-[0_2px_10px_rgba(16,33,84,0.04)] p-card-pad flex flex-col gap-gutter-md">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="font-label text-label-sm uppercase tracking-wider text-light-on-surface-variant">Preselected Questions by Category</span>
+            <span class="inline-flex items-center gap-1 rounded-full bg-rose-50 border border-rose-300 px-2.5 py-0.5 font-label text-[11px] text-rose-700"><span class="material-symbols-outlined text-[13px]" aria-hidden="true">lock</span>Preset-only mode</span>
+          </div>
+
+          <!-- Per-Category Dropdown Menus -->
+          <div id="preset-category-dropdowns" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <!-- Category 1: Schedule & Deadlines -->
+            <div class="relative" data-cat-dropdown>
+              <button type="button" aria-expanded="false" aria-haspopup="true" class="cat-dropdown-trigger w-full flex items-center justify-between gap-2 rounded-lg border border-light-outline-variant bg-light-surface-subtle px-3.5 py-2.5 text-left font-label text-label-sm text-light-on-surface hover:border-gold-accent/60 hover:bg-light-surface-card transition-colors">
+                <span class="flex items-center gap-2 min-w-0">
+                  <span class="material-symbols-outlined text-[16px] text-gold-accent shrink-0" aria-hidden="true">calendar_month</span>
+                  <span class="truncate">Schedule &amp; Deadlines</span>
+                </span>
+                <span class="flex items-center gap-1 shrink-0">
+                  <span class="rounded-full bg-navy-brand/10 border border-navy-brand/20 px-1.5 py-0.5 text-[10px] text-navy-brand tabular-nums">6</span>
+                  <span class="material-symbols-outlined text-[18px] text-light-on-surface-variant transition-transform duration-150 cat-chevron" aria-hidden="true">expand_more</span>
+                </span>
+              </button>
+              <div class="cat-dropdown-menu hidden absolute left-0 right-0 sm:min-w-[270px] top-full mt-1.5 z-50 rounded-xl bg-light-surface-card border border-light-outline-variant shadow-[0_12px_32px_rgba(0,0,0,0.65)] p-1.5 flex flex-col gap-0.5" role="menu">
+                <button type="button" role="menuitem" data-question="What events are happening this week?" class="preset-q-item w-full text-left rounded-lg px-3 py-2 font-body text-body-sm text-light-on-surface hover:bg-navy-brand hover:text-on-navy transition-colors">What events are happening this week?</button>
+                <button type="button" role="menuitem" data-question="What events are happening tomorrow?" class="preset-q-item w-full text-left rounded-lg px-3 py-2 font-body text-body-sm text-light-on-surface hover:bg-navy-brand hover:text-on-navy transition-colors">What events are happening tomorrow?</button>
+                <button type="button" role="menuitem" data-question="Which events are closing registration soon?" class="preset-q-item w-full text-left rounded-lg px-3 py-2 font-body text-body-sm text-light-on-surface hover:bg-navy-brand hover:text-on-navy transition-colors">Which events are closing registration soon?</button>
+                <button type="button" role="menuitem" data-question="Are there any weekend events?" class="preset-q-item w-full text-left rounded-lg px-3 py-2 font-body text-body-sm text-light-on-surface hover:bg-navy-brand hover:text-on-navy transition-colors">Are there any weekend events?</button>
+                <button type="button" role="menuitem" data-question="Are there any evening or night events?" class="preset-q-item w-full text-left rounded-lg px-3 py-2 font-body text-body-sm text-light-on-surface hover:bg-navy-brand hover:text-on-navy transition-colors">Are there any evening or night events?</button>
+                <button type="button" role="menuitem" data-question="What events are scheduled for next month?" class="preset-q-item w-full text-left rounded-lg px-3 py-2 font-body text-body-sm text-light-on-surface hover:bg-navy-brand hover:text-on-navy transition-colors">What events are scheduled for next month?</button>
+              </div>
+            </div>
+
+            <!-- Category 2: Events & Interests -->
+            <div class="relative" data-cat-dropdown>
+              <button type="button" aria-expanded="false" aria-haspopup="true" class="cat-dropdown-trigger w-full flex items-center justify-between gap-2 rounded-lg border border-light-outline-variant bg-light-surface-subtle px-3.5 py-2.5 text-left font-label text-label-sm text-light-on-surface hover:border-gold-accent/60 hover:bg-light-surface-card transition-colors">
+                <span class="flex items-center gap-2 min-w-0">
+                  <span class="material-symbols-outlined text-[16px] text-gold-accent shrink-0" aria-hidden="true">auto_awesome</span>
+                  <span class="truncate">Events &amp; Interests</span>
+                </span>
+                <span class="flex items-center gap-1 shrink-0">
+                  <span class="rounded-full bg-navy-brand/10 border border-navy-brand/20 px-1.5 py-0.5 text-[10px] text-navy-brand tabular-nums">8</span>
+                  <span class="material-symbols-outlined text-[18px] text-light-on-surface-variant transition-transform duration-150 cat-chevron" aria-hidden="true">expand_more</span>
+                </span>
+              </button>
+              <div class="cat-dropdown-menu hidden absolute left-0 right-0 sm:min-w-[270px] top-full mt-1.5 z-50 rounded-xl bg-light-surface-card border border-light-outline-variant shadow-[0_12px_32px_rgba(0,0,0,0.65)] p-1.5 flex flex-col gap-0.5" role="menu">
+                <button type="button" role="menuitem" data-question="Are there any free workshops?" class="preset-q-item w-full text-left rounded-lg px-3 py-2 font-body text-body-sm text-light-on-surface hover:bg-navy-brand hover:text-on-navy transition-colors">Are there any free workshops?</button>
+                <button type="button" role="menuitem" data-question="What competitions are available?" class="preset-q-item w-full text-left rounded-lg px-3 py-2 font-body text-body-sm text-light-on-surface hover:bg-navy-brand hover:text-on-navy transition-colors">What competitions are available?</button>
+                <button type="button" role="menuitem" data-question="Which tech hackathons are open for sign-up?" class="preset-q-item w-full text-left rounded-lg px-3 py-2 font-body text-body-sm text-light-on-surface hover:bg-navy-brand hover:text-on-navy transition-colors">Which tech hackathons are open for sign-up?</button>
+                <button type="button" role="menuitem" data-question="Are there any sports events?" class="preset-q-item w-full text-left rounded-lg px-3 py-2 font-body text-body-sm text-light-on-surface hover:bg-navy-brand hover:text-on-navy transition-colors">Are there any sports events?</button>
+                <button type="button" role="menuitem" data-question="What events match my selected interests?" class="preset-q-item w-full text-left rounded-lg px-3 py-2 font-body text-body-sm text-light-on-surface hover:bg-navy-brand hover:text-on-navy transition-colors">What events match my selected interests?</button>
+                <button type="button" role="menuitem" data-question="Are there any volunteering opportunities?" class="preset-q-item w-full text-left rounded-lg px-3 py-2 font-body text-body-sm text-light-on-surface hover:bg-navy-brand hover:text-on-navy transition-colors">Are there any volunteering opportunities?</button>
+                <button type="button" role="menuitem" data-question="What career talks are coming up?" class="preset-q-item w-full text-left rounded-lg px-3 py-2 font-body text-body-sm text-light-on-surface hover:bg-navy-brand hover:text-on-navy transition-colors">What career talks are coming up?</button>
+                <button type="button" role="menuitem" data-question="Are there any cultural or arts festivals?" class="preset-q-item w-full text-left rounded-lg px-3 py-2 font-body text-body-sm text-light-on-surface hover:bg-navy-brand hover:text-on-navy transition-colors">Are there any cultural or arts festivals?</button>
+              </div>
+            </div>
+
+            <!-- Category 3: Fees, Seats & Venues -->
+            <div class="relative" data-cat-dropdown>
+              <button type="button" aria-expanded="false" aria-haspopup="true" class="cat-dropdown-trigger w-full flex items-center justify-between gap-2 rounded-lg border border-light-outline-variant bg-light-surface-subtle px-3.5 py-2.5 text-left font-label text-label-sm text-light-on-surface hover:border-gold-accent/60 hover:bg-light-surface-card transition-colors">
+                <span class="flex items-center gap-2 min-w-0">
+                  <span class="material-symbols-outlined text-[16px] text-gold-accent shrink-0" aria-hidden="true">confirmation_number</span>
+                  <span class="truncate">Fees, Seats &amp; Venues</span>
+                </span>
+                <span class="flex items-center gap-1 shrink-0">
+                  <span class="rounded-full bg-navy-brand/10 border border-navy-brand/20 px-1.5 py-0.5 text-[10px] text-navy-brand tabular-nums">6</span>
+                  <span class="material-symbols-outlined text-[18px] text-light-on-surface-variant transition-transform duration-150 cat-chevron" aria-hidden="true">expand_more</span>
+                </span>
+              </button>
+              <div class="cat-dropdown-menu hidden absolute left-0 right-0 sm:min-w-[270px] top-full mt-1.5 z-50 rounded-xl bg-light-surface-card border border-light-outline-variant shadow-[0_12px_32px_rgba(0,0,0,0.65)] p-1.5 flex flex-col gap-0.5" role="menu">
+                <button type="button" role="menuitem" data-question="Which events still have available seats?" class="preset-q-item w-full text-left rounded-lg px-3 py-2 font-body text-body-sm text-light-on-surface hover:bg-navy-brand hover:text-on-navy transition-colors">Which events still have available seats?</button>
+                <button type="button" role="menuitem" data-question="Which events have a registration fee?" class="preset-q-item w-full text-left rounded-lg px-3 py-2 font-body text-body-sm text-light-on-surface hover:bg-navy-brand hover:text-on-navy transition-colors">Which events have a registration fee?</button>
+                <button type="button" role="menuitem" data-question="Which campus venues are hosting events this week?" class="preset-q-item w-full text-left rounded-lg px-3 py-2 font-body text-body-sm text-light-on-surface hover:bg-navy-brand hover:text-on-navy transition-colors">Which campus venues are hosting events this week?</button>
+                <button type="button" role="menuitem" data-question="Are there any online or hybrid events?" class="preset-q-item w-full text-left rounded-lg px-3 py-2 font-body text-body-sm text-light-on-surface hover:bg-navy-brand hover:text-on-navy transition-colors">Are there any online or hybrid events?</button>
+                <button type="button" role="menuitem" data-question="Which events include free food or refreshments?" class="preset-q-item w-full text-left rounded-lg px-3 py-2 font-body text-body-sm text-light-on-surface hover:bg-navy-brand hover:text-on-navy transition-colors">Which events include free food or refreshments?</button>
+                <button type="button" role="menuitem" data-question="Which events offer merit points or e-certificates?" class="preset-q-item w-full text-left rounded-lg px-3 py-2 font-body text-body-sm text-light-on-surface hover:bg-navy-brand hover:text-on-navy transition-colors">Which events offer merit points or e-certificates?</button>
+              </div>
+            </div>
+
+            <!-- Category 4: Clubs & Registration -->
+            <div class="relative" data-cat-dropdown>
+              <button type="button" aria-expanded="false" aria-haspopup="true" class="cat-dropdown-trigger w-full flex items-center justify-between gap-2 rounded-lg border border-light-outline-variant bg-light-surface-subtle px-3.5 py-2.5 text-left font-label text-label-sm text-light-on-surface hover:border-gold-accent/60 hover:bg-light-surface-card transition-colors">
+                <span class="flex items-center gap-2 min-w-0">
+                  <span class="material-symbols-outlined text-[16px] text-gold-accent shrink-0" aria-hidden="true">groups</span>
+                  <span class="truncate">Clubs &amp; Registration</span>
+                </span>
+                <span class="flex items-center gap-1 shrink-0">
+                  <span class="rounded-full bg-navy-brand/10 border border-navy-brand/20 px-1.5 py-0.5 text-[10px] text-navy-brand tabular-nums">6</span>
+                  <span class="material-symbols-outlined text-[18px] text-light-on-surface-variant transition-transform duration-150 cat-chevron" aria-hidden="true">expand_more</span>
+                </span>
+              </button>
+              <div class="cat-dropdown-menu hidden absolute left-0 right-0 sm:right-0 sm:left-auto sm:min-w-[270px] top-full mt-1.5 z-50 rounded-xl bg-light-surface-card border border-light-outline-variant shadow-[0_12px_32px_rgba(0,0,0,0.65)] p-1.5 flex flex-col gap-0.5" role="menu">
+                <button type="button" role="menuitem" data-question="Which student clubs are hosting events soon?" class="preset-q-item w-full text-left rounded-lg px-3 py-2 font-body text-body-sm text-light-on-surface hover:bg-navy-brand hover:text-on-navy transition-colors">Which student clubs are hosting events soon?</button>
+                <button type="button" role="menuitem" data-question="How do I cancel an event registration?" class="preset-q-item w-full text-left rounded-lg px-3 py-2 font-body text-body-sm text-light-on-surface hover:bg-navy-brand hover:text-on-navy transition-colors">How do I cancel an event registration?</button>
+                <button type="button" role="menuitem" data-question="How do I check my registered events?" class="preset-q-item w-full text-left rounded-lg px-3 py-2 font-body text-body-sm text-light-on-surface hover:bg-navy-brand hover:text-on-navy transition-colors">How do I check my registered events?</button>
+                <button type="button" role="menuitem" data-question="Can I register for two overlapping events?" class="preset-q-item w-full text-left rounded-lg px-3 py-2 font-body text-body-sm text-light-on-surface hover:bg-navy-brand hover:text-on-navy transition-colors">Can I register for two overlapping events?</button>
+                <button type="button" role="menuitem" data-question="How do I join a student club on CampusPulse?" class="preset-q-item w-full text-left rounded-lg px-3 py-2 font-body text-body-sm text-light-on-surface hover:bg-navy-brand hover:text-on-navy transition-colors">How do I join a student club on CampusPulse?</button>
+                <button type="button" role="menuitem" data-question="Who do I contact if an event is postponed?" class="preset-q-item w-full text-left rounded-lg px-3 py-2 font-body text-body-sm text-light-on-surface hover:bg-navy-brand hover:text-on-navy transition-colors">Who do I contact if an event is postponed?</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Typing Input + Send Button inside Preselected Section -->
+          <div class="pt-gutter-sm border-t border-light-outline-variant flex flex-col gap-2">
+            <div id="eva-reject-banner" class="hidden rounded-lg bg-rose-50 border border-rose-300 px-3.5 py-2 flex items-center gap-2 text-rose-700 font-body text-body-sm">
+              <span class="material-symbols-outlined text-[16px] text-[#E11D48] shrink-0" aria-hidden="true">error</span>
+              <span>Only preselected questions above are accepted while AI is disconnected.</span>
+            </div>
+            <form id="eva-chat-form" class="flex items-center gap-gutter-sm">
+              <input type="text" id="eva-chat-input" maxlength="500" placeholder="The AI is currently offline. Only preselected questions are accepted." class="flex-1 rounded-lg border border-light-outline-variant bg-light-surface px-4 py-2.5 font-body text-body-md text-light-on-surface placeholder:text-light-on-surface-variant focus:border-navy-brand focus:ring-2 focus:ring-gold-accent/40 focus:outline-none">
+              <button type="submit" class="inline-flex items-center gap-1.5 rounded-lg bg-gold-accent text-on-gold px-4 py-2.5 font-label text-label-md hover:bg-gold-hover shrink-0"><span>Send</span><span class="material-symbols-outlined text-[18px]" aria-hidden="true">send</span></button>
+            </form>
+          </div>
+        </section>
+
+        <!-- D. Chat Interface + E. AI Event Recommendations -->
+        <section aria-label="Conversation" class="relative z-10 rounded-xl bg-light-surface-card border border-light-outline-variant shadow-[0_2px_10px_rgba(16,33,84,0.04)] p-card-pad shadow-[0_4px_16px_rgba(24,49,120,0.04)] flex flex-col gap-gutter-lg">
+          <div id="chat-messages" role="log" aria-live="polite" class="flex flex-col gap-gutter-md">
+          </div>
+
+        </section>
+      
+</template>
+<template id="eva-user">
+<div class="self-end max-w-lg rounded-xl bg-navy-brand text-on-navy px-4 py-3 font-body text-body-md"></div>
+</template>
+<template id="eva-assistant">
+<div class="self-start max-w-2xl rounded-xl bg-light-surface-subtle border border-light-outline-variant p-gutter-lg flex flex-col gap-gutter-md"><p class="font-body text-body-md text-light-on-surface"></p><div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md"></div></div>
+</template>
+<template id="eva-card">
+<div class="rounded-lg bg-light-surface-card border border-light-outline-variant shadow-[0_2px_10px_rgba(16,33,84,0.04)] p-gutter-md flex flex-col justify-between gap-2">
+                  <div>
+                    <span class="rounded-full bg-purple-50 text-purple-700 px-2 py-0.5 font-label text-label-sm"></span>
+                    <h3 class="font-label text-label-md text-light-on-surface mt-1"></h3>
+                    <p class="font-body text-body-sm text-light-on-surface-variant"></p>
+                    <p class="font-label text-label-sm text-success-green mt-1 tabular-nums"></p>
+                  </div>
+                  <a  class="w-fit rounded-lg bg-navy-brand text-on-navy px-3 py-1.5 font-label text-label-sm">View Event</a>
+                </div>
+</template>
+<template id="eva-rejected">
+            <div class="self-start max-w-2xl rounded-xl bg-rose-50 border border-rose-300 p-gutter-md flex items-start gap-2.5">
+              <span class="material-symbols-outlined text-[20px] text-[#E11D48] shrink-0 mt-0.5" aria-hidden="true">block</span>
+              <div>
+                <p class="font-label text-label-md text-rose-700">Request Rejected — AI Disconnected</p>
+                <p class="font-body text-body-sm text-light-on-surface-variant mt-0.5">EVA is not connected to a live AI right now. Custom questions outside the preselected options cannot be answered—please tap one of the preselected questions above.</p>
+              </div>
+            </div>
+</template>

@@ -1,0 +1,127 @@
+/* Ask EVA appearance from the shared light/dark AI-Fix reference. */
+[data-eva] button {
+    border-style: solid;
+    cursor: pointer;
+}
+[data-eva] button:disabled { cursor: wait; }
+[data-eva] .cat-chevron.rotate-180 { transform: rotate(180deg); }
+[data-eva] #chat-messages > div { overflow-wrap: anywhere; }
+[data-eva] #chat-messages > div > p:first-of-type { white-space: pre-wrap; }
+[data-eva] #eva-chat-input {
+    min-width: 0;
+    height: 42px;
+    color: #0F172A;
+    background-color: #F4F6FA;
+    border: 1px solid #DCE3F0;
+}
+html.dark [data-eva] #eva-chat-input {
+    background-color: #0B1530;
+    color: #F4F6FA;
+    border-color: rgba(148, 163, 184, 0.28);
+}
+[data-eva] #eva-chat-input:focus { border-color: #183178; }
+[data-eva] #eva-chat-form.border-t { border-top-style: solid; }
+body[data-page="ask-eva"] main[data-eva] { max-width: 64rem; }
+body[data-page="ask-eva"] .workspace-breadcrumb { max-width: 66rem; }
+
+body[data-page="ask-eva"] { color: #0F172A; }
+html.dark body[data-page="ask-eva"] { background-color: #0B1530; color: #F4F6FA; }
+html.dark body[data-page="ask-eva"]:not(.cp-gradient-bg) #cp-page-root { background-color: #0B1530; }
+body[data-page="ask-eva"] .workspace-shell { min-height: max(100dvh, 1024px); }
+body[data-page="ask-eva"] [data-eva] :is(.text-light-on-surface, .preset-q-item) { color: #0F172A; }
+html.dark body[data-page="ask-eva"] [data-eva] :is(.text-light-on-surface, .preset-q-item) { color: #F8FAFC; }
+html body[data-page="ask-eva"] [data-eva] .preset-q-item:hover { color: white; }
+html.dark body[data-page="ask-eva"] #cp-ambient-backdrop {
+    background: linear-gradient(135deg, #050914 0%, #091229 50%, #100C24 100%);
+}
+html.dark body[data-page="ask-eva"] .cp-ambient-mist {
+    mix-blend-mode: screen;
+    opacity: 0.48;
+    filter: blur(56px) saturate(1.15) brightness(0.75);
+}
+html.dark body[data-page="ask-eva"] .cp-ambient-mist:nth-child(1) { background: radial-gradient(circle, rgba(125, 211, 252, 0.80), rgba(129, 140, 248, 0.50) 50%, transparent 74%); }
+html.dark body[data-page="ask-eva"] .cp-ambient-mist:nth-child(2) { background: radial-gradient(circle, rgba(196, 181, 253, 0.72), rgba(96, 165, 250, 0.45) 50%, transparent 74%); }
+html.dark body[data-page="ask-eva"] .cp-ambient-mist:nth-child(3) { background: radial-gradient(circle, rgba(253, 224, 71, 0.72), rgba(253, 164, 175, 0.48) 50%, transparent 74%); }
+html.dark body[data-page="ask-eva"] .cp-ambient-mist:nth-child(4) { background: radial-gradient(circle, rgba(253, 164, 175, 0.72), rgba(253, 186, 116, 0.45) 50%, transparent 74%); }
+html.dark body[data-page="ask-eva"] .cp-ambient-mist:nth-child(5) { background: radial-gradient(circle, rgba(94, 234, 212, 0.68), rgba(253, 224, 71, 0.45) 50%, transparent 74%); }
+html.dark body[data-page="ask-eva"] .cp-ambient-mist:nth-child(6) { background: radial-gradient(circle, rgba(147, 197, 253, 0.75), rgba(249, 168, 212, 0.48) 50%, transparent 74%); }
+html.dark body[data-page="ask-eva"] #cp-ambient-sheen { opacity: 0; }
+html.dark [data-eva] span.bg-gold-soft.text-on-gold { background-color: #FEF3C7; color: #13234E; }
+
+@media (prefers-reduced-motion: no-preference) {
+    html.dark body[data-page="ask-eva"] .animate-mist-1 { animation-name: mist-drift-1; }
+    html.dark body[data-page="ask-eva"] .animate-mist-2 { animation-name: mist-drift-2; }
+    html.dark body[data-page="ask-eva"] .animate-mist-3 { animation-name: mist-drift-3; }
+    html.dark body[data-page="ask-eva"] .animate-mist-4 { animation-name: mist-drift-4; }
+}
+html.dark [data-eva] .bg-light-surface { background-color: #0B1530; }
+html.dark [data-eva] .bg-light-surface-card {
+    background-color: #132147;
+    border-color: #22356B;
+}
+html.dark [data-eva] .bg-light-surface-subtle { background-color: #192B59; }
+html.dark [data-eva] .text-light-on-surface { color: #F8FAFC; }
+html.dark [data-eva] .text-light-on-surface-variant { color: #CBD5E1; }
+html.dark [data-eva] .border-light-outline-variant { border-color: rgba(148, 163, 184, 0.28); }
+html.dark [data-eva] .text-navy-brand { color: #93C5FD; }
+html.dark [data-eva] .text-success-green { color: #4ADE80; }
+html.dark [data-eva] .bg-purple-50.text-purple-700 { background-color: #faf5ff; color: #7E22CE; }
+html.dark [data-eva] input::placeholder { color: #94A3B8; }
+
+body:is(.cp-gradient-bg, .workspace-gradient) [data-eva] .bg-light-surface-card {
+    background-color: rgba(255, 255, 255, 0.35);
+    background-image: linear-gradient(135deg, rgba(255, 255, 255, 0.45), rgba(255, 255, 255, 0.25));
+    backdrop-filter: blur(24px) saturate(150%);
+    border-color: rgba(255, 255, 255, 0.75) !important;
+    box-shadow: 0 8px 32px rgba(16, 33, 84, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+}
+body:is(.cp-gradient-bg, .workspace-gradient) [data-eva] .bg-light-surface-subtle {
+    background-color: rgba(255, 255, 255, 0.48);
+    backdrop-filter: blur(12px);
+    border-color: rgba(255, 255, 255, 0.65);
+}
+html.dark body:is(.cp-gradient-bg, .workspace-gradient) [data-eva] .bg-light-surface-card {
+    background-color: rgba(19, 33, 71, 0.45) !important;
+    background-image: linear-gradient(135deg, rgba(22, 39, 86, 0.52), rgba(16, 29, 68, 0.36)) !important;
+    border-color: rgba(184, 198, 228, 0.22) !important;
+    box-shadow: 0 12px 32px rgba(5, 10, 26, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.16) !important;
+}
+html.dark body:is(.cp-gradient-bg, .workspace-gradient) [data-eva] .bg-light-surface-subtle {
+    background-color: rgba(25, 43, 89, 0.48);
+    backdrop-filter: blur(10px);
+}
+
+[data-eva] button:not(:disabled), [data-eva] #chat-messages a {
+    transition: transform 150ms ease-out, translate 150ms ease-out, scale 150ms ease-out,
+        box-shadow 150ms ease-out, background-color 150ms ease-out, border-color 150ms ease-out,
+        color 150ms ease-out;
+}
+[data-eva] button:not(:disabled):hover, [data-eva] #chat-messages a:hover {
+    translate: 0 -2px;
+    scale: 1.03;
+    box-shadow: 0 6px 16px rgba(24, 49, 120, 0.16);
+}
+[data-eva] button:not(:disabled):active, [data-eva] #chat-messages a:active {
+    translate: 0 0;
+    scale: 1;
+}
+
+@keyframes eva-domino-item {
+    from { opacity: 0; transform: translateY(-6px) scale(0.97); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+}
+[data-eva] .cp-domino-open > * {
+    animation: eva-domino-item 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+[data-eva] .cp-domino-open > :nth-child(2) { animation-delay: 55ms; }
+[data-eva] .cp-domino-open > :nth-child(3) { animation-delay: 110ms; }
+[data-eva] .cp-domino-open > :nth-child(4) { animation-delay: 165ms; }
+[data-eva] .cp-domino-open > :nth-child(5) { animation-delay: 220ms; }
+[data-eva] .cp-domino-open > :nth-child(6) { animation-delay: 275ms; }
+[data-eva] .cp-domino-open > :nth-child(7) { animation-delay: 330ms; }
+[data-eva] .cp-domino-open > :nth-child(8) { animation-delay: 385ms; }
+
+@media (prefers-reduced-motion: reduce) {
+    [data-eva] .cp-domino-open > * { animation: none !important; }
+    [data-eva] button:not(:disabled):hover, [data-eva] #chat-messages a:hover { translate: none; scale: none; }
+}

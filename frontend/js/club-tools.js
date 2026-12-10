@@ -214,88 +214,10 @@ const ClubTools = (() => {
         return chart;
     }
 
-    async function ask() {
-        const conversation = section("Conversation");
-        const log = q("#club-eva-log", conversation);
-        const [questionSample, answerSample] = q("#club-eva-bubbles", conversation).content.children;
-        const cardsSample = answerSample.querySelector("a").parentElement;
-        const composer = q("form", conversation);
-        const input = q("input", composer);
-        const send = q("button", composer);
-        const clear = q("#club-eva-new-chat");
-        const history = await call("eva");
-        log.replaceChildren();
-        log.setAttribute("role", "log");
-        log.setAttribute("aria-live", "polite");
-        set(clear.closest("section"), "p",
-            "I’m EVA, your Event Virtual Assistant. Ask about published campus events and your club’s events, registrations and analytics.");
-        const prompts = all("button", section("Suggested questions"));
-        text(prompts[4], "What events are organised by " + S.state.profile.club + "?");
-        function question(value) {
-            const box = questionSample.cloneNode(true);
-            text(box, value);
-            log.append(box);
-            return box;
-        }
-        function answer(value, events = []) {
-            const box = answerSample.cloneNode(true);
-            set(box, "p", value);
-            const cards = q("a", box).parentElement.parentElement;
-            cards.replaceChildren();
-            box.lastElementChild.hidden = !events.length;
-            for (const event of events) {
-                const card = cardsSample.cloneNode(true);
-                set(card, "span", event.category);
-                set(card, "h3", event.title);
-                fill(all("p", card), [join(event.club, date(event.date), clock(event.time), event.venue),
-                    join(S.fee(event), event.remainingSeats + " seats left", "Closes " + date(event.deadline))]);
-                const link = q("a", card);
-                link.href = event.club === S.state.profile.club ? view(event) : "/student/event-details.html?id=" + encodeURIComponent(event.id);
-                if (event.club !== S.state.profile.club) {
-                    link.href = "#";
-                    link.onclick = (click) => {
-                        click.preventDefault();
-                        S.customDialog(event.title, node("p", join(date(event.date), clock(event.time), event.venue, S.fee(event))), []);
-                    };
-                }
-                cards.append(card);
-            }
-            log.append(box);
-            log.scrollTop = log.scrollHeight;
-        }
-        history.forEach((pair) => { question(pair.question); answer(pair.answer); });
-        function sendQuestion(value) {
-            if (!value.trim() || send.disabled) return;
-            const bubble = question(value);
-            clear.disabled = true;
-            const waiting = node("p", "EVA is preparing an answer…", "text-body-sm");
-            log.append(waiting);
-            run(async () => {
-                try {
-                    const reply = await call("eva", "POST", { question: value });
-                    answer(reply.answer, reply.events);
-                } catch (error) {
-                    bubble.remove();
-                    input.value = value;
-                    throw error;
-                } finally {
-                    waiting.remove();
-                    clear.disabled = false;
-                }
-            }, send);
-        }
-        composer.onsubmit = (event) => {
-            event.preventDefault();
-            const value = input.value.trim();
-            if (value && !send.disabled) { input.value = ""; sendQuestion(value); }
-        };
-        prompts.forEach((prompt) => { prompt.onclick = () => sendQuestion(prompt.textContent); });
-        clear.onclick = () => run(async () => {
-            await call("eva", "DELETE");
-            log.replaceChildren();
-            input.value = "";
-            input.focus();
-        }, clear);
+    function ask() {
+        return CampusPulseEva.mount(S.main, {
+            history: "/api/club/eva", eventUrl: S.view, language: S.state.profile.language, club: true
+        });
     }
 
     async function notifications() {
@@ -391,7 +313,7 @@ const ClubTools = (() => {
             set(personal, "#club-name-display", profile.club);
             set(personal.firstElementChild, "p", profile.faculty || "Faculty managed by System Admin");
             text(q(":scope > div:nth-child(2) > :last-child", personal), profile.description || "No club description yet.");
-            fill(all(":scope > div:last-child strong", personal), [join(account.name, account.id), profile.contact || "—", profile.faculty || "—"]);
+            fill(all(":scope > div:last-child strong", personal), [join(account.name, account.id), profile.contact || "â€”", profile.faculty || "â€”"]);
             fill(all("article p", summary), [stats.total, stats.upcoming]);
             tabs.forEach((tab, i) => {
                 tab.className = styles[i === Number(past) ? 0 : 1];
@@ -403,7 +325,7 @@ const ClubTools = (() => {
                 set(item, "strong", event.title);
                 const p = q("strong", item).parentElement;
                 const spans = all("span", p);
-                if (spans.length) text(spans.at(-1), " · " + join(event.category, date(event.date), event.registrations + "/" + event.capacity + " reg"));
+                if (spans.length) text(spans.at(-1), " Â· " + join(event.category, date(event.date), event.registrations + "/" + event.capacity + " reg"));
                 const link = node("a", "View Details", "text-label-sm text-navy-brand underline");
                 link.href = view(event);
                 item.append(link);
@@ -411,7 +333,7 @@ const ClubTools = (() => {
             }, "No events to show.");
             S.repeat(adminHost, administrators, (member) => {
                 const item = adminExample.cloneNode(true);
-                fill(all("strong, span", item), [member.name, member.id + " · Club Admin"]);
+                fill(all("strong, span", item), [member.name, member.id + " Â· Club Admin"]);
                 return item;
             }, "No administrators are assigned.");
         }
@@ -520,7 +442,7 @@ const ClubTools = (() => {
             if (root.nodeType === Node.TEXT_NODE) texts.push(root);
             while (walker.nextNode()) texts.push(walker.currentNode);
             for (const item of texts) {
-                if (item.parentElement?.closest(".material-symbols-outlined")) continue;
+                if (item.parentElement?.closest(".material-symbols-outlined, [data-eva]")) continue;
                 const value = item.nodeValue.trim();
                 if (malay[value]) item.nodeValue = item.nodeValue.replace(value, malay[value]);
             }

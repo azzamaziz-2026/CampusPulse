@@ -227,90 +227,6 @@ const StudentAccount = (() => {
         };
     }
 
-    async function ask() {
-        const workspace = section("Conversation");
-        const log = workspace.firstElementChild;
-        const [userTemplate, answerTemplate] = log.children;
-        const recommendationContainer = q("a", answerTemplate).parentElement.parentElement;
-        const recommendation = recommendationContainer.firstElementChild;
-        const form = q("form", workspace);
-        const input = q("input", form);
-        const send = q("button", form);
-        const newChat = q("main > section:first-of-type button");
-        const chatPath = "/api/me/eva-chat";
-        const history = await api.request("GET", chatPath);
-        log.replaceChildren();
-        log.setAttribute("role", "log");
-        log.setAttribute("aria-live", "polite");
-        function appendAnswer(answer, events = []) {
-            const bubble = answerTemplate.cloneNode(true);
-            q("p", bubble).dataset.userContent = "";
-            set(bubble, "p", answer);
-            const cards = q("a", bubble).parentElement.parentElement;
-            cards.replaceChildren();
-            q(":scope > p:last-child", bubble).hidden = !events.length;
-            for (const event of events) {
-                const card = recommendation.cloneNode(true);
-                set(card, "span", event.category);
-                set(card, "h3", event.title);
-                fill(all("p", card), [join(event.club, date(event.date), clock(event.time), event.venue),
-                    join(event.feeDisplay, event.remainingSeats + " seats left", "Closes " + date(event.deadline))]);
-                q("a", card).href = eventUrl(event.id);
-                cards.append(card);
-            }
-            log.append(bubble);
-            log.scrollTop = log.scrollHeight;
-        }
-        for (const pair of history) {
-            const bubble = userTemplate.cloneNode(true);
-            text(bubble, pair.question);
-            log.append(bubble);
-            appendAnswer(pair.answer, pair.events || []);
-        }
-        async function submit(question) {
-            if (!question.trim() || send.disabled) return;
-            const bubble = userTemplate.cloneNode(true);
-            text(bubble, question);
-            log.append(bubble);
-            const waiting = node("p", "EVA is preparing an answer…", "text-body-sm text-light-on-surface-variant");
-            log.append(waiting);
-            log.scrollTop = log.scrollHeight;
-            newChat.disabled = true;
-            await run(async () => {
-                try {
-                    const result = await api.ask(question);
-                    appendAnswer(result.answer, result.events || []);
-                } catch (error) {
-                    bubble.remove();
-                    input.value = question;
-                    throw error;
-                } finally {
-                    waiting.remove();
-                    newChat.disabled = false;
-                }
-            }, send);
-        }
-        form.onsubmit = (event) => {
-            event.preventDefault();
-            const question = input.value.trim();
-            if (!question || send.disabled) return;
-            input.value = "";
-            submit(question);
-        };
-        all("button", section("Suggested questions")).forEach((button) => {
-            const question = button.textContent.trim();
-            button.onclick = () => submit(question);
-        });
-        newChat.onclick = () => run(async () => {
-            await api.request("DELETE", chatPath);
-            log.replaceChildren();
-            input.value = "";
-            input.focus();
-        }, newChat);
-        const prefill = new URLSearchParams(location.search).get("q");
-        if (prefill) input.value = prefill;
-    }
-
     const malay = {
         Home: "Laman Utama", Student: "Pelajar", Main: "Utama", Events: "Acara", Discover: "Terokai", Account: "Akaun",
         "Explore Events": "Terokai Acara", "Event Details": "Butiran Acara", "My Registrations": "Pendaftaran Saya",
@@ -456,5 +372,5 @@ const StudentAccount = (() => {
     }
 
     return { "my-profile": profile, settings, notifications, "submit-event-request": submitRequest,
-        "ask-eva": ask, translateInterface, passwordDialog };
+        translateInterface, passwordDialog };
 })();

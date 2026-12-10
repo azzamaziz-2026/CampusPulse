@@ -322,5 +322,13 @@ older records with defaults for the appended text fields.
 
 `StudentPreferences.getTheme()` exposes the persisted student theme, matching
 the accessor on `ClubPreferences` and `AdminPreferences`.
-`ApiRouter.getPageTheme(HttpExchange)` reads the preference for the current
+`ApiRouter.getPageAppearance(HttpExchange)` reads the preference for the current
 session. `CampusPulseServer` uses that value when serving HTML.
+
+
+### Ask EVA connectivity and presets
+
+`ApiRouter.handleAsk` serves both roles and scopes model context before calling `AIAssistant.askEva`.
+`AIAssistant.probeEva` checks the configured completion endpoint using a short probe.
+`EvaPresets` maps the reference's 26 questions to deterministic rules over authorised event and registration arrays.
+`SessionManager` keeps display replies and model history in bounded arrays aligned to each session.

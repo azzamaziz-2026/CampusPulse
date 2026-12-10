@@ -339,6 +339,8 @@ never be rejected; only individual student events require approval.**
 - [x] Replace the Club Admin interface with the ten supplied reference pages and open Dashboard after login.
 - [x] Connect immediate publishing, club-owned event and participant management, registration history, and student notices.
 - [x] Connect Club Calendar, Ask EVA, analytics, notifications, profile, settings, and exports to Java.
+- [x] Replace both Ask EVA screens with the shared AI-Fix layout, provider status checks and the 26 Java offline presets. See the Ask EVA entries in the verification checklist.
+
 - [x] Compare the ten pages in Edge and verify club ownership, student visibility, moderation, and persisted data using isolated fixtures.
 
 ## Supplied design integration (9 Dec 2026)

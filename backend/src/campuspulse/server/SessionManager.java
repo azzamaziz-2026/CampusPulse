@@ -34,6 +34,7 @@ public class SessionManager {
     // chat history per session (parallel plain arrays + counters)
     private String[][] chatHistoryUser = new String[MAX_SESSIONS][];
     private String[][] chatHistoryAssistant = new String[MAX_SESSIONS][];
+    private String[][] chatHistoryDisplay = new String[MAX_SESSIONS][];
     private int[] chatHistoryCount = new int[MAX_SESSIONS];
 
     private final SecureRandom random = new SecureRandom();
@@ -91,12 +92,14 @@ public class SessionManager {
                     lastUsedMillis[j] = lastUsedMillis[j + 1];
                     chatHistoryUser[j] = chatHistoryUser[j + 1];
                     chatHistoryAssistant[j] = chatHistoryAssistant[j + 1];
+                    chatHistoryDisplay[j] = chatHistoryDisplay[j + 1];
                     chatHistoryCount[j] = chatHistoryCount[j + 1];
                 }
                 tokens[sessionCount - 1] = null;
                 users[sessionCount - 1] = null;
                 chatHistoryUser[sessionCount - 1] = null;
                 chatHistoryAssistant[sessionCount - 1] = null;
+                chatHistoryDisplay[sessionCount - 1] = null;
                 chatHistoryCount[sessionCount - 1] = 0;
                 sessionCount--;
                 return;
@@ -131,6 +134,7 @@ public class SessionManager {
         chatHistoryCount[index] = 0;
         chatHistoryUser[index] = null;
         chatHistoryAssistant[index] = null;
+        chatHistoryDisplay[index] = null;
     }
 
     public String[] getChatHistoryUser(String token) {
@@ -138,12 +142,12 @@ public class SessionManager {
         if (i < 0) {
             return new String[0];
         }
-        int n = chatHistoryCount[i];
-        String[] out = new String[n];
-        for (int j = 0; j < n; j++) {
-            out[j] = chatHistoryUser[i][j];
+        String[] out = new String[chatHistoryCount[i]];
+        int count = 0;
+        for (int j = 0; j < chatHistoryCount[i]; j++) {
+            if (chatHistoryAssistant[i][j] != null) out[count++] = chatHistoryUser[i][j];
         }
-        return out;
+        return java.util.Arrays.copyOf(out, count);
     }
 
     /** The session's assistant-side chat history (exact size). */
@@ -152,19 +156,25 @@ public class SessionManager {
         if (i < 0) {
             return new String[0];
         }
-        int n = chatHistoryCount[i];
-        String[] out = new String[n];
-        for (int j = 0; j < n; j++) {
-            out[j] = chatHistoryAssistant[i][j];
+        String[] out = new String[chatHistoryCount[i]];
+        int count = 0;
+        for (int j = 0; j < chatHistoryCount[i]; j++) {
+            if (chatHistoryAssistant[i][j] != null) out[count++] = chatHistoryAssistant[i][j];
         }
-        return out;
+        return java.util.Arrays.copyOf(out, count);
     }
 
     /**
      * Stores one question/answer exchange for this session, capped at
      * MAX_CHAT_HISTORY (oldest dropped when full). Plain arrays only.
      */
-    public void appendChatHistory(String token, String question, String answer) {
+    public String[] getChatHistoryDisplay(String token) {
+        int i = indexOf(token);
+        if (i < 0 || chatHistoryCount[i] == 0) return new String[0];
+        return java.util.Arrays.copyOf(chatHistoryDisplay[i], chatHistoryCount[i]);
+    }
+
+    public void appendChatHistory(String token, String question, String answer, String display) {
         int i = indexOf(token);
         if (i < 0) {
             return;   // no session (e.g. expired meanwhile): just skip
@@ -172,6 +182,7 @@ public class SessionManager {
         if (chatHistoryUser[i] == null) {
             chatHistoryUser[i] = new String[MAX_CHAT_HISTORY];
             chatHistoryAssistant[i] = new String[MAX_CHAT_HISTORY];
+            chatHistoryDisplay[i] = new String[MAX_CHAT_HISTORY];
         }
         int n = chatHistoryCount[i];
         if (n >= MAX_CHAT_HISTORY) {
@@ -179,11 +190,13 @@ public class SessionManager {
             for (int j = 1; j < MAX_CHAT_HISTORY; j++) {
                 chatHistoryUser[i][j - 1] = chatHistoryUser[i][j];
                 chatHistoryAssistant[i][j - 1] = chatHistoryAssistant[i][j];
+                chatHistoryDisplay[i][j - 1] = chatHistoryDisplay[i][j];
             }
             n = MAX_CHAT_HISTORY - 1;
         }
         chatHistoryUser[i][n] = question;
         chatHistoryAssistant[i][n] = answer;
+        chatHistoryDisplay[i][n] = display;
         chatHistoryCount[i] = n + 1;
     }
 
@@ -212,12 +225,14 @@ public class SessionManager {
                     lastUsedMillis[j] = lastUsedMillis[j + 1];
                     chatHistoryUser[j] = chatHistoryUser[j + 1];
                     chatHistoryAssistant[j] = chatHistoryAssistant[j + 1];
+                    chatHistoryDisplay[j] = chatHistoryDisplay[j + 1];
                     chatHistoryCount[j] = chatHistoryCount[j + 1];
                 }
                 tokens[sessionCount - 1] = null;
                 users[sessionCount - 1] = null;
                 chatHistoryUser[sessionCount - 1] = null;
                 chatHistoryAssistant[sessionCount - 1] = null;
+                chatHistoryDisplay[sessionCount - 1] = null;
                 chatHistoryCount[sessionCount - 1] = 0;
                 sessionCount--;
                 i--;   // re-check this slot after the shift

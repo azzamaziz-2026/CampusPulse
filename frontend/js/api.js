@@ -44,7 +44,7 @@ const CampusPulseApi = (() => {
      *          success is true; rejected with an Error carrying
      *          { network, status, errorCode, message } otherwise.
      */
-    async function request(method, path, body) {
+    async function request(method, path, body, timeout = TIMEOUT_MS) {
         const isPath = path.startsWith("/");
         const isAbsoluteUrl = /^https?:\/\//i.test(path);
         if (!isPath && !isAbsoluteUrl) {
@@ -52,7 +52,7 @@ const CampusPulseApi = (() => {
         }
 
         const controller = new AbortController();
-        const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
+        const timer = setTimeout(() => controller.abort(), timeout);
 
         let response;
         try {

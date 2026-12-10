@@ -1,4 +1,4 @@
-﻿/* ===================================================================
+/* ===================================================================
    CampusPulse Student Account V3 â€” controllers for My
    Registrations, My Calendar, Ask EVA, Notifications, My Profile,
    Settings and Submit Event Request.
@@ -494,106 +494,10 @@
     // =================================================================
     // ASK EVA
     // =================================================================
-    S.page("ask-eva", async ({ main }) => {
-        const newChat = q("#student-eva-new-chat", main);
-        const chipBox = q('[aria-label="Suggested questions"] > div', main);
-        const log = q("#student-eva-log", main);
-        const form = q('[aria-label="Conversation"] form', main);
-        const input = q("#eva-message", form);
-        const send = q('[type="submit"]', form);
-        const userTemplate = q("#student-eva-user-bubble", main);
-        const cardTemplate = q("#student-eva-event-card", main);
+    S.page("ask-eva", ({ main, state }) => CampusPulseEva.mount(main, {
+        history: "/api/me/eva-chat", eventUrl: (event) => S.eventUrl(event.id), language: state.preferences.language
+    }));
 
-        function userBubble(question) {
-            const bubble = userTemplate.content.firstElementChild.cloneNode(true);
-            bubble.textContent = question;
-            return bubble;
-        }
-        function recommendationCard(event) {
-            const card = cardTemplate.content.firstElementChild.cloneNode(true);
-            q("span", card).textContent = event.category;
-            q("h3", card).textContent = event.title;
-            const [description, capacity] = all("p", card);
-            description.textContent = join(event.club, shortDate(event.date), clock(event.time), event.venue);
-            capacity.textContent = join(event.feeDisplay, event.remainingSeats + " seats left", "Closes " + shortDate(event.deadline));
-            q("a", card).href = eventUrl(event.id);
-            return card;
-        }
-        function answerBubble(question, reply) {
-            const isGreeting = /^(hi|hello|hey|hai|helo|salam|assalamualaikum)([ ,]+eva)?[.!? ]*$/i.test(question.trim());
-            const bubble = el("div", "self-start max-w-2xl rounded-xl bg-light-surface-subtle border"
-                + " border-light-outline-variant p-gutter-lg flex flex-col gap-gutter-md");
-            const text = el("p", "cp-eva-answer font-body text-body-md text-light-on-surface");
-            text.dataset.userContent = "";
-            text.textContent = isGreeting ? "Hello! I'm EVA. How can I help you with campus events?" : reply.answer;
-            bubble.append(text);
-            if (!isGreeting && reply.recommendationsRequested === true && reply.events?.length) {
-                const cards = el("section", "grid grid-cols-1 sm:grid-cols-2 gap-gutter-md");
-                cards.setAttribute("aria-label", "Matching events");
-                reply.events.forEach((event) => cards.append(recommendationCard(event)));
-                bubble.append(cards);
-                bubble.append(el("p", "font-body text-body-sm text-light-on-surface-variant",
-                    'Click View Event to open full details and complete registration.'));
-            }
-            log.append(bubble);
-            log.scrollTop = log.scrollHeight;
-        }
-
-        const history = await api.request("GET", "/api/me/eva-chat");
-        for (const pair of history) {
-            log.append(userBubble(pair.question));
-            answerBubble(pair.question, pair);
-        }
-
-        async function submit(question) {
-            if (!question.trim() || send.disabled) return;
-            log.append(userBubble(question));
-            const waiting = el("p", "self-start inline-flex items-center gap-2 text-body-sm text-light-on-surface-variant");
-            waiting.setAttribute("role", "status");
-            const dots = el("span", "cp-typing");
-            dots.setAttribute("aria-hidden", "true");
-            dots.append(el("span"), el("span"), el("span"));
-            waiting.append(dots, el("span", null, "EVA is preparing an answer."));
-            log.append(waiting);
-            log.scrollTop = log.scrollHeight;
-            newChat.disabled = true;
-            await run(async () => {
-                try {
-                    const result = await api.ask(question);
-                    answerBubble(question, result);
-                } catch (error) {
-                    waiting.remove();
-                    input.value = question;
-                    throw error;
-                } finally {
-                    waiting.remove();
-                    newChat.disabled = false;
-                }
-            }, send);
-        }
-        form.addEventListener("submit", (event) => {
-            event.preventDefault();
-            const question = input.value.trim();
-            if (!question || send.disabled) return;
-            input.value = "";
-            submit(question);
-        });
-        chipBox.querySelectorAll("button").forEach((button) => {
-            button.addEventListener("click", () => submit(button.textContent.trim()));
-        });
-        newChat.addEventListener("click", () => run(async () => {
-            await api.request("DELETE", "/api/me/eva-chat");
-            log.replaceChildren();
-            input.value = "";
-            input.focus();
-        }, newChat));
-        const prefill = new URLSearchParams(location.search).get("q");
-        if (prefill) input.value = prefill;
-    });
-
-    // =================================================================
-    // NOTIFICATIONS
-    // =================================================================
     S.page("notifications", async ({ main }) => {
         let rows = await api.request("GET", "/api/me/notifications");
         let tab = 0;
@@ -1242,7 +1146,7 @@ const malay = {
             while (walker.nextNode()) nodes.push(walker.currentNode);
             if (root.nodeType === Node.TEXT_NODE) nodes.push(root);
             for (const item of nodes) {
-                if (item.parentElement?.closest(".material-symbols-outlined, [data-user-content]")) continue;
+                if (item.parentElement?.closest(".material-symbols-outlined, [data-user-content], [data-eva]")) continue;
                 const value = item.nodeValue.trim();
                 const unread = value.match(/^Unread \((\d+)\)$/);
                 let replacement = malay[value];

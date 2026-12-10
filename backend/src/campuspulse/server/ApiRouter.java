@@ -7,6 +7,8 @@ import com.sun.net.httpserver.HttpExchange;
 
 import campuspulse.ai.AIAssistant;
 import campuspulse.exception.CampusPulseException;
+import campuspulse.exception.AIServiceException;
+import campuspulse.exception.AIResponseException;
 import campuspulse.exception.EventNotFoundException;
 import campuspulse.exception.InvalidEventDataException;
 import campuspulse.exception.InvalidFileFormatException;
@@ -193,6 +195,7 @@ public class ApiRouter {
             // ---- Phase 6B: AI (slow calls: run on the AI thread) ----
             } else if (path.equals("/api/ai/translate")
                     || path.equals("/api/ai/ask")
+                    || (path.equals("/api/club/eva") && method.equals("POST"))
                     || path.equals("/api/ai/weekly-summary")) {
                 runOnAiThread(exchange, path, method);
 
@@ -313,7 +316,7 @@ public class ApiRouter {
             try {
                 if (path.equals("/api/ai/translate")) {
                     handleTranslate(exchange, method);
-                } else if (path.equals("/api/ai/ask")) {
+                } else if (path.equals("/api/ai/ask") || path.equals("/api/club/eva")) {
                     handleAsk(exchange, method);
                 } else if (path.equals("/api/ai/extract")) {
                     handleExtract(exchange, method);
@@ -1150,27 +1153,7 @@ public class ApiRouter {
                 requireXhr(exchange);
                 sessionManager.clearChatHistory(token);
             }
-            String[] questions = sessionManager.getChatHistoryUser(token);
-            String[] answers = sessionManager.getChatHistoryAssistant(token);
-            String[] rows = new String[questions.length];
-            for (int i = 0; i < questions.length; i++) {
-                boolean requested = asksForEvaRecommendations(questions[i]);
-                LocalDate campusDate = LocalDate.now(java.time.ZoneId.of("Asia/Kuala_Lumpur"));
-                boolean weeklyList = asksForEvaWeeklyList(questions[i]);
-                String answer = answers[i];
-                String events = "[]";
-                if (weeklyList) {
-                    Event[] week = eventManager.getChatbotContext("this week", campusDate);
-                    answer = evaWeeklyListAnswer(week);
-                    events = evaEventCards(week);
-                } else if (requested) {
-                    events = evaRecommendations(eventManager.getChatbotContext(questions[i], campusDate), answer);
-                }
-                rows[i] = JsonUtil.object(new String[] { "question", "answer", "events", "recommendationsRequested" },
-                        new String[] { JsonUtil.quoted(questions[i]), JsonUtil.quoted(answer),
-                            events, String.valueOf(requested) });
-            }
-            data = jsonArray(rows);
+            data = jsonArray(sessionManager.getChatHistoryDisplay(token));
         } else if (path.endsWith("/notifications") && (method.equals("GET") || method.equals("PUT"))) {
             StudentNotice[] notices = studentNotices(student);
             StudentPreferences preferences = student.getPreferences();
@@ -1784,58 +1767,116 @@ public class ApiRouter {
      * chooses the data. Chat history is kept per session server-side
      * (plain arrays, capped like AIAssistant.MAX_CHAT_HISTORY).
      */
+    private record EvaConnection(boolean connected, long checkedAt) { }
+
+    private volatile EvaConnection evaConnection;
+
+    private boolean recentEvaCheck(EvaConnection connection) {
+        return connection != null && System.nanoTime() - connection.checkedAt() < 30_000_000_000L;
+    }
+
+    private synchronized boolean checkEvaConnection() {
+        EvaConnection current = evaConnection;
+        if (recentEvaCheck(current)) return current.connected();
+        boolean available = aiAssistant.probeEva();
+        // A real reply or failure during the probe takes precedence.
+        if (evaConnection != current) return evaConnection.connected();
+        EvaConnection result = new EvaConnection(available, System.nanoTime());
+        evaConnection = result;
+        return result.connected();
+    }
+
     private void handleAsk(HttpExchange exchange, String method)
             throws IOException, CampusPulseException {
-        if (!method.equals("POST")) {
-            CampusPulseServer.sendJson(exchange, 405, JsonUtil.error(
-                    "METHOD_NOT_ALLOWED", "Use POST for /api/ai/ask"));
+        User user = requireUser(exchange);
+        if (user == null) return;
+        boolean clubRoute = exchange.getRequestURI().getPath().equals("/api/club/eva");
+        if (clubRoute ? !(user instanceof ClubAdmin) : !(user instanceof Student || user instanceof ClubAdmin)) {
+            CampusPulseServer.sendJson(exchange, 403, JsonUtil.error("FORBIDDEN", "Ask EVA is unavailable for this role"));
             return;
         }
-        User user = requireUser(exchange);
-        if (user == null) {
+        if (method.equals("GET")) {
+            CampusPulseServer.sendJson(exchange, 200, JsonUtil.success("EVA status",
+                    "{\"connected\":" + checkEvaConnection() + "}"));
+            return;
+        }
+        if (!method.equals("POST")) {
+            CampusPulseServer.sendJson(exchange, 405, JsonUtil.error(
+                    "METHOD_NOT_ALLOWED", "Use GET or POST for EVA"));
             return;
         }
         requireXhr(exchange);
-
-        String body = CampusPulseServer.readBody(exchange);
-        String[][] fields = JsonUtil.parseObject(body);
+        String[][] fields = JsonUtil.parseObject(CampusPulseServer.readBody(exchange));
         String question = JsonUtil.getValue(fields, "question");
-        if (question == null || question.trim().isEmpty()) {
-            throw new InvalidFileFormatException("'question' is required");
+        if (question == null || question.isBlank() || question.length() > 500) {
+            CampusPulseServer.sendJson(exchange, 400, JsonUtil.error(
+                    "INVALID_QUESTION", "Enter a question of at most 500 characters"));
+            return;
         }
 
-        // server-side chat history per session (plain arrays, capped)
+        question = question.trim();
         String token = getSessionToken(exchange);
-        String[] historyUser = sessionManager.getChatHistoryUser(token);
-        String[] historyAssistant = sessionManager.getChatHistoryAssistant(token);
-
-        // ONLY the backend decides which events the AI may see
-        boolean weeklyList = asksForEvaWeeklyList(question);
-        Event[] context = eventManager.getChatbotContext(weeklyList ? "this week" : question.trim(),
-                LocalDate.now(java.time.ZoneId.of("Asia/Kuala_Lumpur")));
-
-        String answer;
-        if (weeklyList) {
-            answer = evaWeeklyListAnswer(context);
-        } else if (question.trim().matches("(?i)(hi|hello|hey|hai|helo|salam|assalamualaikum)([ ,]+eva)?[.!? ]*")) {
-            answer = "Hello! I'm EVA. How can I help you with campus events?";
-        } else if (question.trim().matches("(?i)(who are you|what can you do|what is eva|what are you)[.!? ]*")) {
-            answer = "I'm EVA, the CampusPulse event assistant. I can answer questions about event dates, venues, fees and registration.";
-        } else {
-            answer = aiAssistant.askCampusPulseWithFallback(question.trim(),
-                    context, historyUser, historyAssistant);
+        int preset = EvaPresets.indexOf(question);
+        LocalDate today = LocalDate.now(java.time.ZoneId.of("Asia/Kuala_Lumpur"));
+        boolean club = user instanceof ClubAdmin;
+        boolean malay = "ms".equals(club ? ((ClubAdmin) user).getPreferences().getLanguage()
+                : ((Student) user).getPreferences().get(3));
+        Event[] allowed = club ? clubEvents((ClubAdmin) user) : eventManager.getApprovedEvents();
+        EvaConnection current = evaConnection;
+        boolean connected = !recentEvaCheck(current) || current.connected();
+        boolean rejected = false;
+        boolean requested = asksForEvaRecommendations(question) || (preset >= 0 && preset <= 20);
+        String answer = "";
+        String cards = "[]";
+        if (connected) {
+            boolean weekly = asksForEvaWeeklyList(question);
+            Event[] context = club ? allowed : eventManager.getChatbotContext(weekly ? "this week" : question, today);
+            StringBuilder facts = new StringBuilder();
+            if (club) facts.append("The user manages this club. Own events only. ").append(clubStats(allowed));
+            for (int i = 0; i < context.length && i < 20; i++) {
+                Event event = context[i];
+                facts.append("\n").append(event.getTitle()).append(": ")
+                        .append(registrationManager.seatsLeft(eventManager, event)).append(" seats remaining");
+            }
+            if (malay) facts.append("\nReply in Bahasa Melayu.");
+            try {
+                answer = aiAssistant.askEva(question, context, sessionManager.getChatHistoryUser(token),
+                        sessionManager.getChatHistoryAssistant(token), facts.toString());
+                if (answer == null || answer.isBlank()) throw new AIResponseException("Empty EVA response");
+                evaConnection = new EvaConnection(true, System.nanoTime());
+                if (weekly && !club) {
+                    cards = evaEventCards(context);
+                    if (!malay) answer = evaWeeklyListAnswer(context);
+                } else if (question.matches("(?i)(hi|hello|hey|hai|helo|salam|assalamualaikum)([ ,]+eva)?[.!? ]*")) {
+                    answer = malay ? "Helo! Saya EVA. Bagaimana saya boleh membantu anda?"
+                            : "Hello! I'm EVA. How can I help you with campus events?";
+                } else if (question.matches("(?i)(who are you|what can you do|what is eva|what are you)[.!? ]*")) {
+                    answer = malay ? "Saya EVA, pembantu acara CampusPulse."
+                            : "I'm EVA, the CampusPulse event assistant. I can answer questions about event dates, venues, fees and registration.";
+                } else if (requested) {
+                    cards = evaRecommendations(context, answer);
+                }
+            } catch (AIServiceException | AIResponseException error) {
+                connected = false;
+                evaConnection = new EvaConnection(false, System.nanoTime());
+            }
         }
-
-        sessionManager.appendChatHistory(token, question.trim(), answer);
-
-        boolean isFallback = answer.startsWith("(AI chatbot is temporarily");
-        boolean requested = asksForEvaRecommendations(question);
-        String events = weeklyList ? evaEventCards(context) : requested ? evaRecommendations(context, answer) : "[]";
-        String data = "{\"answer\":" + JsonUtil.quoted(answer) + ",\"fromFallback\":" + isFallback
-                + ",\"recommendationsRequested\":" + requested
-                + ",\"events\":" + events + "}";
-        CampusPulseServer.sendJson(exchange, 200,
-                JsonUtil.success("Answer ready", data));
+        if (!connected) {
+            rejected = preset < 0;
+            if (!rejected) {
+                EvaPresets.Reply reply = new EvaPresets(eventManager, registrationManager)
+                        .answer(preset, user, allowed, today, malay);
+                answer = reply.answer();
+                cards = evaEventCards(reply.events());
+            }
+        }
+        String data = JsonUtil.object(new String[] { "question", "answer", "connected", "fromFallback",
+                    "rejected", "recommendationsRequested", "events" },
+                new String[] { JsonUtil.quoted(question), JsonUtil.quoted(answer), String.valueOf(connected),
+                    String.valueOf(!connected && !rejected), String.valueOf(rejected),
+                    String.valueOf(!rejected && requested), cards });
+        sessionManager.appendChatHistory(token, question, rejected ? null : answer, data);
+        CampusPulseServer.sendJson(exchange, 200, JsonUtil.success("EVA response", data));
     }
 
     private boolean asksForEvaRecommendations(String question) {
@@ -1863,9 +1904,25 @@ public class ApiRouter {
     private String evaEventCards(Event[] events) {
         String[] cards = new String[events.length];
         for (int i = 0; i < events.length; i++) {
-            cards[i] = eventJson(events[i], false, false);
+            cards[i] = evaEventCard(events[i]);
         }
         return jsonArray(cards);
+    }
+
+    private String evaEventCard(Event event) {
+        String organiser = event.getClub();
+        if (event.isIndependentRequest() && !event.getRequestOrganizer().isBlank()) {
+            organiser = event.getRequestOrganizer();
+        }
+        return JsonUtil.object(
+                new String[] { "id", "title", "club", "category", "date", "time", "venue",
+                    "registrationPrice", "feeDisplay", "deadline", "remainingSeats" },
+                new String[] { JsonUtil.quoted(event.getId()), JsonUtil.quoted(event.getTitle()),
+                    JsonUtil.quoted(organiser), JsonUtil.quoted(event.getCategory()),
+                    JsonUtil.quoted(event.getDate().toString()), JsonUtil.quoted(event.getTime().toString()),
+                    JsonUtil.quoted(event.getVenue()), String.valueOf(event.getRegistrationPrice()),
+                    JsonUtil.quoted(event.getFeeDisplay()), JsonUtil.quoted(event.getDeadline().toString()),
+                    String.valueOf(registrationManager.seatsLeft(eventManager, event)) });
     }
 
     private String evaRecommendations(Event[] context, String answer) {
@@ -1875,7 +1932,7 @@ public class ApiRouter {
         for (Event event : context) {
             if (count == matched.length) break;
             if (reply.contains(event.getTitle().toLowerCase(java.util.Locale.ROOT))) {
-                matched[count++] = eventJson(event, false, false);
+                matched[count++] = evaEventCard(event);
             }
         }
         return jsonArray(java.util.Arrays.copyOf(matched, count));
@@ -2080,7 +2137,7 @@ public class ApiRouter {
             }
             data = clubNoticeJson(admin, notices);
         } else if (path.endsWith("/eva") && (method.equals("GET") || method.equals("POST") || method.equals("DELETE"))) {
-            data = clubEva(exchange, method, admin);
+            data = clubEva(exchange, method);
         } else if (path.endsWith("/export") && method.equals("GET")) {
             String format = getQueryParam(query, "format");
             String id = getQueryParam(query, "eventId");
@@ -2322,44 +2379,10 @@ public class ApiRouter {
         return jsonArray(rows);
     }
 
-    private String clubEva(HttpExchange exchange, String method, ClubAdmin admin)
-            throws IOException, CampusPulseException {
+    private String clubEva(HttpExchange exchange, String method) {
         String token = getSessionToken(exchange);
-        if (method.equals("DELETE")) {
-            sessionManager.clearChatHistory(token);
-            return "[]";
-        }
-        String[] questions = sessionManager.getChatHistoryUser(token);
-        String[] answers = sessionManager.getChatHistoryAssistant(token);
-        if (method.equals("GET")) {
-            String[] rows = new String[questions.length];
-            for (int i = 0; i < rows.length; i++) {
-                rows[i] = JsonUtil.object(new String[] { "question", "answer" },
-                        new String[] { JsonUtil.quoted(questions[i]), JsonUtil.quoted(answers[i]) });
-            }
-            return jsonArray(rows);
-        }
-        String[][] fields = JsonUtil.parseObject(CampusPulseServer.readBody(exchange));
-        String question = cleanClubText(JsonUtil.getValue(fields, "question"), 500);
-        if (question.isEmpty()) throw new InvalidEventDataException("Enter a question for EVA");
-        Event[] own = clubEvents(admin);
-        Event[] campus = eventManager.getChatbotContext(question, LocalDate.now());
-        Event[] context = new Event[own.length + campus.length];
-        int count = 0;
-        for (Event event : own) context[count++] = event;
-        for (Event event : campus) if (!admin.ownsEvent(event)) context[count++] = event;
-        StringBuilder aggregate = new StringBuilder(clubStats(own)).append("\nOwn club events and totals:\n");
-        for (int i = 0; i < own.length && i < 20; i++) {
-            Event event = own[i];
-            aggregate.append(event.getId()).append(": ").append(event.getTitle()).append(", ")
-                    .append(event.getStatus()).append(", ").append(registrationManager.getByEvent(event.getId()).length)
-                    .append(" registrations\n");
-        }
-        String answer = aiAssistant.askClubWithFallback(question, java.util.Arrays.copyOf(context, count),
-                questions, answers, aggregate.toString());
-        sessionManager.appendChatHistory(token, question, answer);
-        return "{\"answer\":" + JsonUtil.quoted(answer)
-                + ",\"events\":" + evaRecommendations(java.util.Arrays.copyOf(context, count), answer) + "}";
+        if (method.equals("DELETE")) sessionManager.clearChatHistory(token);
+        return jsonArray(sessionManager.getChatHistoryDisplay(token));
     }
 
     private String clubExport(ClubAdmin admin, String format, String id) throws CampusPulseException {

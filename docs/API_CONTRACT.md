@@ -226,16 +226,21 @@ All student-facing endpoints below are implemented, tested (Phase6BTest,
 | Notes | runs on the dedicated AI thread; the language list comes from `AIAssistant.LANGUAGES` |
 | Errors | 400, 401, 404 (unknown/unapproved event), 405 |
 
+### GET /api/ai/ask
+
+Student and Club Admin sessions receive `{connected}` from a real completion probe of the configured provider. The shared server result is reused for up to 30 seconds. An actual Ask EVA request updates it immediately. The probe contains no event or account data.
+
 ### POST /api/ai/ask
 
 | | |
 |---|---|
-| Purpose | Ask EVA chatbot |
-| Role required | any logged-in user |
-| Request | `{"question"}` |
-| Response data | `{answer, fromFallback, recommendationsRequested, events}`. The boolean indicates whether the question requests event discovery or recommendations. The array contains up to three approved events named by EVA, or the full upcoming list through Sunday for a general request to list this week's events. |
-| Backend methods | `EventManager.getChatbotContext(question, today)` (Java selects the authorised APPROVED events), `AIAssistant.askCampusPulseWithFallback` with the session's server-side chat history (capped at 10, plain arrays) |
-| Errors | 400, 401, 405 |
+| Role required | Student or Club Admin |
+| Request | `{"question":"..."}`, 1 to 500 characters |
+| Response data | `{question, answer, connected, fromFallback, rejected, recommendationsRequested, events}` |
+| Connected | The configured model receives scoped event data and up to 10 prior accepted turns. Students receive approved event data and Club Admins receive their own events. |
+| Disconnected | Java answers the 26 preset questions from stored event and registration data. Other questions return `rejected: true` with an empty answer and card list. |
+| History | GET and DELETE on `/api/me/eva-chat` (Student) or `/api/club/eva` (Club Admin). The existing Club POST uses the same handler. Rejected messages are visible in the session transcript and excluded from model history. |
+| Errors | 400, 401, 403, 405 |
 
 ### GET /api/ai/weekly-summary
 

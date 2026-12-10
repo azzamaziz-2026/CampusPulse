@@ -137,8 +137,6 @@ html:not(.dark) .workspace-gradient #club-dashboard [aria-label="Recent Activity
 
 #club-analytics { max-width: 1320px; }
 
-#club-eva { max-width: 1320px; }
-
 #club-calendar-page { max-width: 1320px; }
 #club-calendar-page [aria-label="Monthly calendar"] button {
     min-height: 64px;

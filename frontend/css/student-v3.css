@@ -109,15 +109,6 @@ html.dark .cp-registration-search::placeholder {
 html.dark {
     color-scheme: dark;
 }
-html.dark #eva-message {
-    background-color: var(--theme-subtle);
-    color: var(--theme-text);
-}
-.cp-eva-answer {
-    white-space: pre-wrap;
-    overflow-wrap: anywhere;
-}
-
 #dark-mode-switch {
     appearance: none;
     border: 0;

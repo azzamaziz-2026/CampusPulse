@@ -165,8 +165,11 @@ public class Phase6BTest {
             String club = login(base, "C001", "club123");
             test("translate falls back when AI is unavailable",
                     translateFallback(base, student, "E001", "Malay"));
-            test("chatbot falls back when AI is unavailable",
-                    askFallback(base, student, "any events?"));
+            test("EVA answers an offline preset", askFallback(base, student, "What events are happening this week?"));
+            test("EVA rejects offline custom questions without contacting AI",
+                    askOfflineRejected(base, student, "/api/ai/ask"));
+            test("Club EVA also enforces the offline allowlist",
+                    askOfflineRejected(base, club, "/api/club/eva"));
             test("weekly summary falls back when AI is unavailable",
                     summaryFallback(base, student));
             fakeAi.failMode = false;
@@ -180,6 +183,9 @@ public class Phase6BTest {
             test("translate returns the simulated AI reply",
                     translateAi(base, student, "E001", "Malay"));
             fakeAi.cannedReply = "Simulated answer about events.";
+            Thread.sleep(30_050); // provider status cache must expire before the next health probe
+            test("EVA recognises provider recovery",
+                    get(base + "/api/ai/ask", student).body().contains("\"connected\":true"));
             test("chatbot returns the simulated AI answer",
                     askAi(base, student, "free workshops?"));
             test("chatbot answer is escaped safely in JSON",
@@ -706,6 +712,13 @@ public class Phase6BTest {
                 && r.body().contains("\"fromFallback\":true");
     }
 
+    private static boolean askOfflineRejected(String base, String cookie, String path) throws Exception {
+        int calls = fakeAi.calls;
+        HttpResponse<String> response = send("POST", base + path, "{\"question\":\"custom request\"}", cookie);
+        return response.statusCode() == 200 && response.body().contains("\"rejected\":true")
+                && response.body().contains("\"connected\":false") && fakeAi.calls == calls;
+    }
+
     private static boolean summaryFallback(String base, String cookie)
             throws Exception {
         resetSummaryCache();
@@ -806,9 +819,9 @@ public class Phase6BTest {
                     && discovery.body().contains("\"recommendationsRequested\":true")
                     && history.statusCode() == 200
                     && history.body().contains("\"question\":\"Where is Alpha Workshop?\","
-                        + "\"answer\":\"Alpha Workshop is at DK1.\",\"events\":[]")
+                        + "\"answer\":\"Alpha Workshop is at DK1.\",\"connected\":true,\"fromFallback\":false,\"rejected\":false,\"recommendationsRequested\":false,\"events\":[]")
                     && history.body().contains("\"question\":\"Recommend Alpha Workshop or similar events\","
-                        + "\"answer\":\"Alpha Workshop is at DK1.\",\"events\":[{");
+                        + "\"answer\":\"Alpha Workshop is at DK1.\",\"connected\":true,\"fromFallback\":false,\"rejected\":false,\"recommendationsRequested\":true,\"events\":[{");
         } finally {
             fakeAi.cannedReply = "Simulated answer about events.";
         }
