@@ -6,99 +6,108 @@ announcements, an AI turns them into clean event cards, and students browse, sea
 register for and ask questions about events.
 
 Java 25 backend · plain arrays + text-file storage · ILMU AI (GLM) ·
-HTML5/CSS3/vanilla-JS frontend served by a built-in Java web server (Phase 6A).
+HTML5/CSS3/vanilla-JS frontend served by a built-in Java web server · Railway cloud hosting.
 
-## Compile and run the web app (the normal way — one command)
+## Live application — Railway
 
-```powershell
-# from the project root (Windows PowerShell)
-powershell -ExecutionPolicy Bypass -File scripts\run-web.ps1          # default port 8080
-powershell -ExecutionPolicy Bypass -File scripts\run-web.ps1 8090     # custom port
-```
+**Deployment status:** Deployed on Railway (10 December 2026).
 
-or from CMD: `scripts\run-web.bat` (optionally `scripts\run-web.bat 8090`). Both scripts locate the project root themselves, so they also work from any other working directory.
+**Live demo:** `YOUR_RAILWAY_PUBLIC_URL` <!-- Replace with the public HTTPS URL from Railway. -->
 
-The script compiles everything if needed, starts the Java web server,
-loads the existing data and serves the frontend at:
+Open the deployed URL in a desktop or mobile browser. No Java installation, local server, or tunnel is required for visitors. The application is hosted remotely and does not depend on a developer's computer being switched on.
 
-**http://localhost:8080**
+> Availability depends on the Railway service being active and having sufficient hosting credits or an active plan.
 
-Open that URL in any browser. Stop the server with Ctrl+C in the terminal.
+## Main features
 
-Demo logins (fictional): S001/student123, S002/student456, S003/student789,
-C001/club123, C002/rovers123, A001/admin123.
+| Student | Club Admin | System Admin |
+| --- | --- | --- |
+| Browse, search and filter events | Create and manage club events | Moderate student event requests |
+| Register and cancel registrations | Extract event details from announcements using AI | Manage users and clubs |
+| Personal calendar and reminders | View event registration lists | Revoke or soft-delete events |
+| Ask EVA, notifications and event requests | Publish club events directly | Audit logs, CSV export and account administration |
 
-The "Connection Test" page in the app's sidebar runs eight live
-frontend↔backend checks (health, login, failed login, profile, role,
-logout, post-logout rejection, server-unavailable handling).
+CampusPulse also supports account-specific appearance settings, light and dark themes, and AI fallback functionality when the AI service is unavailable.
 
-## Show the app to someone else (free public URL)
+## Technology stack
 
-While your server is running locally, you can expose it to the internet
-through a free tunnel. The app works unchanged through the tunnel:
-everything is same-origin (the frontend only uses relative URLs like
-`/api/...`), assets are self-hosted, and login sessions carry the
-`Secure` cookie flag automatically over HTTPS.
+| Component | Technology |
+| --- | --- |
+| Backend | Java 25, built-in Java web server |
+| Frontend | HTML5, CSS3, vanilla JavaScript |
+| Communication | Same-origin HTTP/JSON API (`/api/...`) |
+| Storage | Plain Java arrays with counters and text-file persistence |
+| AI | ILMU AI (GLM), with offline keyword-based fallbacks |
+| Hosting | Railway |
 
-> **Share with care:** anyone who gets the public link can use the app,
-> including the demo logins above and the Create Account tab. The link
-> only works while your computer is on and the tunnel is running.
+The browser communicates with the Java backend through relative API URLs. Java handles business rules, validation, authentication, file I/O and AI integration. The frontend and backend are served together; JavaFX is not required.
 
-### Option 1 — Cloudflare Tunnel (recommended: no account, no signup)
+## Run locally (alternative to Railway)
 
-In a **second** terminal (keep the first one running the web app):
+### Requirements
 
-```powershell
-powershell -ExecutionPolicy Bypass -File scripts\run-tunnel.ps1
-```
+- JDK 25, with `java` and `javac` available on your PATH.
+- A modern web browser.
+- Windows PowerShell or CMD for the supplied launch scripts.
+- An ILMU API key is optional for local use; offline fallbacks are available.
 
-What it does:
-1. Checks the app is running at http://127.0.0.1:8080 (use
-   `-Port 8090` if you started it on another port).
-2. Finds `cloudflared` — or offers to download the official binary
-   into `.tools\cloudflared\` (no global install needed).
-3. Starts a **quick tunnel** and prints a public URL like
-   `https://something-random.trycloudflare.com`.
-
-Open that URL in any browser (phone included) — it is real HTTPS.
-The URL is random and **changes every run**; that is normal.
-
-**Stopping the tunnel safely:** click the tunnel window and press
-**Ctrl+C** (or close that terminal). The public link dies immediately;
-your local web app in the other terminal keeps running. To stop
-everything, Ctrl+C the web-server terminal too. Nothing is left
-running and no data is lost (data is saved after every change).
-
-Install `cloudflared` yourself if you prefer:
-`winget install --id Cloudflare.cloudflared`
-
-### Option 2 — ngrok
+From the project root in PowerShell:
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File scripts\run-tunnel.ps1 -Provider ngrok
+powershell -ExecutionPolicy Bypass -File scripts\run-web.ps1
 ```
 
-Requires a free ngrok account (install from https://ngrok.com, then
-`ngrok config add-authtoken <your-token>`). ngrok prints a URL like
-`https://xyz.ngrok.app`. On the free tier, visitors see an ngrok
-warning page first — click **Visit Site** to continue. Stop with
-Ctrl+C, same as above.
+For a custom port:
 
-### Why the app is tunnel-safe
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\run-web.ps1 8090
+```
 
-- The Java server serves **only** files inside `frontend/` (path
-  traversal blocked): `config\config.txt` (your API key), `data/*.txt` and
-  source files are never reachable over the tunnel.
-- The browser talks HTTPS to Cloudflare/ngrok; only localhost traffic
-  between the tunnel process and the Java server is plain HTTP.
-- Session cookies are HttpOnly + SameSite=Strict, and get the Secure
-  flag when the request came via HTTPS.
-- No CDN or external font is needed — all CSS/JS/fonts/icons are
-  self-hosted, so nothing breaks on the public URL.
+Alternatively, in CMD use `scripts\run-web.bat` (optionally followed by `8090`).
 
-A future migration to Vercel (static frontend) + a Java host is not
-blocked by any of this: the frontend already uses only relative
-`/api/...` paths, so it can be pointed at any backend origin later.
+The scripts compile the backend, start the Java web server and load existing data. Open **http://localhost:8080** (or your selected port). Press Ctrl+C in the terminal to stop the server.
+
+### Local demo accounts
+
+These are the fictional seed accounts documented for local testing. They may differ from the deployed accounts.
+
+| Role | User ID | Password |
+| --- | --- | --- |
+| Student | S001 | student123 |
+| Student | S002 | student456 |
+| Student | S003 | student789 |
+| Club Admin | C001 | club123 |
+| Club Admin | C002 | rovers123 |
+| System Admin | A001 | admin123 |
+
+**Security:** Change default credentials on the public deployment, especially administrator accounts. Share live administrator access privately with authorised evaluators only.
+
+The Connection Test page runs eight frontend-to-backend checks covering health, login, failed login, profile, role, logout, post-logout rejection and server-unavailable handling.
+
+## Railway deployment and maintenance
+
+CampusPulse is already deployed. For maintaining or redeploying it:
+
+1. Open the CampusPulse service in the Railway dashboard.
+2. Check that the connected GitHub repository and deployment branch are correct.
+3. Ensure the build uses JDK 25 and the server listens on the port and network interface required by Railway (typically the injected `PORT` and `0.0.0.0`).
+4. Set `ILMU_API_KEY` and, if needed, `ILMU_MODEL` in the service's **Variables** settings. Do not commit secrets to GitHub.
+5. Use the service's public domain under Networking to access the app over HTTPS.
+6. Review deployment logs and test sign-in, registration and AI features after updates.
+
+If automatic deployments are enabled for the connected branch, pushing a new commit triggers a redeployment. Otherwise, deploy manually from Railway.
+
+### Data persistence on Railway
+
+The application stores its records in text files, not an external database. Data written on Railway is separate from the `data/` directory on your local computer and does not automatically sync to GitHub.
+
+To retain changes across redeployments, configure a Railway persistent volume at the directory the running application actually uses for its data files. Verify that initial seed data is available and back up existing files before changing mounts. Without persistent storage, runtime data can be lost when a deployment is replaced.
+
+The exact build configuration, volume mount and deployment branch depend on the deployed service settings.
+
+### Optional local tunnelling
+
+The existing `scripts/run-tunnel.ps1` still supports Cloudflare Tunnel and ngrok for temporary local testing. It is not required for the Railway deployment. See `docs/DEPLOYMENT.md` for the original local tunnel instructions.
 
 ## Manual compile (what run-web.ps1 does for you)
 
@@ -115,7 +124,9 @@ The old console driver still works for backend testing without a browser:
 
 ## Configuration (AI) — how to set up the API key
 
-Two options; environment variables win over the file:
+For Railway, use the service's **Variables** settings to configure `ILMU_API_KEY` and optionally `ILMU_MODEL`. The cloud API key may differ from the local one. Never include the real key in this README or the repository.
+
+For local development, there are two options; environment variables win over the file:
 
 **Option A — config.txt (per-project file):**
 1. Copy `config\config.example.txt` to `config\config.txt` (inside the `config/` folder).
@@ -158,7 +169,7 @@ java -cp out campuspulse.server.Phase6DTest   # system admin web API + lifecycle
 java -cp out campuspulse.ai.Phase5CTest --live  # live AI (uses credits - run rarely)
 ```
 
-All offline suites total 376 checks and run with zero API credits.
+The original project documentation reports 376 offline checks running with zero API credits. These commands test the local application; they do not independently verify the Railway deployment.
 
 ## Project layout
 
@@ -192,7 +203,7 @@ CampusPulse2/
 Key documentation (all in `docs/`): `API_CONTRACT.md` (web API endpoints),
 `FRONTEND_INTEGRATION.md` (Phase 6 screen ↔ backend contract), `ARCHITECTURE.md`,
 `CLASS_DESIGN.md`, `BUSINESS_RULES.md`, `REQUIREMENTS.md`, `TASKS.md`,
-`TEST_PLAN.md`, `DEPLOYMENT.md` (local run + tunnel guide), plus the historical
+`TEST_PLAN.md`, `DEPLOYMENT.md` (original local run + tunnel guide), plus the historical
 phase reports (PHASE_5_5 through PHASE_6E, GO/NO-GO decisions), the revised
 frontend roadmap and the frontend↔backend gap analysis. See
 [docs/RESTRUCTURING_REPORT.md](docs/RESTRUCTURING_REPORT.md) for how the repo
@@ -221,11 +232,11 @@ Ask EVA, notifications, profile, settings and event requests, all on real
 backend data with a new per-account background preference persisted in
 users.txt (see
 [docs/STUDENT_V3_INTEGRATION_REPORT.md](docs/STUDENT_V3_INTEGRATION_REPORT.md)).
-Phase 7 (visual theme, video, submission package) remains.
+**Railway deployment (10 Dec 2026):** CampusPulse is hosted online. The video and submission package are separate coursework deliverables; their completion is not recorded here.
 
 ## Using the System Admin module
 
-Sign in as `A001 / admin123`. You land on the System Admin dashboard
+For local seed-data testing, sign in as `A001 / admin123`. For Railway, use the authorised administrator credentials configured for that deployment. You land on the System Admin dashboard
 (`/admin/dashboard.html`). Moderation: approve/reject pending **student**
 event requests (rejection needs a reason); revoke or soft-delete published
 events; inspect registration lists. Manage users (create, suspend,
