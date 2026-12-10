@@ -440,26 +440,14 @@ public class EventManager {
         return false;
     }
 
-    /** Tiny common words that would match everything (or wrongly narrow
-     *  general time questions like "this week" to one club's events). */
+    /** Tiny common words that would match everything. */
     private static boolean isStopWord(String w) {
         return w.equals("the") || w.equals("and") || w.equals("any")
                 || w.equals("are") || w.equals("for") || w.equals("this")
                 || w.equals("that") || w.equals("when") || w.equals("what")
                 || w.equals("where") || w.equals("which") || w.equals("who")
                 || w.equals("how") || w.equals("event") || w.equals("events")
-                || w.equals("coming") || w.equals("up") || w.equals("there")
-                // general time/occasion words: questions about "this
-                // week", "today", "happening" should see ALL upcoming
-                // events, not only a matched club's
-                || w.equals("week") || w.equals("weekly") || w.equals("month")
-                || w.equals("day") || w.equals("days") || w.equals("today")
-                || w.equals("tomorrow") || w.equals("happening")
-                || w.equals("happen") || w.equals("soon") || w.equals("next")
-                || w.equals("is") || w.equals("in") || w.equals("on")
-                || w.equals("by") || w.equals("still") || w.equals("have")
-                || w.equals("seats") || w.equals("seat") || w.equals("left")
-                || w.equals("available") || w.equals("free");
+                || w.equals("coming") || w.equals("up") || w.equals("there");
     }
 
     // ----- ID generation -----
