@@ -1,6 +1,6 @@
 STU|S001|Aiman Hakim|student123|Competition,Sports,Club Activity,Volunteering|-|Bachelor of Computer Science (Software Engineering)|Faculty of Computer Science & Information Technology (FCSIT)|123123123|en|dark|1D|true|true|true|Dregistration-R006,Dregistration-R007,Dregistration-R008|COMPLETED|NEW|gradient
 STU|S002|Nurul Iman|student456|volunteering|-||||en|light|1D|true|true|true||NOT_STARTED||gradient
 STU|S003|Wei Jie|student789|coding,career|-||||en|light|1D|true|true|true||NOT_STARTED||gradient
-CLUB|C001|PEKOM Admin|club123|PEKOM|-||||en|light|true|true||gradient
+CLUB|C001|PEKOM Admin|club123|PEKOM|-||||en|dark|true|true||gradient
 CLUB|C002|Rovers Admin|rovers123|ROVERS|-||||en|light|true|true||gradient
 SYS|A001|Sys Admin|admin123|-|-|en|light|false|true|true|false||||gradient

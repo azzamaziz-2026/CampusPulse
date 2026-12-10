@@ -9,7 +9,9 @@
 
 
 <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
-<link href="/css/fonts.css" rel="stylesheet"/><link href="/css/club-v1-tailwind.css" rel="stylesheet"/><link href="/css/club-v1.css" rel="stylesheet"/><link href="/assets/icons/favicon.svg" rel="icon"/><script defer="True" src="/js/api.js"></script><script defer="True" src="/js/club-v1.js"></script><script defer="True" src="/js/club-events.js"></script><script defer="True" src="/js/club-tools.js"></script><link rel="stylesheet" href="/css/theme.css">
+<link href="/css/fonts.css" rel="stylesheet"/><link href="/css/club-v1-tailwind.css" rel="stylesheet"/><link href="/css/club-v1.css" rel="stylesheet"/><link href="/assets/icons/favicon.svg" rel="icon"/><script defer="True" src="/js/api.js"></script><script defer src="/js/shared-header.js"></script>
+<script defer="True" src="/js/club-v1.js"></script><script defer="True" src="/js/club-events.js"></script><script defer="True" src="/js/club-tools.js"></script><link rel="stylesheet" href="/css/theme.css">
+<link rel="stylesheet" href="/css/shared-header.css">
 </head>
 <body class="bg-light-surface text-light-on-surface font-body antialiased" data-page="registrations">
 <div class="min-h-[1024px] w-full flex flex-col lg:flex-row" data-stitch-vh="min-h-[1024px]===min-h-screen" hidden="">
@@ -49,83 +51,68 @@
 <div class="inline-flex items-center gap-gutter-sm rounded-full bg-light-surface-subtle border border-light-outline-variant pl-1.5 pr-3 py-1"><span class="w-7 h-7 rounded-full bg-navy-brand text-on-navy inline-flex items-center justify-center font-label text-label-sm">NA</span><span class="font-label text-label-md">Nurul Aina</span></div>
 </div>
 </header>
-<main class="flex-1 p-gutter-lg sm:p-page-pad flex flex-col gap-gutter-xl max-w-6xl w-full mx-auto">
-<!-- B. 4 Statistics Cards -->
-<section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-lg tabular-nums">
-<article class="rounded-xl bg-light-surface-card border border-light-outline-variant p-card-pad"><span class="font-label text-label-sm text-light-on-surface-variant">Total Registrations</span><p class="font-headline text-headline-lg text-navy-brand mt-1">412</p></article>
-<article class="rounded-xl bg-light-surface-card border border-light-outline-variant p-card-pad"><span class="font-label text-label-sm text-light-on-surface-variant">Upcoming Registrations</span><p class="font-headline text-headline-lg text-success-green mt-1">248</p></article>
-<article class="rounded-xl bg-light-surface-card border border-light-outline-variant p-card-pad"><span class="font-label text-label-sm text-light-on-surface-variant">Unique Registered Students</span><p class="font-headline text-headline-lg text-light-on-surface mt-1">318</p></article>
-<article class="rounded-xl bg-light-surface-card border border-light-outline-variant p-card-pad"><span class="font-label text-label-sm text-light-on-surface-variant">Avg. Capacity Utilisation</span><p class="font-headline text-headline-lg text-navy-brand mt-1">82%</p></article>
-</section>
+<main class="flex-1 p-gutter-lg sm:p-page-pad flex flex-col gap-gutter-xl max-w-[1320px] w-full mx-auto" id="club-registrations-page">
+<div class="flex flex-wrap items-center justify-between gap-gutter-md">
+<h1 class="font-headline text-headline-lg text-light-on-surface" data-club-page-heading="" data-design-text-token="headline-lg">Registrations</h1>
+<button class="rounded-lg border border-light-outline-variant bg-light-surface-subtle px-3.5 py-2 font-label text-label-sm text-navy-brand hover:bg-light-surface-subtle" type="button">Export CSV</button>
+</div>
 <!-- C. Event Selection + D. Selected Event Overview -->
-<section class="rounded-xl bg-light-surface-card border border-light-outline-variant p-card-pad shadow-[0_4px_16px_rgba(24,49,120,0.04)] flex flex-col gap-gutter-lg">
+<section class="rounded-xl bg-light-surface-card border border-light-outline-variant p-card-pad shadow-[0_2px_10px_rgba(16,33,84,0.04)] flex flex-col gap-gutter-lg">
 <div class="grid grid-cols-1 md:grid-cols-3 gap-gutter-md font-body text-body-sm">
 <label class="flex flex-col gap-1"><span class="font-label text-label-sm">Select Event</span>
-<select class="rounded-lg border border-light-outline-variant px-3 py-2"><option>UM Hackathon 2026 (Competition · RM 20)</option><option>Coding Night 2.0 (Free)</option><option>Python &amp; Applied AI Workshop (Free)</option></select>
+<select class="rounded-lg border border-light-outline-variant bg-light-surface-card px-3 py-2"></select>
 </label>
-<label class="flex flex-col gap-1"><span class="font-label text-label-sm">Filter by Category</span><select class="rounded-lg border border-light-outline-variant px-3 py-2"><option>All Categories</option><option>Competition</option><option>Workshop</option></select></label>
-<label class="flex flex-col gap-1"><span class="font-label text-label-sm">Search Participants</span><input class="rounded-lg border border-light-outline-variant px-3 py-2" placeholder="Name, Student ID, Reg ID, Team..." type="search"/></label>
+<label class="flex flex-col gap-1"><span class="font-label text-label-sm">Filter by Category</span><select class="rounded-lg border border-light-outline-variant bg-light-surface-card px-3 py-2"></select></label>
+<label class="flex flex-col gap-1"><span class="font-label text-label-sm">Search Participants</span><input class="rounded-lg border border-light-outline-variant bg-light-surface-card px-3 py-2" placeholder="Name, Student ID, Reg ID, Team..." type="search"/></label>
 </div>
 <div class="rounded-xl bg-light-surface-subtle border border-light-outline-variant p-gutter-lg flex flex-col gap-gutter-md tabular-nums">
 <div class="flex flex-wrap items-center justify-between gap-2">
-<div><h2 class="font-headline text-headline-md text-light-on-surface">UM Hackathon 2026: FinTech Track</h2><p class="font-body text-body-sm text-light-on-surface-variant">EVT-039 · Competition Event · Dec 08, 2026 · Deadline Dec 05 · Fee: RM 20 / team</p></div>
+<div><h2 class="font-headline text-headline-md text-light-on-surface"></h2><p class="font-body text-body-sm text-light-on-surface-variant"></p></div>
 <span class="rounded-full bg-gold-soft text-on-gold px-3 py-0.5 font-label text-label-sm">10 seats remaining</span>
 </div>
 <div>
 <div class="flex justify-between font-label text-label-sm text-light-on-surface-variant mb-1"><span>240 / 250 registered</span><span>96% full</span></div>
-<div class="h-2.5 rounded-full bg-light-surface-card overflow-hidden"><div class="h-full w-11/12 rounded-full bg-navy-brand"></div></div>
+<div class="h-2.5 rounded-full bg-light-outline-variant/60 overflow-hidden"><div class="h-full w-11/12 rounded-full bg-navy-brand cp-bar-fill cp-bar-delay-1"></div></div>
 </div>
 </div>
-<!-- E. Participant Table -->
+<!-- E. Participant Table (Scannable 5-Column Layout) -->
 <div class="overflow-x-auto">
 <table class="w-full text-left border-collapse">
 <thead>
 <tr class="border-b border-light-outline-variant font-label text-label-sm text-light-on-surface-variant">
-<th class="py-2.5 pr-3">Reg ID</th>
-<th class="py-2.5 pr-3">Student ID</th>
-<th class="py-2.5 pr-3">Student Name</th>
-<th class="py-2.5 pr-3">Faculty</th>
-<th class="py-2.5 pr-3">Team Name</th>
-<th class="py-2.5 pr-3">Team Size</th>
-<th class="py-2.5 pr-3">Payment Ref</th>
-<th class="py-2.5 pr-3">Registered On</th>
-<th class="py-2.5 text-right">Details</th>
+<th class="py-3 pr-4">Participant</th>
+<th class="py-3 pr-4">Team</th>
+<th class="py-3 pr-4">Registered</th>
+<th class="py-3 pr-4">Payment Ref</th>
+<th class="py-3 text-right">Details</th>
 </tr>
 </thead>
 <tbody class="divide-y divide-light-outline-variant font-body text-body-sm tabular-nums">
-<tr>
-<td class="py-3 pr-3 text-light-on-surface-variant">REG-0842</td>
-<td class="py-3 pr-3">U2104821</td>
-<td class="py-3 pr-3 font-label text-label-md text-light-on-surface">Aiman Hakim</td>
-<td class="py-3 pr-3">FCSIT</td>
-<td class="py-3 pr-3">UM FinBuilders</td>
-<td class="py-3 pr-3">3</td>
-<td class="py-3 pr-3">TXN-998120</td>
-<td class="py-3 pr-3 text-light-on-surface-variant">Dec 01, 2026</td>
-<td class="py-3 text-right"><button class="open-part font-label text-label-sm text-navy-brand hover:underline" type="button">View</button></td>
+<tr class="hover:bg-light-surface-subtle/60 transition-colors">
+<td class="py-3.5 pr-4">
+<div class="flex items-center gap-3">
+<span class="w-8 h-8 rounded-full bg-navy-brand text-gold-accent inline-flex items-center justify-center font-label text-[11px] shrink-0"></span>
+<div>
+<p class="font-label text-label-md text-light-on-surface"></p>
+<p class="font-body text-[12px] text-light-on-surface-variant"></p>
+</div>
+</div>
+</td>
+<td class="py-3.5 pr-4">
+<div class="flex items-center gap-2">
+<span class="font-label text-label-sm text-light-on-surface"></span>
+<span class="rounded-full bg-light-surface-subtle border border-light-outline-variant px-2 py-0.5 text-[11px] font-label text-light-on-surface-variant"></span>
+</div>
+</td>
+<td class="py-3.5 pr-4">
+<p class="text-light-on-surface"></p>
+<p class="text-[12px] text-light-on-surface-variant"></p>
+</td>
+<td class="py-3.5 pr-4"><span class="rounded-full bg-success-bg text-success-green px-2.5 py-0.5 font-label text-[12px]"></span></td>
+<td class="py-3.5 text-right"><button class="open-part rounded-lg border border-light-outline-variant bg-light-surface-card px-3 py-1 font-label text-label-sm text-navy-brand hover:bg-light-surface-subtle" type="button">View</button></td>
 </tr>
-<tr>
-<td class="py-3 pr-3 text-light-on-surface-variant">REG-0843</td>
-<td class="py-3 pr-3">U2201944</td>
-<td class="py-3 pr-3 font-label text-label-md text-light-on-surface">Mei Ling Tan</td>
-<td class="py-3 pr-3">FBE</td>
-<td class="py-3 pr-3">PayPulse</td>
-<td class="py-3 pr-3">4</td>
-<td class="py-3 pr-3">TXN-998145</td>
-<td class="py-3 pr-3 text-light-on-surface-variant">Dec 02, 2026</td>
-<td class="py-3 text-right"><button class="open-part font-label text-label-sm text-navy-brand hover:underline" type="button">View</button></td>
-</tr>
-<tr>
-<td class="py-3 pr-3 text-light-on-surface-variant">REG-0844</td>
-<td class="py-3 pr-3">U2107730</td>
-<td class="py-3 pr-3 font-label text-label-md text-light-on-surface">Kavinesh Nair</td>
-<td class="py-3 pr-3">FK</td>
-<td class="py-3 pr-3">RinggitGuard</td>
-<td class="py-3 pr-3">2</td>
-<td class="py-3 pr-3">TXN-998201</td>
-<td class="py-3 pr-3 text-light-on-surface-variant">Dec 03, 2026</td>
-<td class="py-3 text-right"><button class="open-part font-label text-label-sm text-navy-brand hover:underline" type="button">View</button></td>
-</tr>
+
+
 </tbody>
 </table>
 </div>

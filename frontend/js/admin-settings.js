@@ -12,9 +12,9 @@
 
     function stylePill(btn, active) {
         btn.setAttribute("aria-pressed", String(active));
-        btn.className = active
-            ? "rounded-lg bg-navy-brand text-on-navy px-3 py-1.5 font-label text-label-sm"
-            : "rounded-lg bg-light-surface-card text-light-on-surface border border-light-outline-variant px-3 py-1.5 font-label text-label-sm hover:bg-light-surface-subtle";
+        for (const name of ["bg-navy-brand", "text-on-navy"]) btn.classList.toggle(name, active);
+        for (const name of ["bg-light-surface-card", "text-light-on-surface", "border",
+            "border-light-outline-variant", "hover:bg-light-surface-subtle"]) btn.classList.toggle(name, !active);
     }
 
     function styleToggle(btn, checked) {

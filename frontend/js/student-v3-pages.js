@@ -309,30 +309,6 @@
         aiText.append(chips);
         aiLeft.append(aiIcon, aiText);
 
-        // weekly summary lives inside the AI card (no dedicated V3 section)
-        const summaryBox = el("div", "rounded-lg bg-light-surface-subtle border border-light-outline-variant p-gutter-md"
-            + " max-w-2xl font-body text-body-sm text-light-on-surface-variant");
-        const summaryHead = el("div", "flex items-center justify-between gap-2 mb-1");
-        const summaryLabel = el("span", "font-label text-label-sm text-navy-brand", "This Week on Campus (AI Summary)");
-        const refresh = el("button", "rounded-lg border border-light-outline-variant px-2.5 py-1 font-label text-label-sm text-navy-brand"
-            + " hover:bg-light-surface-card");
-        refresh.type = "button";
-        refresh.textContent = "Refresh";
-        summaryHead.append(summaryLabel, refresh);
-        const summaryText = el("p", null, "Loading the weekly summary…");
-        summaryBox.append(summaryHead, summaryText);
-        const loadSummary = async (force = false) => {
-            try {
-                const result = await api.request("GET", "/api/ai/weekly-summary" + (force ? "?refresh=true" : ""));
-                summaryText.textContent = result.text;
-                summaryText.classList.toggle("text-light-on-surface-variant", false);
-            } catch (error) {
-                summaryText.textContent = "The weekly summary is currently unavailable.";
-                say(error.message || "The weekly summary is currently unavailable.", true);
-            }
-        };
-        refresh.addEventListener("click", () => run(() => loadSummary(true), refresh));
-        aiLeft.append(summaryBox);
         aiSection.append(aiLeft);
         const askLink = el("a", "inline-flex items-center gap-2 rounded-lg bg-gold-accent text-on-gold px-4 py-2.5"
             + " font-label text-label-md hover:bg-gold-hover shrink-0");
@@ -341,7 +317,6 @@
         aiSection.append(askLink);
         main.append(aiSection);
 
-        run(() => loadSummary());
     });
 
     // =================================================================

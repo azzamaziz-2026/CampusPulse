@@ -318,12 +318,27 @@ and input, and records an audit entry for each administrative action.
 
 ## Design integration
 
-`frontend/index.html` and `frontend/js/pages/login.js` host Sign In and Create Account. Java restores the session, assigns the role and enforces API access. The Student onboarding screen uses `/api/me/onboarding`; the student workspace uses the event, registration, calendar, inbox, profile and EVA endpoints.
+`frontend/index.html` hosts the Sign In and Welcome reference templates. They share `frontend/css/auth.css`, the proximity canvas in `frontend/js/auth-grid.js` and the live authentication controller in `frontend/js/pages/login.js`. Java restores the session, assigns the role and enforces API access. The Student onboarding screen uses `/api/me/onboarding`; the student workspace uses the event, registration, calendar, inbox, profile and EVA endpoints.
 
 The Club Admin and System Admin shells share `frontend/css/workspace-shell.css`. Club pages use `/api/club/workspace` and the related event and registration endpoints. System Admin pages use `/api/admin/account` and the role-scoped moderation, user, club and audit endpoints. The server persists each administrator's appearance through the existing accounts and reloads the setting with the legacy format defaults.
 
+The three workspace roles share `frontend/js/shared-header.js` for the
+wordmark, appearance panel, guide, notification badge, profile menu, and
+popover behavior. The role controllers supply navigation links, live account
+data, and their existing save and logout handlers. Student keeps its existing
+layout and styles. `frontend/css/shared-header.css` scopes the matching
+utilities to the administrative headers. Quick Setup uses its separate layout.
+
 
 ### Shared appearance
+
+Use `design-reference/` as the sole source for frontend layouts. The
+`Login/`, `Quick Setup/`, `Student Account/`, `Club Admin/` and
+`System Admin/` subfolders supply the light-mode references. Match each
+screen or state by folder name to its dark-mode counterpart in `DarkMode/`.
+Student Home uses `Student Account/student_home/code.html` for light
+mode and `DarkMode/student_home/code.html` for dark mode. The alternate
+Student Home files are supplemental. Use the live frontend to verify behavior.
 
 Every page loads `frontend/js/theme.js` in its head and uses the shared dark
 palette in `frontend/css/theme.css`. The stylesheet maps the existing utility

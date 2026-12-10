@@ -411,6 +411,9 @@ public class ApiRouter {
         // existing backend logic - no duplicated authentication.
         // The 'id' value may be a user ID (S001) or a UM email.
         User user = userManager.login(id.trim(), password);
+        String language = JsonUtil.getValue(fields, "language");
+        String theme = JsonUtil.getValue(fields, "theme");
+        validateEntryAppearance(language, theme);
 
         String token = sessionManager.createSession(user);
         if (token == null) {
@@ -418,6 +421,18 @@ public class ApiRouter {
                     "SERVICE_UNAVAILABLE",
                     "Too many sessions, please try again later"));
             return;
+        }
+
+        if (language != null || theme != null) {
+            String[] before = accountAppearance(user);
+            try {
+                applyEntryAppearance(user, language, theme);
+                fileManager.saveUsers(userManager);
+            } catch (IOException | CampusPulseException error) {
+                applyEntryAppearance(user, before[1], before[0]);
+                sessionManager.removeSession(token);
+                throw error;
+            }
         }
 
         exchange.getResponseHeaders().add("Set-Cookie",
@@ -467,8 +482,12 @@ public class ApiRouter {
 
         // every rule (email format/uniqueness, password length,
         // allowed roles, storage limit) is checked in the backend
+        String language = JsonUtil.getValue(fields, "language");
+        String theme = JsonUtil.getValue(fields, "theme");
+        validateEntryAppearance(language, theme);
         User user = userManager.register(name.trim(), email.trim(),
                 password, role);
+        applyEntryAppearance(user, language, theme);
 
         saveAll(exchange);
         if (user instanceof Student) {
@@ -2236,12 +2255,19 @@ public class ApiRouter {
 
     private StudentNotice[] clubNotices(ClubAdmin admin) throws IOException {
         Event[] events = clubEvents(admin);
-        StudentNotice[] notices = new StudentNotice[events.length * 3 + registrationManager.getRegistrationCount()
+        StudentNotice[] notices = new StudentNotice[events.length * 4 + registrationManager.getRegistrationCount()
                 + registrationManager.getCancelledRegistrations().length];
         ClubPreferences preferences = admin.getPreferences();
         int count = 0;
         LocalDate today = LocalDate.now();
         for (Event event : events) {
+            if (Event.STATUS_REVOKED.equals(event.getStatus()) || Event.STATUS_DELETED.equals(event.getStatus())) {
+                String revised = event.getRevisedOn();
+                notices[count++] = new StudentNotice("moderation-" + event.getId() + "-" + event.getStatus(),
+                        "MODERATION", "Event removed by System Admin", event.getModerationReason(),
+                        revised == null || revised.isBlank() || "-".equals(revised) ? event.getDate().toString() : revised,
+                        event.getId());
+            }
             int active = registrationManager.getByEvent(event.getId()).length;
             if (preferences.hasRegistrations()) {
                 for (Registration r : registrationManager.getHistoryByEvent(event.getId())) {
@@ -2276,7 +2302,8 @@ public class ApiRouter {
         StudentNotice[] stored = noticeArchive.merge("club:" + admin.getClub(), java.util.Arrays.copyOf(notices, count));
         int visible = 0;
         for (StudentNotice notice : stored) {
-            if (notice.type().equals("REMINDER") ? preferences.hasReminders() : preferences.hasRegistrations()) {
+            if (notice.type().equals("MODERATION")
+                    || (notice.type().equals("REMINDER") ? preferences.hasReminders() : preferences.hasRegistrations())) {
                 stored[visible++] = notice;
             }
         }
@@ -3611,14 +3638,14 @@ public class ApiRouter {
                 JsonUtil.quoted(u.getSuspendedOn()),
                 String.valueOf(u.mustChangePassword()) };
         String json = JsonUtil.object(keys, values);
-        // role-specific field: club for admins, interests for students
+        // Role-specific fields used by Account Management and Event Approvals.
         if (u instanceof campuspulse.model.ClubAdmin) {
             json = rebuildEntryWith(json, "\"club\":"
                     + JsonUtil.quoted(((campuspulse.model.ClubAdmin) u).getClub()));
-        } else if (u instanceof campuspulse.model.Student) {
+        } else if (u instanceof Student student) {
             json = rebuildEntryWith(json, "\"interests\":"
-                    + JsonUtil.quoted(((campuspulse.model.Student) u)
-                            .getInterests()));
+                    + JsonUtil.quoted(student.getInterests())
+                    + ",\"faculty\":" + JsonUtil.quoted(student.getPreferences().get(1)));
         }
         return json;
     }
@@ -4205,10 +4232,24 @@ public class ApiRouter {
 
         // filter in Java (never trust client-side filtering)
         campuspulse.model.AuditLog[] all = auditLogManager.getLogsNewestFirst();
+        String summaryStart = java.time.LocalDateTime.now().minusDays(30).toString();
+        int recentTotal = 0;
+        int moderation = 0;
+        int governance = 0;
+        int security = 0;
         int count = 0;
         for (int i = 0; i < all.length; i++) {
             if (auditLogMatches(all[i], category, q)) {
                 count++;
+            }
+            // Audit timestamps are stored as ISO local date-time strings.
+            if (all[i].getTimestamp().compareTo(summaryStart) >= 0) {
+                recentTotal++;
+                switch (all[i].getCategory()) {
+                    case "MODERATION" -> moderation++;
+                    case "USERS", "CLUBS" -> governance++;
+                    case "SECURITY" -> security++;
+                }
             }
         }
         campuspulse.model.AuditLog[] filtered =
@@ -4245,12 +4286,16 @@ public class ApiRouter {
         for (int i = start; i < end; i++) {
             rows[i - start] = auditLogJson(filtered[i]);
         }
+        String summary = JsonUtil.object(
+                new String[] { "total", "moderation", "governance", "security" },
+                new String[] { String.valueOf(recentTotal), String.valueOf(moderation),
+                        String.valueOf(governance), String.valueOf(security) });
         String data = JsonUtil.object(new String[] {
-                "total", "page", "pageSize", "totalPages", "entries" },
+                "total", "page", "pageSize", "totalPages", "entries", "summary" },
                 new String[] {
                         String.valueOf(filtered.length), String.valueOf(page),
                         String.valueOf(pageSize), String.valueOf(totalPages),
-                        jsonArray(rows) });
+                        jsonArray(rows), summary });
         CampusPulseServer.sendJson(exchange, 200, JsonUtil.success(
                 "Audit log loaded", data));
     }
@@ -4797,17 +4842,53 @@ public class ApiRouter {
     }
 
     /** Reads the saved appearance using the same session as the account APIs. */
-    String getPageTheme(HttpExchange exchange) {
+    String[] getPageAppearance(HttpExchange exchange) {
         String token = getSessionToken(exchange);
         User user = token == null ? null : sessionManager.getUser(token);
-        String theme = switch (user) {
-            case Student student -> student.getPreferences().getTheme();
-            case ClubAdmin club -> club.getPreferences().getTheme();
-            case campuspulse.model.SystemAdmin admin -> admin.getPreferences().getTheme();
-            case null, default -> "";
+        return accountAppearance(user);
+    }
+
+    private String[] accountAppearance(User user) {
+        String[] appearance = switch (user) {
+            case Student student -> new String[] { student.getPreferences().getTheme(),
+                    student.getPreferences().get(3), student.getPreferences().get(9) };
+            case ClubAdmin club -> new String[] { club.getPreferences().getTheme(),
+                    club.getPreferences().getLanguage(), club.getPreferences().getBackgroundMode() };
+            case campuspulse.model.SystemAdmin admin -> new String[] { admin.getPreferences().getTheme(),
+                    admin.getPreferences().getLanguage(), admin.getPreferences().get(6) };
+            case null, default -> new String[0];
         };
-        if (theme.isEmpty()) return "";
-        return "dark".equals(theme) ? "dark" : "light";
+        if (appearance.length > 0) {
+            appearance[0] = "dark".equals(appearance[0]) ? "dark" : "light";
+            appearance[1] = "ms".equals(appearance[1]) ? "ms" : "en";
+            appearance[2] = "solid".equals(appearance[2]) ? "solid" : "gradient";
+        }
+        return appearance;
+    }
+
+    private void validateEntryAppearance(String language, String theme)
+            throws InvalidFileFormatException {
+        if (language != null && !"ms".equals(language) && !"en".equals(language)) {
+            throw new InvalidFileFormatException("Language must be en or ms");
+        }
+        if (theme != null && !"dark".equals(theme) && !"light".equals(theme)) {
+            throw new InvalidFileFormatException("Theme must be light or dark");
+        }
+    }
+
+    private void applyEntryAppearance(User user, String language, String theme)
+            throws InvalidEventDataException {
+        if (language == null && theme == null) return;
+        if (user instanceof Student student) {
+            student.getPreferences().update(new String[] { null, null, null, language, theme });
+        } else if (user instanceof ClubAdmin club) {
+            ClubPreferences preferences = club.getPreferences();
+            preferences.setSettings(orDefault(language, preferences.getLanguage()),
+                    orDefault(theme, preferences.getTheme()), preferences.hasRegistrations(),
+                    preferences.hasReminders(), preferences.getBackgroundMode());
+        } else if (user instanceof campuspulse.model.SystemAdmin admin) {
+            admin.getPreferences().update(new String[] { language, theme });
+        }
     }
 
     private String getSessionToken(HttpExchange exchange) {

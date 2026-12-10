@@ -9,121 +9,157 @@
     <link rel="stylesheet" href="/css/admin.css">
     <link rel="icon" href="/assets/icons/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/css/theme.css">
+<link rel="stylesheet" href="/css/shared-header.css">
 </head>
 <body class="bg-light-surface text-light-on-surface font-body antialiased" data-page="settings">
 <div id="app">
-    <main class="flex-1 p-gutter-lg sm:p-page-pad max-w-4xl w-full mx-auto flex flex-col gap-gutter-xl">
-
-        <!-- Preferences & Notifications -->
-        <section aria-label="Preferences and notifications" class="rounded-xl bg-light-surface-card border border-light-outline-variant p-card-pad shadow-card flex flex-col gap-gutter-md">
-            <h2 class="font-headline text-headline-md text-light-on-surface pb-gutter-xs">Preferences &amp; Notifications</h2>
-            <div class="flex flex-col divide-y divide-light-outline-variant">
-
-                <div class="py-gutter-lg first:pt-0 flex flex-wrap items-center justify-between gap-gutter-md">
-                    <div class="flex items-center gap-gutter-md">
-                        <span class="w-10 h-10 rounded-lg bg-light-surface-subtle text-navy-brand inline-flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">language</span></span>
-                        <div class="flex flex-col gap-gutter-xs">
-                            <span class="font-body text-title-md text-light-on-surface">App language</span>
-                            <span class="font-body text-body-sm text-light-on-surface-variant">Choose English or Bahasa Malaysia</span>
-                        </div>
-                    </div>
-                    <div role="group" aria-label="App language" class="flex flex-wrap items-center gap-1.5">
-                        <button type="button" data-pill-group="lang" data-value="en" class="rounded-lg px-3 py-1.5 font-label text-label-sm">English</button>
-                        <button type="button" data-pill-group="lang" data-value="ms" class="rounded-lg px-3 py-1.5 font-label text-label-sm">Bahasa Malaysia</button>
-                    </div>
-                </div>
-
-                <div class="py-gutter-lg flex flex-wrap items-center justify-between gap-gutter-md">
-                    <div class="flex items-center gap-gutter-md">
-                        <span class="w-10 h-10 rounded-lg bg-gold-soft text-on-gold inline-flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">palette</span></span>
-                        <div class="flex flex-col gap-gutter-xs">
-                            <span class="font-body text-title-md text-light-on-surface">Theme</span>
-                            <span class="font-body text-body-sm text-light-on-surface-variant">Light, or deep navy dark mode for evening review sessions</span>
-                        </div>
-                    </div>
-                    <div role="group" aria-label="Theme preference" class="flex items-center gap-1.5">
-                        <button type="button" data-pill-group="theme" data-value="light" class="rounded-lg px-3.5 py-1.5 font-label text-label-sm">Light</button>
-                        <button type="button" data-pill-group="theme" data-value="dark" class="rounded-lg px-3.5 py-1.5 font-label text-label-sm">Dark</button>
-                    </div>
-                </div>
-
-                <div class="py-gutter-lg flex items-center justify-between gap-gutter-md">
-                    <div class="flex items-center gap-gutter-md">
-                        <span class="w-10 h-10 rounded-lg bg-success-bg text-success-green inline-flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">notifications_active</span></span>
-                        <div class="flex flex-col gap-gutter-xs">
-                            <span class="font-body text-title-md text-light-on-surface">New event submission alerts</span>
-                            <span class="font-body text-body-sm text-light-on-surface-variant">Alerts when students submit independent event requests</span>
-                        </div>
-                    </div>
-                    <button type="button" role="switch" data-setting="notifySubmissions" aria-label="New event submission alerts" class="toggle-switch"><span class="toggle-knob"></span></button>
-                </div>
-
-                <div class="py-gutter-lg flex items-center justify-between gap-gutter-md">
-                    <div class="flex items-center gap-gutter-md">
-                        <span class="w-10 h-10 rounded-lg bg-gold-soft text-on-gold inline-flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">schedule</span></span>
-                        <div class="flex flex-col gap-gutter-xs">
-                            <span class="font-body text-title-md text-light-on-surface">Pending approval reminders</span>
-                            <span class="font-body text-body-sm text-light-on-surface-variant">Reminder when event proposals wait more than 48 hours for review</span>
-                        </div>
-                    </div>
-                    <button type="button" role="switch" data-setting="notifyPendingReminders" aria-label="Pending approval reminders" class="toggle-switch"><span class="toggle-knob"></span></button>
-                </div>
-
-                <div class="py-gutter-lg flex items-center justify-between gap-gutter-md">
-                    <div class="flex items-center gap-gutter-md">
-                        <span class="w-10 h-10 rounded-lg bg-light-surface-subtle text-navy-brand inline-flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">person_add</span></span>
-                        <div class="flex flex-col gap-gutter-xs">
-                            <span class="font-body text-title-md text-light-on-surface">User registration notifications</span>
-                            <span class="font-body text-body-sm text-light-on-surface-variant">Notify when new user accounts are created or awaiting setup</span>
-                        </div>
-                    </div>
-                    <button type="button" role="switch" data-setting="notifyUsers" aria-label="User registration notifications" class="toggle-switch"><span class="toggle-knob"></span></button>
-                </div>
-
-                <div class="py-gutter-lg last:pb-0 flex items-center justify-between gap-gutter-md">
-                    <div class="flex items-center gap-gutter-md">
-                        <span class="w-10 h-10 rounded-lg bg-light-surface-subtle text-navy-brand inline-flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">motion_photos_off</span></span>
-                        <div class="flex flex-col gap-gutter-xs">
-                            <span class="font-body text-title-md text-light-on-surface">Reduce motion</span>
-                            <span class="font-body text-body-sm text-light-on-surface-variant">Fewer animations and moving effects across admin dashboards</span>
-                        </div>
-                    </div>
-                    <button type="button" role="switch" data-setting="reduceMotion" aria-label="Reduce motion" class="toggle-switch"><span class="toggle-knob"></span></button>
-                </div>
-            </div>
-        </section>
-
-        <!-- Account & Security -->
-        <section aria-label="Account and security" class="rounded-xl bg-light-surface-card border border-light-outline-variant p-card-pad shadow-card flex flex-col gap-gutter-lg">
-            <h2 class="font-headline text-headline-md text-light-on-surface">Account &amp; Security</h2>
-            <div class="rounded-xl bg-light-surface-subtle border border-light-outline-variant p-gutter-lg flex flex-wrap items-center justify-between gap-gutter-md">
-                <div class="flex items-center gap-gutter-md">
-                    <span class="w-10 h-10 rounded-lg bg-success-bg text-success-green inline-flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">verified_user</span></span>
-                    <div class="flex flex-col gap-gutter-xs">
-                        <div class="flex flex-wrap items-center gap-gutter-sm">
-                            <span id="security-name" class="font-body text-title-md text-light-on-surface"></span>
-                            <span class="badge badge-role-system">System Admin</span>
-                        </div>
-                        <span id="security-details" class="font-body text-body-sm text-light-on-surface-variant"></span>
-                    </div>
-                </div>
-                <div class="flex flex-wrap items-center gap-gutter-sm">
-                    <button type="button" id="edit-profile-btn" class="rounded-lg border border-light-outline-variant bg-light-surface-card px-4 py-2 font-label text-label-sm text-light-on-surface hover:bg-light-surface transition-colors">Edit Profile</button>
-                    <button type="button" id="change-password-btn" class="rounded-lg bg-navy-brand text-on-navy px-4 py-2 font-label text-label-sm hover:bg-navy-hover transition-colors">Change Password</button>
-                </div>
-            </div>
-            <div class="rounded-xl bg-light-surface-subtle border border-light-outline-variant p-gutter-lg flex flex-col gap-gutter-md">
-                <button type="button" id="sign-out-btn" class="inline-flex items-center gap-2 rounded-lg border border-light-outline-variant bg-light-surface-card px-4 py-2.5 font-label text-label-md text-light-on-surface hover:bg-light-surface transition-colors w-fit">
-                    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">logout</span>
-                    <span data-i18n="nav.logout">Log out</span>
-                </button>
-                <p class="font-body text-body-sm text-light-on-surface-variant">Platform events, approval logs, and university records remain safely stored in CampusPulse when you sign out.</p>
-            </div>
-        </section>
-    </main>
+    <main class="flex-1 p-gutter-lg sm:p-page-pad max-w-[1320px] w-full mx-auto flex flex-col gap-gutter-xl">
+<!-- Page Header -->
+<section aria-label="Page title" class="flex flex-wrap items-center justify-between gap-gutter-md">
+<h1 class="font-headline text-headline-lg text-light-on-surface" data-admin-page-heading="" data-design-text-token="headline-lg" data-i18n="nav.settings">Settings</h1>
+</section>
+<!-- Card 1: Preferences & Notifications -->
+<section aria-label="Preferences and notifications" class="rounded-xl bg-light-surface-card border border-light-outline-variant p-card-pad shadow-[0_4px_16px_rgba(24,49,120,0.04)] flex flex-col gap-gutter-md">
+<h2 class="font-headline text-headline-md text-light-on-surface pb-gutter-xs" data-design-text-token="headline-md">Preferences &amp; Notifications</h2>
+<div class="flex flex-col divide-y divide-light-outline-variant">
+<!-- Row 1: App Language -->
+<div class="py-gutter-lg first:pt-0 flex flex-wrap items-center justify-between gap-gutter-md">
+<div class="flex items-center gap-gutter-md">
+<span class="w-10 h-10 rounded-lg bg-light-surface-subtle text-navy-brand inline-flex items-center justify-center shrink-0">
+<span aria-hidden="true" class="material-symbols-outlined text-[20px]">language</span>
+</span>
+<div class="flex flex-col gap-gutter-xs">
+<span class="font-body text-title-md text-light-on-surface" data-design-text-token="title-md">App language</span>
+<span class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Choose English or Bahasa Malaysia</span>
+</div>
+</div>
+<div aria-label="App language" class="flex flex-wrap items-center gap-1.5" role="group">
+<button aria-pressed="true" class="pill-btn rounded-lg bg-navy-brand text-on-navy px-3 py-1.5 font-label text-label-sm transition-colors duration-state-change ease-state-change" data-pill-group="lang" data-value="en" type="button">
+<span data-design-text-token="label-sm">English</span>
+</button>
+<button aria-pressed="false" class="pill-btn rounded-lg bg-light-surface-card text-light-on-surface border border-light-outline-variant px-3 py-1.5 font-label text-label-sm hover:bg-light-surface-subtle transition-colors duration-state-change ease-state-change" data-pill-group="lang" data-value="ms" type="button">
+<span data-design-text-token="label-sm">Bahasa Malaysia</span>
+</button>
+</div>
+</div>
+<!-- Row 2: Theme -->
+<div class="py-gutter-lg flex flex-wrap items-center justify-between gap-gutter-md">
+<div class="flex items-center gap-gutter-md">
+<span class="w-10 h-10 rounded-lg bg-gold-soft text-on-gold inline-flex items-center justify-center shrink-0">
+<span aria-hidden="true" class="material-symbols-outlined text-[20px]">palette</span>
+</span>
+<div class="flex flex-col gap-gutter-xs">
+<span class="font-body text-title-md text-light-on-surface" data-design-text-token="title-md">Theme</span>
+<span class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Light, or deep navy dark mode for evening review sessions</span>
+</div>
+</div>
+<div aria-label="Theme preference" class="flex items-center gap-1.5" role="group">
+<button aria-pressed="true" class="pill-btn rounded-lg bg-navy-brand text-on-navy px-3.5 py-1.5 font-label text-label-sm transition-colors duration-state-change ease-state-change" data-pill-group="theme" data-value="light" type="button">
+<span data-design-text-token="label-sm">Light</span>
+</button>
+<button aria-pressed="false" class="pill-btn rounded-lg bg-light-surface-card text-light-on-surface border border-light-outline-variant px-3.5 py-1.5 font-label text-label-sm hover:bg-light-surface-subtle transition-colors duration-state-change ease-state-change" data-pill-group="theme" data-value="dark" type="button">
+<span data-design-text-token="label-sm">Dark</span>
+</button>
+</div>
+</div>
+<!-- Row 3: New Event Submission Alerts -->
+<div class="py-gutter-lg flex items-center justify-between gap-gutter-md">
+<div class="flex items-center gap-gutter-md">
+<span class="w-10 h-10 rounded-lg bg-success-bg text-success-green inline-flex items-center justify-center shrink-0">
+<span aria-hidden="true" class="material-symbols-outlined text-[20px]">notifications_active</span>
+</span>
+<div class="flex flex-col gap-gutter-xs">
+<span class="font-body text-title-md text-light-on-surface" data-design-text-token="title-md">New event submission alerts</span>
+<span class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Alerts when students submit independent event requests</span>
+</div>
+</div>
+<button aria-checked="true" aria-label="New event submission alerts" class="toggle-switch" data-setting="notifySubmissions" role="switch" type="button"><span class="toggle-knob"></span></button>
+</div>
+<!-- Row 4: Pending Approval Reminders -->
+<div class="py-gutter-lg flex items-center justify-between gap-gutter-md">
+<div class="flex items-center gap-gutter-md">
+<span class="w-10 h-10 rounded-lg bg-gold-soft text-on-gold inline-flex items-center justify-center shrink-0">
+<span aria-hidden="true" class="material-symbols-outlined text-[20px]">schedule</span>
+</span>
+<div class="flex flex-col gap-gutter-xs">
+<span class="font-body text-title-md text-light-on-surface" data-design-text-token="title-md">Pending approval reminders</span>
+<span class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Reminder when event proposals wait more than 48 hours for review</span>
+</div>
+</div>
+<button aria-checked="true" aria-label="Pending approval reminders" class="toggle-switch" data-setting="notifyPendingReminders" role="switch" type="button"><span class="toggle-knob"></span></button>
+</div>
+<!-- Row 5: User Registration Notifications -->
+<div class="py-gutter-lg flex items-center justify-between gap-gutter-md">
+<div class="flex items-center gap-gutter-md">
+<span class="w-10 h-10 rounded-lg bg-light-surface-subtle text-navy-brand inline-flex items-center justify-center shrink-0">
+<span aria-hidden="true" class="material-symbols-outlined text-[20px]">person_add</span>
+</span>
+<div class="flex flex-col gap-gutter-xs">
+<span class="font-body text-title-md text-light-on-surface" data-design-text-token="title-md">User registration notifications</span>
+<span class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Notify when new user accounts are created or awaiting setup</span>
+</div>
+</div>
+<button aria-checked="false" aria-label="User registration notifications" class="toggle-switch" data-setting="notifyUsers" role="switch" type="button"><span class="toggle-knob"></span></button>
+</div>
+<!-- Row 6: Reduce Motion -->
+<div class="py-gutter-lg last:pb-0 flex items-center justify-between gap-gutter-md">
+<div class="flex items-center gap-gutter-md">
+<span class="w-10 h-10 rounded-lg bg-light-surface-subtle text-navy-brand inline-flex items-center justify-center shrink-0">
+<span aria-hidden="true" class="material-symbols-outlined text-[20px]">motion_photos_off</span>
+</span>
+<div class="flex flex-col gap-gutter-xs">
+<span class="font-body text-title-md text-light-on-surface" data-design-text-token="title-md">Reduce motion</span>
+<span class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Fewer animations and moving effects across admin dashboards</span>
+</div>
+</div>
+<button aria-checked="false" aria-label="Reduce motion" class="toggle-switch" data-setting="reduceMotion" role="switch" type="button"><span class="toggle-knob"></span></button>
+</div>
+</div>
+</section>
+<!-- Card 2: Account & Security -->
+<section aria-label="Account and security" class="rounded-xl bg-light-surface-card border border-light-outline-variant p-card-pad shadow-[0_4px_16px_rgba(24,49,120,0.04)] flex flex-col gap-gutter-lg">
+<h2 class="font-headline text-headline-md text-light-on-surface" data-design-text-token="headline-md">Account &amp; Security</h2>
+<!-- System Admin Profile Row -->
+<div class="rounded-xl bg-light-surface-subtle border border-light-outline-variant p-gutter-lg flex flex-wrap items-center justify-between gap-gutter-md">
+<div class="flex items-center gap-gutter-md">
+<span class="w-10 h-10 rounded-lg bg-success-bg text-success-green inline-flex items-center justify-center shrink-0">
+<span aria-hidden="true" class="material-symbols-outlined text-[20px]">verified_user</span>
+</span>
+<div class="flex flex-col gap-gutter-xs">
+<div class="flex flex-wrap items-center gap-gutter-sm">
+<span class="font-body text-title-md text-light-on-surface" data-design-text-token="title-md" id="security-name"></span>
+<span class="rounded-full bg-success-bg text-success-green px-2.5 py-0.5 font-label text-label-sm" data-design-text-token="label-sm">System Admin</span>
+</div>
+<span class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm" id="security-details"></span>
+</div>
+</div>
+<div class="flex flex-wrap items-center gap-gutter-sm">
+<button class="rounded-lg border border-light-outline-variant bg-light-surface-card px-4 py-2 font-label text-label-sm text-light-on-surface hover:bg-light-surface transition-colors duration-state-change ease-state-change" id="edit-profile-btn" type="button">
+<span data-design-text-token="label-sm">Edit Profile</span>
+</button>
+<button class="rounded-lg bg-navy-brand text-on-navy px-4 py-2 font-label text-label-sm hover:bg-navy-hover transition-colors duration-state-change ease-state-change" id="change-password-btn" type="button">
+<span data-design-text-token="label-sm">Change Password</span>
+</button>
+</div>
+</div>
+<!-- Session & Security Actions Footer -->
+<div class="rounded-xl bg-light-surface-subtle border border-light-outline-variant p-gutter-lg flex flex-col gap-gutter-md">
+<div class="flex flex-wrap items-center justify-between gap-gutter-md">
+<button class="inline-flex items-center gap-2 rounded-lg border border-light-outline-variant bg-light-surface-card px-4 py-2.5 font-label text-label-md text-light-on-surface hover:bg-light-surface transition-colors duration-state-change ease-state-change" id="sign-out-btn" type="button">
+<span aria-hidden="true" class="material-symbols-outlined text-[18px]">logout</span>
+<span data-design-text-token="label-md">Sign Out</span>
+</button>
+</div>
+<p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">
+              Platform events, approval logs, and university records remain safely stored in CampusPulse when you sign out.
+            </p>
+</div>
+</section>
+</main>
 </div>
 
 <script src="/js/api.js"></script>
+<script src="/js/shared-header.js"></script>
 <script src="/js/admin.js"></script>
 <script src="/js/admin-settings.js"></script>
 </body>

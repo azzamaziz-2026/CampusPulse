@@ -11,25 +11,25 @@
         extend: {
           colors: {
             'navy-brand': '#183178',
-            'navy-deep': '#102154',
+            'navy-deep': '#13214A',
             'navy-hover': '#223E8F',
             'on-navy': '#FFFFFF',
-            'on-navy-muted': '#B8C6E4',
-            'gold-accent': '#F2C51B',
-            'gold-hover': '#E0B410',
-            'gold-soft': '#FEF7D6',
-            'on-gold': '#13234E',
-            'hibiscus-red': '#B8141C',
-            'hibiscus-bg': '#FDECEF',
-            'success-green': '#147A4B',
-            'success-bg': '#E8F6EF',
-            'light-surface': '#F4F6FA',
-            'light-surface-card': '#FFFFFF',
-            'light-surface-subtle': '#EEF2F8',
-            'light-on-surface': '#13234E',
-            'light-on-surface-variant': '#52607D',
-            'light-outline': '#8A96B0',
-            'light-outline-variant': '#DCE2EE'
+            'on-navy-muted': '#D6DEFF',
+            'gold-accent': '#FFD43B',
+            'gold-hover': '#FFC014',
+            'gold-soft': '#2B2208',
+            'on-gold': '#141414',
+            'hibiscus-red': '#FFD43B',
+            'hibiscus-bg': '#2B2208',
+            'success-green': '#FFD43B',
+            'success-bg': '#2B2208',
+            'light-surface': '#000000',
+            'light-surface-card': '#121212',
+            'light-surface-subtle': '#1C1C1C',
+            'light-on-surface': '#EBEBEB',
+            'light-on-surface-variant': '#B3B3B3',
+            'light-outline': '#6E6E6E',
+            'light-outline-variant': '#2B2B2B'
           },
           borderRadius: {
             'sm': '6px',
@@ -75,7 +75,7 @@
   </script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Playfair+Display:wght@600;700&amp;display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
-  <style data-stitch-css-vh="b41ba36e1f7813d3===
+  <style data-stitch-css-vh="2f693cd83c59eaf3===
     .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
 @media (prefers-reduced-motion: reduce) {
       
@@ -376,6 +376,70 @@
       background-color: rgba(24, 42, 92, 0.90) !important;
       background-image: linear-gradient(135deg, rgba(30, 52, 112, 0.94) 0%, rgba(19, 33, 71, 0.86) 100%) !important;
       box-shadow: 0 16px 38px rgba(5, 10, 26, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.24) !important;
+    }
+  
+    /* Inverted Crest Palette Glass &amp; Ambient Overrides */
+    body.cp-gradient-bg #cp-ambient-backdrop {
+      background: linear-gradient(135deg, #000000 0%, #070B1F 55%, #121006 100%) !important;
+    }
+    body.cp-gradient-bg #cp-ambient-backdrop &gt; div:not(#cp-ambient-sheen) {
+      mix-blend-mode: screen;
+      opacity: 0.42;
+      filter: blur(60px) saturate(1.2);
+    }
+    body.cp-gradient-bg #cp-ambient-backdrop &gt; div:nth-child(odd) {
+      background: radial-gradient(circle, rgba(24, 49, 120, 0.55) 0%, rgba(255, 212, 59, 0.30) 50%, transparent 74%);
+    }
+    body.cp-gradient-bg #cp-ambient-backdrop &gt; div:nth-child(even) {
+      background: radial-gradient(circle, rgba(255, 212, 59, 0.45) 0%, rgba(24, 49, 120, 0.25) 50%, transparent 74%);
+    }
+    body.cp-gradient-bg #cp-ambient-sheen {
+      opacity: 0;
+    }
+    body.cp-gradient-bg .bg-light-surface-card {
+      background-color: rgba(18, 18, 18, 0.72) !important;
+      background-image: linear-gradient(135deg, rgba(28, 28, 28, 0.78) 0%, rgba(12, 12, 12, 0.62) 100%) !important;
+      border-color: rgba(235, 235, 235, 0.14) !important;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(235, 235, 235, 0.08) !important;
+    }
+    body.cp-gradient-bg .bg-light-surface-subtle {
+      background-color: rgba(28, 28, 28, 0.75) !important;
+      border-color: rgba(235, 235, 235, 0.14) !important;
+    }
+    body.cp-gradient-bg .sticky.top-0.z-30 &gt; header {
+      background-color: rgba(24, 49, 120, 0.90) !important;
+      border-color: rgba(255, 212, 59, 0.42) !important;
+    }
+    body.cp-gradient-bg [data-rec-card]:hover,
+    body.cp-gradient-bg [data-rec-card][aria-current=&#34;true&#34;],
+    body.cp-gradient-bg [data-rec-card].border-gold-accent {
+      background-color: rgba(20, 20, 20, 0.92) !important;
+      background-image: linear-gradient(135deg, rgba(30, 30, 30, 0.96) 0%, rgba(16, 16, 16, 0.90) 100%) !important;
+      box-shadow: 0 16px 38px rgba(0, 0, 0, 0.65), 0 0 24px rgba(255, 212, 59, 0.14), inset 0 1px 0 rgba(255, 212, 59, 0.38) !important;
+    }
+    body .text-navy-brand { color: #8BA0FF; }
+    body a.bg-navy-brand, body button.bg-navy-brand, body span.bg-navy-brand { color: #FFFFFF; }
+    body .bg-gold-accent {
+      background-image: linear-gradient(135deg, #FFE473 0%, #FFD43B 50%, #F5B800 100%);
+      box-shadow: 0 4px 16px rgba(255, 212, 59, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.55);
+    }
+    body .bg-gold-soft { color: #FFD43B; }
+    body .text-on-gold { color: #141414; }
+    body .bg-gold-soft .text-on-gold, body span.bg-gold-soft.text-on-gold { color: #FFD43B; }
+    body .bg-purple-50, body .bg-orange-50, body .bg-blue-50, body .bg-teal-50, body .bg-sky-50, body .bg-emerald-50, body .bg-amber-50, body .bg-rose-50, body .bg-indigo-50, body .bg-pink-50 {
+      background-color: #1F2438 !important;
+      color: #FFD43B !important;
+    }
+    body input:not([type=&#34;checkbox&#34;]):not([type=&#34;radio&#34;]),
+    body select,
+    body textarea {
+      background-color: #1C1C1C;
+      color: #EBEBEB;
+      border-color: #2B2B2B;
+    }
+    body input::placeholder,
+    body textarea::placeholder {
+      color: #8A8A8A;
     }
   ">
     .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
@@ -678,6 +742,70 @@
       background-color: rgba(24, 42, 92, 0.90) !important;
       background-image: linear-gradient(135deg, rgba(30, 52, 112, 0.94) 0%, rgba(19, 33, 71, 0.86) 100%) !important;
       box-shadow: 0 16px 38px rgba(5, 10, 26, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.24) !important;
+    }
+  
+    /* Inverted Crest Palette Glass & Ambient Overrides */
+    body.cp-gradient-bg #cp-ambient-backdrop {
+      background: linear-gradient(135deg, #000000 0%, #070B1F 55%, #121006 100%) !important;
+    }
+    body.cp-gradient-bg #cp-ambient-backdrop > div:not(#cp-ambient-sheen) {
+      mix-blend-mode: screen;
+      opacity: 0.42;
+      filter: blur(60px) saturate(1.2);
+    }
+    body.cp-gradient-bg #cp-ambient-backdrop > div:nth-child(odd) {
+      background: radial-gradient(circle, rgba(24, 49, 120, 0.55) 0%, rgba(255, 212, 59, 0.30) 50%, transparent 74%);
+    }
+    body.cp-gradient-bg #cp-ambient-backdrop > div:nth-child(even) {
+      background: radial-gradient(circle, rgba(255, 212, 59, 0.45) 0%, rgba(24, 49, 120, 0.25) 50%, transparent 74%);
+    }
+    body.cp-gradient-bg #cp-ambient-sheen {
+      opacity: 0;
+    }
+    body.cp-gradient-bg .bg-light-surface-card {
+      background-color: rgba(18, 18, 18, 0.72) !important;
+      background-image: linear-gradient(135deg, rgba(28, 28, 28, 0.78) 0%, rgba(12, 12, 12, 0.62) 100%) !important;
+      border-color: rgba(235, 235, 235, 0.14) !important;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(235, 235, 235, 0.08) !important;
+    }
+    body.cp-gradient-bg .bg-light-surface-subtle {
+      background-color: rgba(28, 28, 28, 0.75) !important;
+      border-color: rgba(235, 235, 235, 0.14) !important;
+    }
+    body.cp-gradient-bg .sticky.top-0.z-30 > header {
+      background-color: rgba(24, 49, 120, 0.90) !important;
+      border-color: rgba(255, 212, 59, 0.42) !important;
+    }
+    body.cp-gradient-bg [data-rec-card]:hover,
+    body.cp-gradient-bg [data-rec-card][aria-current="true"],
+    body.cp-gradient-bg [data-rec-card].border-gold-accent {
+      background-color: rgba(20, 20, 20, 0.92) !important;
+      background-image: linear-gradient(135deg, rgba(30, 30, 30, 0.96) 0%, rgba(16, 16, 16, 0.90) 100%) !important;
+      box-shadow: 0 16px 38px rgba(0, 0, 0, 0.65), 0 0 24px rgba(255, 212, 59, 0.14), inset 0 1px 0 rgba(255, 212, 59, 0.38) !important;
+    }
+    body .text-navy-brand { color: #8BA0FF; }
+    body a.bg-navy-brand, body button.bg-navy-brand, body span.bg-navy-brand { color: #FFFFFF; }
+    body .bg-gold-accent {
+      background-image: linear-gradient(135deg, #FFE473 0%, #FFD43B 50%, #F5B800 100%);
+      box-shadow: 0 4px 16px rgba(255, 212, 59, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.55);
+    }
+    body .bg-gold-soft { color: #FFD43B; }
+    body .text-on-gold { color: #141414; }
+    body .bg-gold-soft .text-on-gold, body span.bg-gold-soft.text-on-gold { color: #FFD43B; }
+    body .bg-purple-50, body .bg-orange-50, body .bg-blue-50, body .bg-teal-50, body .bg-sky-50, body .bg-emerald-50, body .bg-amber-50, body .bg-rose-50, body .bg-indigo-50, body .bg-pink-50 {
+      background-color: #1F2438 !important;
+      color: #FFD43B !important;
+    }
+    body input:not([type="checkbox"]):not([type="radio"]),
+    body select,
+    body textarea {
+      background-color: #1C1C1C;
+      color: #EBEBEB;
+      border-color: #2B2B2B;
+    }
+    body input::placeholder,
+    body textarea::placeholder {
+      color: #8A8A8A;
     }
   </style>
 </head>
@@ -1016,7 +1144,7 @@
               <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface">Register Soon!</h2>
               <span class="rounded-full bg-gold-soft text-on-gold px-3 py-1 font-label text-label-sm">Approaching Deadlines</span>
             </div>
-            <div class="flex flex-col gap-4 flex-1 justify-center">
+            <div class="flex flex-col gap-4">
               <div class="rounded-xl bg-gold-soft/55 border border-gold-accent/45 p-5 flex items-center justify-between gap-gutter-md">
                 <div>
                   <h3 class="font-label text-[16px] leading-[22px] font-semibold text-light-on-surface">UM Hackathon 2026</h3>

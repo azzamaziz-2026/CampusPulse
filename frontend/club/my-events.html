@@ -9,7 +9,9 @@
 
 
 <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
-<link href="/css/fonts.css" rel="stylesheet"/><link href="/css/club-v1-tailwind.css" rel="stylesheet"/><link href="/css/club-v1.css" rel="stylesheet"/><link href="/assets/icons/favicon.svg" rel="icon"/><script defer="True" src="/js/api.js"></script><script defer="True" src="/js/club-v1.js"></script><script defer="True" src="/js/club-events.js"></script><script defer="True" src="/js/club-tools.js"></script><link rel="stylesheet" href="/css/theme.css">
+<link href="/css/fonts.css" rel="stylesheet"/><link href="/css/club-v1-tailwind.css" rel="stylesheet"/><link href="/css/club-v1.css" rel="stylesheet"/><link href="/assets/icons/favicon.svg" rel="icon"/><script defer="True" src="/js/api.js"></script><script defer src="/js/shared-header.js"></script>
+<script defer="True" src="/js/club-v1.js"></script><script defer="True" src="/js/club-events.js"></script><script defer="True" src="/js/club-tools.js"></script><link rel="stylesheet" href="/css/theme.css">
+<link rel="stylesheet" href="/css/shared-header.css">
 </head>
 <body class="bg-light-surface text-light-on-surface font-body antialiased" data-page="my-events">
 <div class="min-h-[1024px] w-full flex flex-col lg:flex-row" data-stitch-vh="min-h-[1024px]===min-h-screen" hidden="">
@@ -39,8 +41,7 @@
 <div class="flex-1 flex flex-col min-w-0">
 <header class="bg-light-surface-card border-b border-light-outline-variant px-gutter-lg sm:px-page-pad py-gutter-md flex flex-wrap items-center justify-between gap-gutter-md">
 <div class="flex flex-col gap-gutter-xs">
-<nav aria-label="Breadcrumb" class="flex items-center gap-1.5 font-label text-label-sm text-light-on-surface-variant"><span>Event Management</span><span aria-hidden="true" class="material-symbols-outlined text-[14px]">chevron_right</span><span class="text-navy-brand">My Events</span></nav>
-<h1 class="font-headline text-headline-lg text-light-on-surface" data-design-text-token="headline-lg">My Events</h1>
+<nav aria-label="Breadcrumb" class="flex items-center gap-1.5 font-label text-label-sm text-light-on-surface-variant"><span>Event Management</span><span aria-hidden="true" class="material-symbols-outlined text-[14px]">chevron_right</span><span class="text-navy-brand font-medium">My Events</span></nav>
 </div>
 <div class="flex items-center gap-gutter-md">
 <button aria-label="Toggle dark mode" class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-light-surface-card text-light-on-surface border border-light-outline-variant hover:bg-light-surface-subtle" id="theme-toggle" type="button"><span aria-hidden="true" class="material-symbols-outlined text-[18px]">bedtime</span></button>
@@ -48,97 +49,87 @@
 <div class="inline-flex items-center gap-gutter-sm rounded-full bg-light-surface-subtle border border-light-outline-variant pl-1.5 pr-3 py-1"><span class="w-7 h-7 rounded-full bg-navy-brand text-on-navy inline-flex items-center justify-center font-label text-label-sm">NA</span><span class="font-label text-label-md">Nurul Aina</span></div>
 </div>
 </header>
-<main class="flex-1 p-gutter-lg sm:p-page-pad flex flex-col gap-gutter-xl max-w-6xl w-full mx-auto">
-<!-- B. 3 Statistics Cards -->
-<section class="grid grid-cols-1 sm:grid-cols-3 gap-gutter-md tabular-nums">
-<div class="rounded-xl bg-light-surface-card border border-light-outline-variant p-gutter-md"><span class="font-label text-label-sm text-light-on-surface-variant">Total Events</span><p class="font-headline text-headline-md text-navy-brand mt-1">14</p></div>
-<div class="rounded-xl bg-light-surface-card border border-light-outline-variant p-gutter-md"><span class="font-label text-label-sm text-light-on-surface-variant">Upcoming</span><p class="font-headline text-headline-md text-navy-brand mt-1">4</p></div>
-<div class="rounded-xl bg-light-surface-card border border-light-outline-variant p-gutter-md"><span class="font-label text-label-sm text-light-on-surface-variant">Past Events</span><p class="font-headline text-headline-md text-light-on-surface mt-1">6</p></div>
-</section>
+<main class="flex-1 p-gutter-lg sm:p-page-pad flex flex-col gap-gutter-xl club-my-events-main w-full mx-auto">
+<div class="flex flex-wrap items-center justify-between gap-gutter-md">
+<h1 class="font-headline text-headline-lg text-light-on-surface" data-club-page-heading data-design-text-token="headline-lg">My Events</h1>
+</div>
 <!-- C. Tabs & D. Search / Filters -->
-<section class="rounded-xl bg-light-surface-card border border-light-outline-variant p-card-pad shadow-[0_4px_16px_rgba(24,49,120,0.04)] flex flex-col gap-gutter-md">
+<section class="rounded-xl bg-light-surface-card border border-light-outline-variant p-card-pad shadow-[0_2px_10px_rgba(16,33,84,0.04)] flex flex-col gap-gutter-md">
 <div class="flex flex-wrap items-center justify-between gap-gutter-sm border-b border-light-outline-variant pb-gutter-sm">
 <div class="flex flex-wrap gap-1.5">
 <button class="rounded-lg bg-navy-brand text-on-navy px-3 py-1.5 font-label text-label-sm" type="button">All Events (14)</button>
-<button class="rounded-lg border border-light-outline-variant px-3 py-1.5 font-label text-label-sm" type="button">Upcoming (4)</button>
-<button class="rounded-lg border border-light-outline-variant px-3 py-1.5 font-label text-label-sm" type="button">Past (6)</button>
+<button class="rounded-lg border border-light-outline-variant bg-light-surface-subtle px-3 py-1.5 font-label text-label-sm" type="button">Upcoming (4)</button>
+<button class="rounded-lg border border-light-outline-variant bg-light-surface-subtle px-3 py-1.5 font-label text-label-sm" type="button">Past (6)</button>
 </div>
 <button class="font-label text-label-sm text-navy-brand hover:underline" type="button">Reset Filters</button>
 </div>
 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-sm font-body text-body-sm">
-<input class="rounded-lg border border-light-outline-variant px-3 py-2" placeholder="Search by title or Event ID..." type="search"/>
-<select class="rounded-lg border border-light-outline-variant px-3 py-2"><option>All Categories</option><option>Workshop</option><option>Competition</option><option>Academic Talk</option></select>
-<select class="rounded-lg border border-light-outline-variant px-3 py-2"><option>All Event Types</option><option>Free Event</option><option>Paid Event</option><option>Competition Event</option></select>
-<select class="rounded-lg border border-light-outline-variant px-3 py-2"><option>Sort: Event Date (Soonest)</option><option>Sort: Registration Count</option></select>
+<input class="rounded-lg border border-light-outline-variant bg-light-surface-card px-3 py-2 font-body text-body-sm" placeholder="Search by title or Event ID..." type="search"/>
+<select class="rounded-lg border border-light-outline-variant bg-light-surface-card px-3 py-2 font-body text-body-sm"><option>All Categories</option><option>Workshop</option><option>Competition</option><option>Academic Talk</option></select>
+<select class="rounded-lg border border-light-outline-variant bg-light-surface-card px-3 py-2 font-body text-body-sm"><option>All Event Types</option><option>Free Event</option><option>Paid Event</option><option>Competition Event</option></select>
+<select class="rounded-lg border border-light-outline-variant bg-light-surface-card px-3 py-2 font-body text-body-sm"><option>Sort: Event Date (Soonest)</option><option>Sort: Registration Count</option></select>
 </div>
-<!-- E. Event Management Table -->
-<div class="overflow-x-auto">
-<table class="w-full text-left border-collapse">
-<thead>
-<tr class="border-b border-light-outline-variant font-label text-label-sm text-light-on-surface-variant">
-<th class="py-2.5 pr-3">Event ID</th>
-<th class="py-2.5 pr-3">Event Title</th>
-<th class="py-2.5 pr-3">Category</th>
-<th class="py-2.5 pr-3">Type</th>
-<th class="py-2.5 pr-3">Date</th>
-<th class="py-2.5 pr-3">Deadline</th>
-<th class="py-2.5 pr-3">Reg / Cap</th>
-<th class="py-2.5 pr-3">Fee</th>
-<th class="py-2.5 text-right">Actions</th>
-</tr>
-</thead>
-<tbody class="divide-y divide-light-outline-variant font-body text-body-sm tabular-nums">
-<tr>
-<td class="py-3 pr-3 text-light-on-surface-variant">EVT-038</td>
-<td class="py-3 pr-3 font-label text-label-md text-light-on-surface">Coding Night 2.0</td>
-<td class="py-3 pr-3"><span class="rounded-full bg-purple-50 text-purple-700 px-2 py-0.5 font-label text-label-sm">Workshop</span></td>
-<td class="py-3 pr-3">Free</td>
-<td class="py-3 pr-3">Dec 04, 2026</td>
-<td class="py-3 pr-3">Dec 03, 2026</td>
-<td class="py-3 pr-3">54 / 60</td>
-<td class="py-3 pr-3">Free</td>
-<td class="py-3 text-right whitespace-nowrap space-x-2"><button class="open-details font-label text-label-sm text-navy-brand hover:underline" type="button">View</button><a class="font-label text-label-sm text-navy-brand hover:underline" href="/club/registrations.html">Registrations</a></td>
-</tr>
-<tr>
-<td class="py-3 pr-3 text-light-on-surface-variant">EVT-039</td>
-<td class="py-3 pr-3 font-label text-label-md text-light-on-surface">UM Hackathon 2026</td>
-<td class="py-3 pr-3"><span class="rounded-full bg-orange-50 text-orange-700 px-2 py-0.5 font-label text-label-sm">Competition</span></td>
-<td class="py-3 pr-3">Competition</td>
-<td class="py-3 pr-3">Dec 08, 2026</td>
-<td class="py-3 pr-3">Dec 05, 2026</td>
-<td class="py-3 pr-3">240 / 250</td>
-<td class="py-3 pr-3">RM 20</td>
-<td class="py-3 text-right whitespace-nowrap space-x-2"><button class="open-details font-label text-label-sm text-navy-brand hover:underline" type="button">View</button><a class="font-label text-label-sm text-navy-brand hover:underline" href="/club/registrations.html">Registrations</a></td>
-</tr>
-<tr>
-<td class="py-3 pr-3 text-light-on-surface-variant">EVT-040</td>
-<td class="py-3 pr-3 font-label text-label-md text-light-on-surface">Java Programming Workshop</td>
-<td class="py-3 pr-3"><span class="rounded-full bg-purple-50 text-purple-700 px-2 py-0.5 font-label text-label-sm">Workshop</span></td>
-<td class="py-3 pr-3">Free</td>
-<td class="py-3 pr-3">Dec 18, 2026</td>
-<td class="py-3 pr-3">Dec 16, 2026</td>
-<td class="py-3 pr-3">0 / 80</td>
-<td class="py-3 pr-3">Free</td>
-<td class="py-3 text-right whitespace-nowrap space-x-2"><button class="open-details font-label text-label-sm text-navy-brand hover:underline" type="button">View</button><button class="open-delete font-label text-label-sm text-hibiscus-red hover:underline" type="button">Delete</button></td>
-</tr>
-<tr>
-<td class="py-3 pr-3 text-light-on-surface-variant">EVT-041</td>
-<td class="py-3 pr-3 font-label text-label-md text-light-on-surface">Cloud DevOps Bootcamp</td>
-<td class="py-3 pr-3"><span class="rounded-full bg-blue-50 text-blue-700 px-2 py-0.5 font-label text-label-sm">Academic Talk</span></td>
-<td class="py-3 pr-3">Paid</td>
-<td class="py-3 pr-3">Dec 21, 2026</td>
-<td class="py-3 pr-3">Dec 19, 2026</td>
-<td class="py-3 pr-3">0 / 100</td>
-<td class="py-3 pr-3">RM 15</td>
-<td class="py-3 text-right whitespace-nowrap space-x-2"><button class="open-details font-label text-label-sm text-navy-brand hover:underline" type="button">View</button><button class="open-delete font-label text-label-sm text-hibiscus-red hover:underline" type="button">Delete</button></td>
-</tr>
-</tbody>
-</table>
-</div>
+<div data-event-cards class="grid grid-cols-1 md:grid-cols-2 gap-gutter-md"></div>
 </section>
 </main>
 </div>
 </div>
+<template id="club-event-card">
+<article class="rounded-xl border border-light-outline-variant bg-light-surface-card p-gutter-lg flex flex-col justify-between gap-gutter-md hover:border-navy-brand transition-colors">
+ <div class="flex flex-col gap-2">
+  <div class="flex items-center justify-between gap-2">
+   <div class="flex items-center gap-1.5">
+    <span class="rounded-full bg-purple-50 text-purple-700 px-2.5 py-0.5 font-label text-label-sm" data-category="">
+    </span>
+    <span class="rounded-full bg-success-bg text-success-green px-2.5 py-0.5 font-label text-label-sm" data-type="">
+    </span>
+   </div>
+   <span class="font-label text-label-sm text-light-on-surface-variant tabular-nums" data-id="">
+   </span>
+  </div>
+  <h2 class="font-headline text-headline-md text-light-on-surface" data-title="">
+  </h2>
+  <div class="grid grid-cols-2 gap-2 font-body text-body-sm text-light-on-surface-variant tabular-nums">
+   <span>
+    <strong class="text-light-on-surface">
+     Date:
+    </strong>
+    <span data-date="">
+    </span>
+   </span>
+   <span>
+    <strong class="text-light-on-surface">
+     Deadline:
+    </strong>
+    <span data-deadline="">
+    </span>
+   </span>
+  </div>
+ </div>
+ <div class="flex flex-col gap-3">
+  <div>
+   <div class="flex justify-between font-label text-label-sm text-light-on-surface-variant mb-1 tabular-nums">
+    <span data-capacity="">
+    </span>
+    <span data-percent="">
+    </span>
+   </div>
+   <div class="h-2 rounded-full bg-light-surface-subtle overflow-hidden">
+    <div class="h-full rounded-full bg-navy-brand cp-bar-fill" data-capacity-bar="">
+    </div>
+   </div>
+  </div>
+  <div class="flex items-center justify-end gap-2 pt-2 border-t border-light-outline-variant">
+   <button class="open-details rounded-lg border border-light-outline-variant bg-light-surface-card px-3 py-1.5 font-label text-label-sm text-navy-brand hover:bg-light-surface-subtle" data-view="" type="button">
+    View
+   </button>
+   <a class="rounded-lg bg-navy-brand text-on-navy px-3 py-1.5 font-label text-label-sm hover:bg-navy-hover" data-registrations="" href="#registrations">
+    Registrations
+   </a>
+  </div>
+ </div>
+</article>
+</template>
 <!-- K. Delete Event Confirmation Dialog -->
 <div aria-modal="true" class="hidden fixed inset-0 z-50 bg-navy-deep/60 items-center justify-center p-4" hidden="" id="delete-modal" role="dialog">
 <div class="w-full max-w-md rounded-xl bg-light-surface-card border border-light-outline-variant p-card-pad flex flex-col gap-gutter-md">

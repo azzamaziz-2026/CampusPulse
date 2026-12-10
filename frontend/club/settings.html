@@ -9,7 +9,9 @@
 
 
 <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
-<link href="/css/fonts.css" rel="stylesheet"/><link href="/css/club-v1-tailwind.css" rel="stylesheet"/><link href="/css/club-v1.css" rel="stylesheet"/><link href="/assets/icons/favicon.svg" rel="icon"/><script defer="True" src="/js/api.js"></script><script defer="True" src="/js/club-v1.js"></script><script defer="True" src="/js/club-events.js"></script><script defer="True" src="/js/club-tools.js"></script><link rel="stylesheet" href="/css/theme.css">
+<link href="/css/fonts.css" rel="stylesheet"/><link href="/css/club-v1-tailwind.css" rel="stylesheet"/><link href="/css/club-v1.css" rel="stylesheet"/><link href="/assets/icons/favicon.svg" rel="icon"/><script defer="True" src="/js/api.js"></script><script defer src="/js/shared-header.js"></script>
+<script defer="True" src="/js/club-v1.js"></script><script defer="True" src="/js/club-events.js"></script><script defer="True" src="/js/club-tools.js"></script><link rel="stylesheet" href="/css/theme.css">
+<link rel="stylesheet" href="/css/shared-header.css">
 </head>
 <body class="bg-light-surface text-light-on-surface font-body antialiased" data-page="settings">
 <div class="min-h-[1024px] w-full flex flex-col lg:flex-row" data-stitch-vh="min-h-[1024px]===min-h-screen" hidden="">
@@ -48,28 +50,31 @@
 <div class="inline-flex items-center gap-gutter-sm rounded-full bg-light-surface-subtle border border-light-outline-variant pl-1.5 pr-3 py-1"><span class="w-7 h-7 rounded-full bg-navy-brand text-on-navy inline-flex items-center justify-center font-label text-label-sm">NA</span><span class="font-label text-label-md">Nurul Aina</span></div>
 </div>
 </header>
-<main class="flex-1 p-gutter-lg sm:p-page-pad flex flex-col gap-gutter-xl max-w-4xl w-full mx-auto">
+<main class="flex-1 p-gutter-lg sm:p-page-pad flex flex-col gap-gutter-xl max-w-[1320px] w-full mx-auto" id="club-settings">
+<div class="flex flex-wrap items-center justify-between gap-gutter-md">
+<h1 class="font-headline text-headline-lg text-light-on-surface" data-club-page-heading="" data-design-text-token="headline-lg">Settings</h1>
+</div>
 <!-- A & B. Personal Account & Read-Only Club Assignment -->
-<section class="rounded-xl bg-light-surface-card border border-light-outline-variant p-card-pad flex flex-col gap-gutter-md">
+<section class="rounded-xl bg-light-surface-card border border-light-outline-variant p-card-pad shadow-[0_2px_10px_rgba(16,33,84,0.04)] flex flex-col gap-gutter-md">
 <div class="flex flex-wrap items-center justify-between gap-2">
 <div><h2 class="font-headline text-headline-md text-light-on-surface">Personal Account &amp; Club Assignment</h2><p class="font-body text-body-sm text-light-on-surface-variant">Club assignments and account permissions are managed by the System Admin.</p></div>
-<div class="flex gap-2"><button class="rounded-lg border border-light-outline-variant px-3 py-1.5 font-label text-label-sm" type="button">Edit Personal Info</button><button class="rounded-lg bg-navy-brand text-on-navy px-3 py-1.5 font-label text-label-sm" type="button">Change Password</button></div>
+<div class="flex gap-2"><button class="rounded-lg border border-light-outline-variant bg-light-surface-subtle px-3 py-1.5 font-label text-label-sm hover:bg-light-surface-subtle" type="button">Edit Personal Info</button><button class="rounded-lg bg-navy-brand text-on-navy px-3 py-1.5 font-label text-label-sm" type="button">Change Password</button></div>
 </div>
 <div class="grid grid-cols-1 sm:grid-cols-3 gap-gutter-md font-body text-body-sm">
-<div class="rounded-lg bg-light-surface-subtle p-gutter-md"><span class="block text-light-on-surface-variant">Administrator Name</span><strong>Nurul Aina (CAD-104)</strong></div>
-<div class="rounded-lg bg-light-surface-subtle p-gutter-md"><span class="block text-light-on-surface-variant">Assigned Club (Read-only)</span><strong>PEKOM</strong></div>
-<div class="rounded-lg bg-light-surface-subtle p-gutter-md"><span class="block text-light-on-surface-variant">Account Role</span><strong>Club Admin</strong></div>
+<div class="rounded-lg bg-light-surface-subtle border border-light-outline-variant p-gutter-md"><span class="block text-light-on-surface-variant">Administrator Name</span><strong></strong></div>
+<div class="rounded-lg bg-light-surface-subtle border border-light-outline-variant p-gutter-md"><span class="block text-light-on-surface-variant">Assigned Club (Read-only)</span><strong></strong></div>
+<div class="rounded-lg bg-light-surface-subtle border border-light-outline-variant p-gutter-md"><span class="block text-light-on-surface-variant">Account Role</span><strong></strong></div>
 </div>
 </section>
 <!-- C, D, E. Notification Toggles, Appearance & Language -->
-<section class="rounded-xl bg-light-surface-card border border-light-outline-variant p-card-pad flex flex-col divide-y divide-light-outline-variant">
+<section class="rounded-xl bg-light-surface-card border border-light-outline-variant p-card-pad shadow-[0_2px_10px_rgba(16,33,84,0.04)] flex flex-col divide-y divide-light-outline-variant/60">
 <div class="pb-gutter-lg flex flex-wrap items-center justify-between gap-gutter-md">
 <div><h2 class="font-label text-label-lg text-light-on-surface">Language Preferences</h2><p class="font-body text-body-sm text-light-on-surface-variant">Interface language (separate from event translation)</p></div>
-<div class="flex flex-wrap gap-1.5"><button class="rounded-lg bg-navy-brand text-on-navy px-3 py-1.5 font-label text-label-sm" type="button">English</button><button class="rounded-lg border border-light-outline-variant px-3 py-1.5 font-label text-label-sm" type="button">Bahasa Melayu</button></div>
+<div class="flex flex-wrap gap-1.5"><button class="rounded-lg bg-navy-brand text-on-navy px-3 py-1.5 font-label text-label-sm" type="button">English</button><button class="rounded-lg border border-light-outline-variant bg-light-surface-subtle px-3 py-1.5 font-label text-label-sm" type="button">Bahasa Melayu</button></div>
 </div>
 <div class="py-gutter-lg flex flex-wrap items-center justify-between gap-gutter-md">
 <div><h2 class="font-label text-label-lg text-light-on-surface">Appearance</h2><p class="font-body text-body-sm text-light-on-surface-variant">Light Mode or Dark Mode</p></div>
-<div class="flex gap-1.5"><button class="rounded-lg bg-navy-brand text-on-navy px-3 py-1.5 font-label text-label-sm" type="button">Light Mode</button><button class="rounded-lg border border-light-outline-variant px-3 py-1.5 font-label text-label-sm" type="button">Dark Mode</button></div>
+<div class="flex gap-1.5"><button class="rounded-lg bg-navy-brand text-on-navy px-3 py-1.5 font-label text-label-sm" type="button">Light Mode</button><button class="rounded-lg border border-light-outline-variant bg-light-surface-subtle px-3 py-1.5 font-label text-label-sm" type="button">Dark Mode</button></div>
 </div>
 <div class="pt-gutter-lg flex flex-col gap-gutter-md font-body text-body-sm">
 <label class="flex items-center justify-between gap-4 cursor-pointer"><span>Registration notifications</span><span class="relative inline-flex items-center shrink-0"><input checked="" class="sr-only peer" type="checkbox"/><span class="w-11 h-6 bg-light-outline-variant rounded-full p-0.5 flex items-center transition-colors peer-checked:bg-navy-brand peer-checked:[&amp;&gt;span]:translate-x-5 peer-focus-visible:ring-2 peer-focus-visible:ring-gold-accent"><span class="w-5 h-5 rounded-full bg-light-surface-card shadow-sm transition-transform"></span></span></span></label>
@@ -77,9 +82,9 @@
 </div>
 </section>
 <!-- F & G. About & Log Out -->
-<section class="rounded-xl bg-light-surface-card border border-light-outline-variant p-card-pad flex flex-wrap items-center justify-between gap-gutter-md">
+<section class="rounded-xl bg-light-surface-card border border-light-outline-variant p-card-pad shadow-[0_2px_10px_rgba(16,33,84,0.04)] flex flex-wrap items-center justify-between gap-gutter-md">
 <div><strong class="font-label text-label-md">CampusPulse · Universiti Malaya</strong><p class="font-body text-body-sm text-light-on-surface-variant">Version 2.4 · Club Admin Event Management</p></div>
-<button class="open-logout rounded-lg border border-hibiscus-red text-hibiscus-red px-4 py-2 font-label text-label-sm hover:bg-hibiscus-bg" type="button">Log Out</button>
+<button class="open-logout rounded-lg border border-hibiscus-red bg-light-surface-subtle text-hibiscus-red px-4 py-2 font-label text-label-sm hover:bg-hibiscus-bg" type="button">Log Out</button>
 </section>
 </main>
 </div>

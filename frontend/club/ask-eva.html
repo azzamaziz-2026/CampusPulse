@@ -9,7 +9,9 @@
 
 
 <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
-<link href="/css/fonts.css" rel="stylesheet"/><link href="/css/club-v1-tailwind.css" rel="stylesheet"/><link href="/css/club-v1.css" rel="stylesheet"/><link href="/assets/icons/favicon.svg" rel="icon"/><script defer="True" src="/js/api.js"></script><script defer="True" src="/js/club-v1.js"></script><script defer="True" src="/js/club-events.js"></script><script defer="True" src="/js/club-tools.js"></script><link rel="stylesheet" href="/css/theme.css">
+<link href="/css/fonts.css" rel="stylesheet"/><link href="/css/club-v1-tailwind.css" rel="stylesheet"/><link href="/css/club-v1.css" rel="stylesheet"/><link href="/assets/icons/favicon.svg" rel="icon"/><script defer="True" src="/js/api.js"></script><script defer src="/js/shared-header.js"></script>
+<script defer="True" src="/js/club-v1.js"></script><script defer="True" src="/js/club-events.js"></script><script defer="True" src="/js/club-tools.js"></script><link rel="stylesheet" href="/css/theme.css">
+<link rel="stylesheet" href="/css/shared-header.css">
 </head>
 <body class="bg-light-surface text-light-on-surface font-body antialiased" data-page="ask-eva">
 <div class="min-h-[1024px] w-full flex flex-col lg:flex-row" data-stitch-vh="min-h-[1024px]===min-h-screen" hidden="">
@@ -45,9 +47,12 @@
 <div class="inline-flex items-center gap-gutter-sm rounded-full bg-light-surface-subtle border border-light-outline-variant pl-1.5 pr-3 py-1"><span class="w-7 h-7 rounded-full bg-navy-brand text-on-navy inline-flex items-center justify-center font-label text-label-sm">NA</span><span class="font-label text-label-md">Nurul Aina</span></div>
 </div>
 </header>
-<main class="flex-1 p-gutter-lg sm:p-page-pad flex flex-col gap-gutter-lg max-w-5xl w-full mx-auto">
+<main class="flex-1 p-gutter-lg sm:p-page-pad flex flex-col gap-gutter-lg max-w-[1320px] w-full mx-auto" id="club-eva">
+<div class="flex flex-wrap items-center justify-between gap-gutter-md">
+<h1 class="font-headline text-headline-lg text-light-on-surface" data-club-page-heading="" data-design-text-token="headline-lg">Ask EVA</h1>
+</div>
 <!-- B. Welcome State -->
-<section class="rounded-xl bg-light-surface-card border border-light-outline-variant p-card-pad shadow-[0_4px_16px_rgba(24,49,120,0.04)] flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-md">
+<section class="rounded-xl bg-light-surface-card border border-light-outline-variant p-card-pad shadow-[0_2px_10px_rgba(16,33,84,0.04)] flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-md">
 <div class="flex items-center gap-gutter-md">
 <span class="w-12 h-12 rounded-xl bg-gold-soft text-on-gold inline-flex items-center justify-center shrink-0"><span aria-hidden="true" class="material-symbols-outlined text-[26px]">auto_awesome</span></span>
 <div>
@@ -55,59 +60,57 @@
 <p class="font-body text-body-sm text-light-on-surface-variant">I'm EVA, your Event Virtual Assistant. I answer using approved CampusPulse event data only.</p>
 </div>
 </div>
-<button class="inline-flex items-center gap-1.5 rounded-lg border border-light-outline-variant bg-light-surface-card px-3.5 py-2 font-label text-label-sm text-navy-brand hover:bg-light-surface-subtle shrink-0 self-start sm:self-center" type="button"><span aria-hidden="true" class="material-symbols-outlined text-[16px]">add</span><span>New Chat</span></button>
+<button class="inline-flex items-center gap-1.5 rounded-lg border border-light-outline-variant bg-light-surface-subtle px-3.5 py-2 font-label text-label-sm text-navy-brand hover:bg-light-surface-subtle shrink-0 self-start sm:self-center" id="club-eva-new-chat" type="button"><span aria-hidden="true" class="material-symbols-outlined text-[16px]">add</span><span>New Chat</span></button>
 </section>
 <!-- C. Suggested Questions -->
 <section aria-label="Suggested questions" class="flex flex-col gap-gutter-sm">
 <span class="font-label text-label-sm uppercase tracking-wider text-light-on-surface-variant">Try asking</span>
 <div class="flex flex-wrap gap-2">
-<button class="rounded-full bg-light-surface-card border border-light-outline-variant px-3.5 py-1.5 font-label text-label-sm text-navy-brand hover:bg-light-surface-subtle" type="button">What events are happening this week?</button>
-<button class="rounded-full bg-light-surface-card border border-light-outline-variant px-3.5 py-1.5 font-label text-label-sm text-navy-brand hover:bg-light-surface-subtle" type="button">Are there any free workshops?</button>
-<button class="rounded-full bg-light-surface-card border border-light-outline-variant px-3.5 py-1.5 font-label text-label-sm text-navy-brand hover:bg-light-surface-subtle" type="button">What competitions are available?</button>
-<button class="rounded-full bg-light-surface-card border border-light-outline-variant px-3.5 py-1.5 font-label text-label-sm text-navy-brand hover:bg-light-surface-subtle" type="button">Which events are closing registration soon?</button>
-<button class="rounded-full bg-light-surface-card border border-light-outline-variant px-3.5 py-1.5 font-label text-label-sm text-navy-brand hover:bg-light-surface-subtle" type="button">What events are organised by PEKOM?</button>
-<button class="rounded-full bg-light-surface-card border border-light-outline-variant px-3.5 py-1.5 font-label text-label-sm text-navy-brand hover:bg-light-surface-subtle" type="button">Which events still have available seats?</button>
+<button class="rounded-full bg-light-surface-subtle border border-light-outline-variant px-3.5 py-1.5 font-label text-label-sm text-navy-brand hover:bg-light-surface-subtle" type="button">What events are happening this week?</button>
+<button class="rounded-full bg-light-surface-subtle border border-light-outline-variant px-3.5 py-1.5 font-label text-label-sm text-navy-brand hover:bg-light-surface-subtle" type="button">Are there any free workshops?</button>
+<button class="rounded-full bg-light-surface-subtle border border-light-outline-variant px-3.5 py-1.5 font-label text-label-sm text-navy-brand hover:bg-light-surface-subtle" type="button">What competitions are available?</button>
+<button class="rounded-full bg-light-surface-subtle border border-light-outline-variant px-3.5 py-1.5 font-label text-label-sm text-navy-brand hover:bg-light-surface-subtle" type="button">Which events are closing registration soon?</button>
+<button class="rounded-full bg-light-surface-subtle border border-light-outline-variant px-3.5 py-1.5 font-label text-label-sm text-navy-brand hover:bg-light-surface-subtle" type="button">What events are organised by PEKOM?</button>
+<button class="rounded-full bg-light-surface-subtle border border-light-outline-variant px-3.5 py-1.5 font-label text-label-sm text-navy-brand hover:bg-light-surface-subtle" type="button">Which events still have available seats?</button>
 </div>
 </section>
 <!-- D. Chat Interface + E. AI Event Recommendations -->
-<section aria-label="Conversation" class="rounded-xl bg-light-surface-card border border-light-outline-variant p-card-pad shadow-[0_4px_16px_rgba(24,49,120,0.04)] flex flex-col gap-gutter-lg">
-<div class="flex flex-col gap-gutter-md">
+<section aria-label="Conversation" class="rounded-xl bg-light-surface-card border border-light-outline-variant p-card-pad shadow-[0_2px_10px_rgba(16,33,84,0.04)] flex flex-col gap-gutter-lg">
+<div class="flex flex-col gap-gutter-md" id="club-eva-log">
 <!-- User Bubble -->
-<div class="self-end max-w-lg rounded-xl bg-navy-brand text-on-navy px-4 py-3 font-body text-body-md">
-              What events are happening this week?
-            </div>
+
 <!-- AI Bubble -->
-<div class="self-start max-w-2xl rounded-xl bg-light-surface-subtle border border-light-outline-variant p-gutter-lg flex flex-col gap-gutter-md">
-<p class="font-body text-body-md text-light-on-surface">There are <strong>2 upcoming events</strong> happening this week at Universiti Malaya:</p>
+
+</div>
+<!-- Input Row -->
+<form class="flex items-center gap-gutter-sm pt-gutter-md border-t border-light-outline-variant/60">
+<input aria-label="Ask EVA message" class="flex-1 rounded-lg border border-light-outline-variant bg-light-surface-card px-4 py-2.5 font-body text-body-md focus:border-navy-brand focus:ring-2 focus:ring-gold-accent/40 focus:outline-none" placeholder="Ask EVA anything about campus events..." type="text"/>
+<button class="inline-flex items-center gap-1.5 rounded-lg bg-gold-accent text-on-gold px-4 py-2.5 font-label text-label-md hover:bg-gold-hover" type="submit"><span>Send</span><span aria-hidden="true" class="material-symbols-outlined text-[18px]">send</span></button>
+</form>
+<template id="club-eva-bubbles"><div class="self-end max-w-lg rounded-xl bg-navy-brand text-on-navy px-4 py-3 font-body text-body-md"></div><div class="self-start max-w-2xl rounded-xl bg-light-surface-subtle border border-light-outline-variant p-gutter-lg flex flex-col gap-gutter-md">
+<p class="font-body text-body-md text-light-on-surface"></p>
 <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
 <div class="rounded-lg bg-light-surface-card border border-light-outline-variant p-gutter-md flex flex-col justify-between gap-2">
 <div>
-<span class="rounded-full bg-purple-50 text-purple-700 px-2 py-0.5 font-label text-label-sm">Workshop</span>
-<h3 class="font-label text-label-md text-light-on-surface mt-1">Coding Night 2.0</h3>
-<p class="font-body text-body-sm text-light-on-surface-variant">PEKOM · Dec 04 · 8:00 PM · DK1 FSKTM</p>
-<p class="font-label text-label-sm text-success-green mt-1 tabular-nums">Free · 6 seats left · 54 / 60 registered</p>
+<span class="rounded-full bg-purple-50 text-purple-700 px-2 py-0.5 font-label text-label-sm"></span>
+<h3 class="font-label text-label-md text-light-on-surface mt-1"></h3>
+<p class="font-body text-body-sm text-light-on-surface-variant"></p>
+<p class="font-label text-label-sm text-success-green mt-1 tabular-nums"></p>
 </div>
-<a class="w-fit rounded-lg bg-navy-brand text-on-navy px-3 py-1.5 font-label text-label-sm" href="/club/my-events.html">View Event</a>
+<a class="w-fit rounded-lg bg-navy-brand text-on-navy px-3 py-1.5 font-label text-label-sm">View Event</a>
 </div>
 <div class="rounded-lg bg-light-surface-card border border-light-outline-variant p-gutter-md flex flex-col justify-between gap-2">
 <div>
-<span class="rounded-full bg-blue-50 text-blue-700 px-2 py-0.5 font-label text-label-sm">Career</span>
-<h3 class="font-label text-label-md text-light-on-surface mt-1">Career Preparation Talk</h3>
-<p class="font-body text-body-sm text-light-on-surface-variant">UM Career Centre · Dec 12 · Perdanasiswa</p>
-<p class="font-label text-label-sm text-success-green mt-1 tabular-nums">Free · 24 seats left · Closes Dec 10</p>
+<span class="rounded-full bg-blue-50 text-blue-700 px-2 py-0.5 font-label text-label-sm"></span>
+<h3 class="font-label text-label-md text-light-on-surface mt-1"></h3>
+<p class="font-body text-body-sm text-light-on-surface-variant"></p>
+<p class="font-label text-label-sm text-success-green mt-1 tabular-nums"></p>
 </div>
-<a class="w-fit rounded-lg bg-navy-brand text-on-navy px-3 py-1.5 font-label text-label-sm" href="/club/my-events.html">View Event</a>
+<a class="w-fit rounded-lg bg-navy-brand text-on-navy px-3 py-1.5 font-label text-label-sm">View Event</a>
 </div>
 </div>
 <p class="font-body text-body-sm text-light-on-surface-variant">Click <strong>View Event</strong> to open full details and schedule information.</p>
-</div>
-</div>
-<!-- Input Row -->
-<form class="flex items-center gap-gutter-sm pt-gutter-md border-t border-light-outline-variant">
-<input aria-label="Ask EVA message" class="flex-1 rounded-lg border border-light-outline-variant bg-light-surface px-4 py-2.5 font-body text-body-md focus:border-navy-brand focus:ring-2 focus:ring-gold-accent/40 focus:outline-none" placeholder="Ask EVA anything about campus events..." type="text"/>
-<button class="inline-flex items-center gap-1.5 rounded-lg bg-gold-accent text-on-gold px-4 py-2.5 font-label text-label-md hover:bg-gold-hover" type="submit"><span>Send</span><span aria-hidden="true" class="material-symbols-outlined text-[18px]">send</span></button>
-</form>
-</section>
+</div></template></section>
 </main>
 </div>
 </div>

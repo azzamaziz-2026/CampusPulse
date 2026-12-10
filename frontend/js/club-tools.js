@@ -14,6 +14,21 @@ const ClubTools = (() => {
         const markerStyle = q("span.truncate", grid)?.className || "mt-1 block rounded bg-gold-soft text-on-gold px-1 text-[10px] truncate";
         const agenda = section("Daily agenda");
         const agendaCard = agenda.lastElementChild;
+        const highlight = q("#highlight-event-dates-btn", main);
+        const summary = section("Total upcoming events");
+        highlight.onclick = () => {
+            all('[data-has-event="true"]', grid).forEach((cell, index) => {
+                cell.classList.remove("animate-event-date-pop");
+                void cell.offsetWidth;
+                cell.style.animationDelay = index * 75 + "ms";
+                cell.classList.add("animate-event-date-pop");
+            });
+        };
+        grid.addEventListener("animationend", (event) => {
+            if (!event.animationName.startsWith("event-date-pop")) return;
+            event.target.classList.remove("animate-event-date-pop");
+            event.target.style.animationDelay = "";
+        });
         agendaCard.remove();
         const upcomingHost = section("Upcoming club events").lastElementChild;
         const upcomingRow = upcomingHost.firstElementChild;
@@ -38,29 +53,43 @@ const ClubTools = (() => {
                 cell.setAttribute("aria-pressed", String(key === selected));
                 if (!key.startsWith(month)) cell.classList.add("text-light-on-surface-variant");
                 if (key === selected) cell.classList.add("border", "border-navy-brand", "bg-light-surface-subtle");
-                if (key === S.today()) cell.append(node("span", "Today", "block text-[10px] text-on-gold"));
-                events.filter((event) => event.date === key).slice(0, 2).forEach((event) => cell.append(node("span", event.title, markerStyle)));
+                if (key === S.today()) {
+                    cell.dataset.today = "";
+                    cell.append(node("span", "Today", "block text-[10px] text-on-gold"));
+                }
+                const dayEvents = events.filter((event) => event.date === key);
+                if (key >= S.today() && dayEvents.length) cell.dataset.hasEvent = "true";
+                dayEvents.slice(0, 2).forEach((event) => cell.append(node("span", event.title, markerStyle)));
                 cell.onclick = () => { selected = key; month = key.slice(0, 7); draw(); q('[aria-pressed="true"]', grid)?.focus(); };
                 grid.append(cell);
             }
+            const upcoming = events.filter((event) => event.date >= S.today() && event.date.startsWith(month));
+            set(summary, "[data-calendar-count]", upcoming.length);
+            set(summary, "p", "In " + monthSelect.textContent);
             const schedule = events.filter((event) => event.date === selected);
             set(agenda, "h2", date(selected, { dateStyle: "full" }));
             set(agenda, "p", schedule.length + " " + S.state.profile.club + " events scheduled");
             all(":scope > div:not(:first-child)", agenda).forEach((item) => item.remove());
+            highlight.disabled = !q('[data-has-event="true"]', grid);
             for (const event of schedule) {
                 const card = agendaCard.cloneNode(true);
                 set(card, "span", event.category);
                 set(card, "h3", event.title);
-                fill(all("p", card), [join(clock(event.time), event.venue), event.registrations + " / " + event.capacity + " registered"]);
+                fill(all("dd", card), [date(event.date), clock(event.time), event.venue]);
+                set(card, "p", event.registrations + " / " + event.capacity + " registered");
+                card.tabIndex = 0;
                 const [open, registration] = all("a", card);
                 open.href = view(event);
                 registration.href = regs(event);
                 agenda.append(card);
             }
-            S.repeat(upcomingHost, events.filter((event) => event.date >= S.today() && event.date.startsWith(month)), (event) => {
+            S.repeat(upcomingHost, upcoming, (event) => {
                 const item = upcomingRow.cloneNode(true);
-                set(item, "strong", join(date(event.date, { day: "numeric", month: "short" }), event.title));
-                set(item, "span", " · " + join(clock(event.time), event.venue, event.registrations + " / " + event.capacity + " registered"));
+                set(item, "strong", event.title);
+                set(item, "span", date(event.date, { day: "numeric", month: "short" }));
+                fill(all("dd", item), [date(event.date), clock(event.time), event.venue]);
+                set(item, "dl + div span", event.registrations + " / " + event.capacity + " registered");
+                item.tabIndex = 0;
                 q("a", item).href = view(event);
                 return item;
             }, "No upcoming club events this month.");
@@ -75,24 +104,27 @@ const ClubTools = (() => {
                 draw();
             };
         }
-        S.action(q("header"), "Export .ics", () => S.download("ics", "club-calendar.ics"));
+        S.action(main.firstElementChild, "Export .ics", () => S.download("ics", "club-calendar.ics"));
         draw();
     }
 
     async function analytics() {
         const { stats, events, profile } = S.state;
-        fill(all("article p", main.firstElementChild), [stats.total, stats.registrations, stats.unique, stats.utilisation + "%"]);
-        const caption = main.firstElementChild.firstElementChild.firstElementChild;
+        fill(all("[data-analytics-metric]", main), [stats.total, stats.registrations]);
+        const caption = q("article > div > span", main);
         text(caption, "Total Events (" + profile.club + ")");
-        const chart = main.children[1];
+        const chart = q("[data-analytics-breakdown]", main);
         const chartHost = chart.lastElementChild;
         const sample = chartHost.firstElementChild;
         function bars(host, rows, total) {
-            S.repeat(host, rows, (row) => {
+            S.repeat(host, rows, (row, i) => {
                 const item = sample.cloneNode(true);
                 const percent = total ? Math.round(100 * row.count / total) : 0;
-                fill(all("span", item), [row.category, row.count + " events (" + percent + "%)"]);
-                item.lastElementChild.firstElementChild.style.width = percent + "%";
+                fill(all("span, strong", item), [row.category, row.count + " events (" + percent + "%)"]);
+                const bar = item.lastElementChild.firstElementChild;
+                bar.style.width = percent + "%";
+                bar.style.setProperty("--bar-start", (i * 200) + "ms");
+                bar.dataset.chartSeries = String(i % 4);
                 return item;
             }, "No events recorded.");
         }
@@ -107,39 +139,95 @@ const ClubTools = (() => {
             fill(all("td", item), ["#" + (i + 1), event.title, event.category, event.registrations, event.capacity, S.percent(event) + "%"]);
             return item;
         }, "No club events recorded.", 6);
-        const trend = node("section", null, chart.className);
-        trend.append(node("h2", "Registrations over the last 30 days", q("h2", chart).className));
-        const graph = node("div", null, "club-trend");
-        graph.setAttribute("role", "list");
-        const max = Math.max(1, ...stats.trend.map((row) => row.count));
-        for (const row of stats.trend) {
-            const column = node("span");
-            const label = date(row.date) + ": " + row.count + " registrations";
-            column.setAttribute("role", "listitem");
-            column.setAttribute("aria-label", label);
-            column.title = label;
-            column.style.height = Math.max(2, 100 * row.count / max) + "%";
-            graph.append(column);
+        const months = new Map();
+        for (const event of events) {
+            const month = event.date.slice(0, 7);
+            months.set(month, (months.get(month) || 0) + 1);
         }
-        trend.append(graph, node("p", join(date(stats.trend[0].date), date(stats.trend.at(-1).date)), "font-body text-body-sm"));
-        main.append(trend);
-        S.action(q("header"), "Export CSV", () => S.download("analytics", "club-analytics.csv"));
+        const monthly = [...months].sort(([a], [b]) => a.localeCompare(b)).slice(-6)
+            .map(([month, count]) => ({ date: month + "-01", count }));
+        wireChartButton(q('[data-graph-modal="events"]', main), "Total Events by Month", monthly, "var(--theme-link, #183178)");
+        wireChartButton(q('[data-graph-modal="registrations"]', main), "Registrations over the Last 30 Days",
+            stats.trend, "var(--success-green, #147A4B)");
+        S.action(main.firstElementChild, "Export CSV", () => S.download("analytics", "club-analytics.csv"));
+    }
+
+    function wireChartButton(trigger, title, rows, stroke) {
+        trigger.setAttribute("aria-label", title);
+        trigger.setAttribute("aria-haspopup", "dialog");
+        trigger.onclick = () => {
+            const content = rows.length ? analyticsChart(title, rows, stroke)
+                : node("p", "No events recorded.", "font-body text-body-sm");
+            S.customDialog(title, content, []);
+        };
+    }
+
+    function analyticsChart(title, rows, stroke) {
+        const chart = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+        chart.setAttribute("viewBox", "0 0 440 240");
+        chart.setAttribute("class", "club-analytics-chart");
+        chart.setAttribute("role", "img");
+        chart.setAttribute("aria-label", title);
+
+        function shape(name, attributes, label, parent = chart) {
+            const element = document.createElementNS(chart.namespaceURI, name);
+            for (const [key, value] of Object.entries(attributes)) element.setAttribute(key, value);
+            if (label !== undefined) element.textContent = label;
+            parent.append(element);
+            return element;
+        }
+
+        const ceiling = Math.max(5, Math.ceil(Math.max(...rows.map(row => row.count)) / 5) * 5);
+        for (let tick = 0; tick <= 5; tick++) {
+            const y = 202 - tick * 36;
+            shape("line", { x1: 48, x2: 412, y1: y, y2: y, class: "chart-grid-line" });
+            shape("text", { x: 40, y: y + 4, "text-anchor": "end" }, ceiling * tick / 5);
+        }
+
+        const points = rows.map((row, index) => ({
+            x: 48 + (index + .5) * 364 / rows.length,
+            y: 202 - row.count * 180 / ceiling,
+            date: row.date,
+            count: row.count
+        }));
+        points.forEach(({ x, date: value }, index) => {
+            if (rows.length > 8 && index % 5 !== 0 && index !== rows.length - 1) return;
+            shape("line", { x1: x, x2: x, y1: 22, y2: 202, class: "chart-grid-line" });
+            const dateFormat = rows.length > 8 ? { month: "short", day: "numeric", timeZone: "UTC" }
+                : { month: "short", timeZone: "UTC" };
+            const label = new Date(value + "T00:00:00Z").toLocaleDateString(undefined, dateFormat);
+            shape("text", { x, y: 220, "text-anchor": "middle" }, label);
+        });
+        shape("path", { d: "M48 10V202H426", class: "chart-axis", fill: "none" });
+        shape("polyline", { points: points.map(({ x, y }) => x + "," + y).join(" "),
+            pathLength: 100, fill: "none", stroke, "stroke-width": 3.5, "stroke-linecap": "round",
+            "stroke-linejoin": "round", class: "animate-graph-line" });
+
+        points.forEach(({ x, y, date: value, count }, index) => {
+            const point = shape("g", { class: "animate-graph-point" });
+            point.style.animationDelay = Math.round(1850 * index / Math.max(1, points.length - 1)) + "ms";
+            shape("title", {}, value + ": " + count, point);
+            shape("circle", { cx: x, cy: y, r: rows.length > 8 ? 3 : 5.5, stroke,
+                "stroke-width": 3.5, class: "chart-point" }, undefined, point);
+            if (rows.length <= 8) shape("text", { x, y: y - 10, "text-anchor": "middle" }, count, point);
+        });
+        return chart;
     }
 
     async function ask() {
         const conversation = section("Conversation");
-        const log = conversation.firstElementChild;
-        const [questionSample, answerSample] = log.children;
+        const log = q("#club-eva-log", conversation);
+        const [questionSample, answerSample] = q("#club-eva-bubbles", conversation).content.children;
         const cardsSample = answerSample.querySelector("a").parentElement;
         const composer = q("form", conversation);
         const input = q("input", composer);
         const send = q("button", composer);
-        const clear = q("main > section:first-child button");
+        const clear = q("#club-eva-new-chat");
         const history = await call("eva");
         log.replaceChildren();
         log.setAttribute("role", "log");
         log.setAttribute("aria-live", "polite");
-        set(q("main > section:first-child"), "p",
+        set(clear.closest("section"), "p",
             "I’m EVA, your Event Virtual Assistant. Ask about published campus events and your club’s events, registrations and analytics.");
         const prompts = all("button", section("Suggested questions"));
         text(prompts[4], "What events are organised by " + S.state.profile.club + "?");
@@ -212,57 +300,83 @@ const ClubTools = (() => {
 
     async function notifications() {
         let items = S.state.notifications;
-        let filter = 0;
-        const host = q("main > section");
-        const samples = all("article", host);
-        const tabs = all("main > div:first-child button");
-        const styles = tabs.map((tab) => tab.className);
+        let filter = "all";
+        const host = q("#notif-list");
+        const samples = new Map(all("article", host).map((row) => [row.dataset.category, row]));
+        const tabs = all("#notif-filters button");
+        const modal = q("#reason-modal");
+        const allRead = q("#mark-all-read-btn");
+        const normalStyle = tabs[1].className;
+        const activeStyle = tabs[0].className;
+        const revokedStyle = tabs.at(-1).className;
+
         async function mark(id) {
             items = await call("notifications", "PUT", { id });
             draw();
         }
+
+        function category(item) {
+            if (item.type === "MODERATION") return "revoked";
+            return item.type === "REMINDER" ? "reminders" : "registrations";
+        }
+
         function draw() {
             const unread = items.filter((item) => !item.read).length;
             text(tabs[0], "All (" + items.length + ")");
             text(tabs[1], "Unread (" + unread + ")");
-            const bell = q('header [aria-label="Notifications"]');
-            if (bell?.children[1]) bell.children[1].hidden = unread === 0;
-            const badge = all('aside a[href="/club/notifications.html"] span').find((span) => /^\d+$/.test(span.textContent.trim()));
-            if (badge) { text(badge, unread); badge.hidden = !unread; }
-            tabs.forEach((tab, i) => {
-                tab.className = styles[i === filter ? 0 : 1];
-                tab.setAttribute("aria-pressed", String(i === filter));
-            });
-            const visible = items.filter((item) => filter === 0 || (filter === 1 && !item.read)
-                || (filter === 2 && item.type === "REGISTRATION") || (filter === 3 && item.type === "REMINDER"))
-                .sort((a, b) => b.date.localeCompare(a.date));
+            text(tabs.at(-1), "Revoked Announcements (" + items.filter((item) => item.type === "MODERATION").length + ")");
+            CampusPulseHeader.setUnread(document, "#nav-notification-dot", unread);
+            allRead.disabled = unread === 0;
+            for (const tab of tabs) {
+                const active = tab.dataset.filter === filter;
+                tab.className = active ? activeStyle : tab.dataset.filter === "revoked" ? revokedStyle : normalStyle;
+                tab.setAttribute("aria-pressed", String(active));
+            }
+            const visible = items.filter((item) => filter === "all" || (filter === "unread" && !item.read)
+                || category(item) === filter).sort((a, b) => b.date.localeCompare(a.date));
             S.repeat(host, visible, (item) => {
-                const row = samples[item.type === "REMINDER" ? 1 : 0].cloneNode(true);
+                const kind = category(item);
+                const row = samples.get(kind).cloneNode(true);
+                const event = S.state.events.find((event) => event.id === item.eventId);
+                row.dataset.unread = String(!item.read);
                 set(row, "h2", item.title);
-                fill(all("p", row), [item.message, join(date(item.date), item.read ? "Read" : "Unread")]);
-                const link = q("a", row);
-                link.href = item.type === "REMINDER" ? S.path("club-calendar", { date: item.date.slice(0, 10) })
-                    : S.path("registrations", { eventId: item.eventId });
-                link.onclick = (event) => {
-                    if (item.read) return;
-                    event.preventDefault();
-                    run(async () => { await mark(item.id); location.assign(link.href); });
-                };
-                if (!item.read) {
-                    const read = node("button", "Mark as Read", S.btn);
-                    read.onclick = () => run(() => mark(item.id), read);
-                    row.append(read);
+                set(row, "p", kind === "revoked" ? (event?.title || item.eventId) + " was removed from the event feed." : item.message);
+                set(row, "[data-status-text]", join(date(item.date), item.read ? "Read" : "Unread"));
+                const read = q("[data-mark-read]", row);
+                read.disabled = item.read;
+                text(read.firstElementChild, item.read ? "done_all" : "done");
+                text(read.lastElementChild, item.read ? "Read" : "Mark as Read");
+                read.onclick = () => run(() => mark(item.id), read);
+                if (kind === "revoked") {
+                    q("[data-view-reason]", row).onclick = () => {
+                        set(modal, "[data-removal-event]", event?.title || item.eventId);
+                        set(modal, "[data-removal-reason]", item.message || "No reason was recorded.");
+                        S.modal(modal, true);
+                    };
+                } else {
+                    const link = q("a", row);
+                    link.href = kind === "reminders" ? S.path("club-calendar", { date: item.date.slice(0, 10) })
+                        : S.path("registrations", { eventId: item.eventId });
+                    link.onclick = (click) => {
+                        if (item.read) return;
+                        click.preventDefault();
+                        run(async () => { await mark(item.id); location.assign(link.href); });
+                    };
                 }
                 return row;
             }, "No notifications to show.");
         }
-        tabs.forEach((tab, i) => { tab.onclick = () => { filter = i; draw(); }; });
-        S.action(q("header"), "Mark All as Read", (control) => run(() => mark("all"), control));
+
+        tabs.forEach((tab) => { tab.onclick = () => { filter = tab.dataset.filter; draw(); }; });
+        allRead.onclick = () => run(() => mark("all"), allRead);
+        for (const close of all("#close-reason-modal, #close-reason-modal-btn")) {
+            close.onclick = () => S.modal(modal, false);
+        }
         draw();
     }
 
     async function profile() {
-        const [personal, summary, rows] = main.children;
+        const [, personal, summary, rows] = main.children;
         const dialog = q("#edit-club-modal");
         const [eventPanel, admins] = rows.children;
         const eventsHost = eventPanel.lastElementChild;
@@ -297,7 +411,7 @@ const ClubTools = (() => {
             }, "No events to show.");
             S.repeat(adminHost, administrators, (member) => {
                 const item = adminExample.cloneNode(true);
-                fill(all("p, strong", item), [member.name, member.id + " · Club Admin"]);
+                fill(all("strong, span", item), [member.name, member.id + " · Club Admin"]);
                 return item;
             }, "No administrators are assigned.");
         }
@@ -326,7 +440,7 @@ const ClubTools = (() => {
     }
 
     async function settings() {
-        const [personal, preferences] = main.children;
+        const [, personal, preferences] = main.children;
         const languages = all(":scope > div:first-child button", preferences);
         const themes = all(":scope > div:nth-child(2) button", preferences);
         const checks = all("input[type=checkbox]", preferences);

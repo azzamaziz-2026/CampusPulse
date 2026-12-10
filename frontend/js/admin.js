@@ -326,14 +326,10 @@ const AdminUI = (() => {
             heading.append(node("p", greeting + account.name + " \u00b7 " + date,
                 "font-body text-body-md text-light-on-surface-variant"));
         }
-        main.prepend(heading);
-        const backdrop = node("div", null, "workspace-backdrop");
-        backdrop.setAttribute("aria-hidden", "true");
-        for (let i = 0; i < 6; i++) backdrop.appendChild(node("div", null, "workspace-mist"));
+        if (!main.querySelector("[data-admin-page-heading]")) main.prepend(heading);
+        const backdrop = CampusPulseTheme.createBackdrop();
         shell.append(backdrop, header, breadcrumb, main);
-        window.addEventListener("scroll", () => {
-            header.classList.toggle("workspace-header-scrolled", window.scrollY > 24);
-        }, { passive: true });
+        CampusPulseHeader.sticky(header, "workspace-header-scrolled");
         const app = document.getElementById("app") || document.body;
         app.prepend(shell);
         applyTheme();
@@ -348,100 +344,27 @@ const AdminUI = (() => {
         return link;
     }
 
-    function dropdown(label, symbol, panel) {
-        const wrap = node("div", null, "workspace-menu");
-        const button = node("button", null, "workspace-nav-link");
-        button.type = "button";
-        button.append(icon(symbol, "text-[18px]"), label ? node("span", label) : icon("expand_more", "text-[14px]"));
-        if (!label) button.setAttribute("aria-label", "Appearance and colors");
-        button.setAttribute("aria-expanded", "false");
-        panel.classList.add("workspace-menu-panel");
-        panel.hidden = true;
-        function setOpen(open) {
-            panel.hidden = !open;
-            button.setAttribute("aria-expanded", String(open));
-        }
-        button.addEventListener("click", () => setOpen(panel.hidden));
-        document.addEventListener("click", (event) => {
-            if (!wrap.contains(event.target)) setOpen(false);
-        });
-        wrap.addEventListener("keydown", (event) => {
-            if (event.key === "Escape" && !panel.hidden) {
-                setOpen(false);
-                button.focus();
-            }
-        });
-        wrap.append(button, panel);
-        return wrap;
-    }
-
     function buildTopbar() {
-        const header = node("header", null, "workspace-header");
-        const brand = node("a", null, "workspace-brand font-headline text-headline-md");
-        brand.href = "/admin/dashboard.html";
-        const wordmark = node("span");
-        wordmark.append(node("span", "Campus"), node("span", "Pulse", "text-gold-accent"));
-        brand.append(icon("school", "text-gold-accent"), wordmark,
-            node("span", t("role.chip"), "workspace-role-chip"));
         const nav = node("nav", null, "workspace-nav");
         nav.setAttribute("aria-label", "System admin navigation");
-        const management = node("div");
-        for (const item of NAV.slice(2, 5)) management.appendChild(navLink(item));
-        const system = node("div");
-        for (const item of NAV.slice(5, 7)) system.appendChild(navLink(item));
         nav.append(navLink(NAV[0], lang === "ms" ? "Papan Pemuka" : "Dashboard"), navLink(NAV[1]),
-            dropdown(lang === "ms" ? "Pengurusan" : "Management", "manage_accounts", management),
-            dropdown(lang === "ms" ? "Sistem" : "System", "shield", system), navLink(NAV[7]));
-        const actions = node("div", null, "workspace-nav workspace-header-actions");
-        const appearance = node("div");
-        appearance.appendChild(node("strong", "Appearance & Colors"));
-        const theme = node("button", "Dark Mode", "workspace-appearance-option");
-        theme.type = "button";
-        theme.id = "theme-toggle";
-        theme.setAttribute("role", "switch");
-        theme.setAttribute("aria-label", "Dark Mode");
-        theme.addEventListener("click", () => run(async () => {
-            await saveAppearance({ theme: CampusPulseTheme.opposite() });
-        }, theme));
-        appearance.appendChild(theme);
-        for (const [mode, label] of [["solid", "Classic Solid"], ["gradient", "Ambient Gradient"]]) {
-            const button = node("button", label, "workspace-appearance-option");
-            button.type = "button";
-            button.dataset.adminBackground = mode;
-            button.addEventListener("click", () => run(() => saveAppearance({ backgroundMode: mode }), button));
-            appearance.appendChild(button);
-        }
-        actions.appendChild(dropdown("", "palette", appearance));
-        header.append(brand, nav);
-        // notification bell + panel
-        const bellWrap = node("div", null, "relative");
-        const bell = node("button", null, "relative inline-flex items-center justify-center w-9 h-9 rounded-full bg-light-surface-card text-light-on-surface border border-light-outline-variant hover:bg-light-surface-subtle");
-        bell.type = "button";
-        bell.setAttribute("aria-label", t("notif.title"));
-        bell.appendChild(icon("notifications", "text-[18px]"));
-        const dot = node("span", null, "w-2 h-2 rounded-full bg-hibiscus-red");
-        dot.style.cssText = "position:absolute;top:6px;right:8px;";
-        dot.id = "notif-dot";
-        dot.hidden = true;
-        bell.appendChild(dot);
-        bellWrap.appendChild(bell);
-        const panel = buildNotifPanel();
-        bellWrap.appendChild(panel);
-        bell.addEventListener("click", () => {
-            panel.hidden = !panel.hidden;
-            if (!panel.hidden) refreshNotifications();
+            CampusPulseHeader.menu(lang === "ms" ? "Pengurusan" : "Management", "manage_accounts", NAV.slice(2, 5).map(item => navLink(item))),
+            CampusPulseHeader.menu(lang === "ms" ? "Sistem" : "System", "shield", NAV.slice(5, 7).map(item => navLink(item))),
+            navLink(NAV[7]));
+        const header = CampusPulseHeader.workspace({
+            home: NAV[0].path,
+            role: t("role.chip"),
+            navigation: nav,
+            guide: CampusPulseHeader.guides["admin/" + page],
+            bell: CampusPulseHeader.notification({ label: t("notif.title"), dotId: "notif-dot" }),
+            notifications: buildNotifPanel(),
+            account,
+            menuLinks: [[NAV[6].path, "person", t(NAV[6].tid)], [NAV[7].path, "settings", t(NAV[7].tid)]],
+            logoutLabel: t("nav.logout")
         });
-        actions.appendChild(bellWrap);
-
-        const profile = node("div");
-        profile.append(navLink(NAV[6]), navLink(NAV[7]));
-        const logout = node("button", null, "workspace-nav-link");
-        logout.type = "button";
-        logout.append(icon("logout", "text-[16px]"), node("span", t("nav.logout")));
-        logout.addEventListener("click", confirmLogout);
-        profile.appendChild(logout);
-        actions.appendChild(dropdown(account.name || t("nav.profile"), "account_circle", profile));
-        header.appendChild(actions);
+        CampusPulseHeader.wire(header, {
+            save: saveAppearance, run, logout: confirmLogout, notify: refreshNotifications
+        });
         return header;
     }
 
@@ -470,8 +393,7 @@ const AdminUI = (() => {
         try {
             const data = await api.get("/api/admin/notifications");
             unreadCount = data.unread;
-            const dot = document.getElementById("notif-dot");
-            if (dot) dot.hidden = unreadCount === 0;
+            CampusPulseHeader.setUnread(document, "#notif-dot", unreadCount);
             list.replaceChildren();
             if (!data.notifications.length) {
                 list.appendChild(node("p", t("notif.empty"), "font-body text-body-sm text-light-on-surface-variant py-gutter-md"));
@@ -514,14 +436,11 @@ const AdminUI = (() => {
         document.documentElement.classList.toggle("reduce-motion", account.reduceMotion === "true");
         const mode = account.backgroundMode === "solid" ? "solid" : "gradient";
         document.body.classList.toggle("workspace-gradient", mode === "gradient");
-        for (const option of document.querySelectorAll("[data-admin-background]")) {
-            option.setAttribute("aria-pressed", String(option.dataset.adminBackground === mode));
-        }
         syncThemeControls();
     }
 
     function syncThemeControls() {
-        document.getElementById("theme-toggle")?.setAttribute("aria-checked", String(CampusPulseTheme.current === "dark"));
+        CampusPulseHeader.syncAppearance(account.backgroundMode);
         for (const option of document.querySelectorAll("[data-pill-group='theme']")) {
             const selected = option.dataset.value === CampusPulseTheme.current;
             option.setAttribute("aria-pressed", String(selected));

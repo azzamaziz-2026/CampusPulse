@@ -1,4 +1,4 @@
-﻿/* global CampusPulseApi, QuickSetupDropdowns */
+/* global CampusPulseApi, QuickSetupDropdowns */
 (() => {
     "use strict";
 
@@ -32,21 +32,99 @@
             .some((child) => child.textContent.trim() === label) || item.textContent.trim() === label);
     }
 
-    document.addEventListener("campuspulse-theme", useTheme);
+    const guides = {
+        "about": {
+            "title": "Quick Setup: About You",
+            "intro": "Tell us your faculty, programme, and year of study to personalise CampusPulse.",
+            "tips": [
+                "Select your faculty first to filter matching programmes.",
+                "You can skip setup anytime and update this in My Profile later."
+            ]
+        },
+        "errors": {
+            "title": "Quick Setup: Validation",
+            "intro": "Required academic fields are highlighted when left empty before continuing.",
+            "tips": [
+                "Fill in all fields marked with * to proceed to Step 2.",
+                "Use the dropdowns to pick your faculty and programme."
+            ]
+        },
+        "experience": {
+            "title": "Quick Setup: Experience",
+            "intro": "Let us know how familiar you are with CampusPulse so we can tailor your start.",
+            "tips": [
+                "Pick the option that best matches your experience.",
+                "You can still access the Quick Guide (?) on any screen."
+            ]
+        },
+        "interests": {
+            "title": "Quick Setup: Interests",
+            "intro": "Choose event categories you care about to power your Home recommendations.",
+            "tips": [
+                "Select at least 3 interests for the best matches.",
+                "You can change your interests anytime in My Profile."
+            ]
+        },
+        "complete": {
+            "title": "Setup Complete",
+            "intro": "Your profile is ready and your personalised CampusPulse feed is set up.",
+            "tips": [
+                "Click Go to Home to start exploring recommended events.",
+                "Your selected interests are already active."
+            ]
+        }
+    };
+    const tools = document.createElement("div");
+    tools.className = "setup-tools cp-role-header";
+    const progress = document.createElement("div");
+    progress.className = "setup-progress";
+    for (let i = 0; i < 3; i++) progress.append(document.createElement("span"));
+    const skip = document.createElement("button");
+    skip.type = "button";
+    skip.className = "setup-skip bg-light-surface-card border border-light-outline-variant rounded-full font-label text-label-sm";
+    skip.dataset.skipSetup = "";
+    skip.textContent = "Skip setup?";
+    const guide = CampusPulseHeader.quickGuide(guides.about);
+    tools.append(progress, skip, CampusPulseHeader.appearance(), guide);
 
-    function useTheme() {
-        document.querySelectorAll("[data-theme-toggle]").forEach((control) => {
-            control.setAttribute("aria-pressed", String(CampusPulseTheme.current === "dark"));
-        });
-        document.querySelectorAll("[data-theme-toggle] span").forEach((icon) => {
-            icon.textContent = CampusPulseTheme.current === "dark" ? "light_mode" : "bedtime";
-        });
+    function updateTools(panel, name) {
+        const index = name === "experience" ? 1 : name === "interests" ? 2 : 0;
+        progress.hidden = name === "complete";
+        skip.hidden = name === "complete";
+        progress.setAttribute("aria-label", "Step " + (index + 1) + " of 3");
+        for (let i = 0; i < progress.children.length; i++) {
+            progress.children[i].classList.toggle("current", i === index);
+        }
+        const content = CampusPulseHeader.quickGuide(guides[name]);
+        const next = content.querySelector("#quick-guide-popover");
+        const current = guide.querySelector("#quick-guide-popover");
+        current.firstElementChild.firstElementChild.lastElementChild.textContent = guides[name].title;
+        current.querySelector("p").replaceWith(next.querySelector("p"));
+        current.querySelector("ul").replaceWith(next.querySelector("ul"));
+        const row = panel.querySelector("[data-stage-title]").parentElement;
+        row.classList.add("setup-stage-heading");
+        row.append(tools);
     }
+
+    function applyAppearance(account) {
+        document.body.classList.toggle("cp-gradient-bg", account.backgroundMode === "gradient");
+        CampusPulseHeader.syncAppearance(account.backgroundMode);
+    }
+
+    async function saveAppearance(changes) {
+        const write = () => api.put("/api/me/student-account", changes);
+        const account = changes.theme ? await CampusPulseTheme.save(changes.theme, write) : await write();
+        applyAppearance(account);
+    }
+
+    const stageOrder = ["about", "errors", "experience", "interests", "complete"];
+    const stageAnimations = ["step-stage-enter", "step-stage-next", "step-stage-prev"];
 
     function show(name, focus = true) {
         QuickSetupDropdowns.close();
         clearTimeout(validationTimer);
         validationVersion++;
+        const previous = step;
         step = name;
         document.body.dataset.onboardingStep = name;
         Object.entries(panels).forEach(([key, panel]) => { panel.hidden = key !== name; });
@@ -54,7 +132,13 @@
         if (name === "about" || name === "errors") {
             renderAcademic(panels[name]);
         }
-        if (focus) panels[name].querySelector("h1").focus();
+        const panel = panels[name];
+        updateTools(panel, name);
+        panel.classList.remove(...stageAnimations);
+        const direction = !previous || name === "complete" ? 0
+            : stageOrder.indexOf(name) > stageOrder.indexOf(previous) ? 1 : 2;
+        panel.classList.add(stageAnimations[direction]);
+        if (focus) panel.querySelector("h1").focus();
     }
 
     function formFields(panel) {
@@ -328,13 +412,15 @@
             prefilledMatric = account.matric ? "" : account.suggestedMatric;
             draft.matric = account.matric || prefilledMatric;
             CampusPulseTheme.restore(account.theme);
-            useTheme();
-            document.querySelectorAll("[data-theme-toggle]").forEach((control) => {
-                control.onclick = () => action(control, async () => {
-                    const theme = CampusPulseTheme.opposite();
-                    await CampusPulseTheme.save(theme, () => api.request("PUT", "/api/me/student-account", { theme }));
-                });
+            document.body.prepend(CampusPulseTheme.createBackdrop());
+            panels.about.querySelector("[data-stage-title]").parentElement.append(tools);
+            CampusPulseHeader.wire(tools, {
+                save: saveAppearance,
+                run: (task, control) => action(control, task)
             });
+            document.addEventListener("campuspulse-theme", () =>
+                CampusPulseHeader.syncAppearance(document.body.classList.contains("cp-gradient-bg") ? "gradient" : "solid"));
+            applyAppearance(await api.get("/api/me/student-account"));
             wireSkip();
             wireAcademic();
             wireExperience();
@@ -343,6 +429,14 @@
         } catch (error) {
             errorMessage(error);
         }
+    }
+
+    for (const panel of Object.values(panels)) {
+        panel.addEventListener("animationend", (event) => {
+            if (event.target !== panel) return;
+            panel.classList.remove(...stageAnimations);
+            QuickSetupDropdowns.position();
+        });
     }
 
     start();

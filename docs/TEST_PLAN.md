@@ -426,3 +426,176 @@ EVA weekly cards (9 Dec 2026): Phase6BTest passed 55/55, including the exact req
 | Open Welcome, Quick Setup faculty and programme dropdowns, skip confirmation, validation errors, experience, interests and completion | PASS, headless Edge |
 | Open paid registration for a real fixture event and synchronize each role's Settings and header appearance controls | PASS, headless Edge |
 | Verify exact rendered equivalence for all archive states | Open, screenshots captured for the live routes and source palette inspected across the archive |
+
+## DarkMode.zip visual and animation fidelity audit
+
+All 40 archive pages were loaded in Edge at 1440 × 900 and 390 × 844 CSS
+pixels at device scale 1. The matching live CampusPulse routes and reachable
+states were captured at the same dimensions with isolated Java fixtures. The
+archive's Tailwind script was served locally from its published bytes to make
+capture repeatable. The production frontend continued to use its bundled CSS.
+The original archive files were kept intact. Sampled animations were paused at
+a consistent phase for still captures and exercised separately with motion
+enabled.
+
+The table records the actual visual and motion assessment for each matched
+pair. **Compared** means a screenshot comparison at both sizes. **Partial**
+means the remaining differences prevent a claim of exact parity.
+
+| # | Archive reference | Visual fidelity and corrections | Animation and interaction status |
+|---|---|---|---|
+| 1 | Sign In | Compared. Centered card, crest and navy/gold backdrop closely align. The live toolbar has extra supported languages and the form accepts a user ID. | Marquee keyframes corrected to the explicit 0% and 100% frames. Verified 18 s linear loop from source. Pointer-grid frames were sampled. |
+| 2 | Welcome | Compared. Card layout and frost closely align. Language options and live account form content differ. | Same marquee and pointer-grid comparison as Sign In. Create Account tab exercised. |
+| 3 | Quick Setup, Skip Confirmation | Compared. Navy scrim, charcoal dialog and buttons align. Underlying stage copy and spacing differ. | Open and dismiss exercised. Partial overlay transition parity. |
+| 4 | Quick Setup, Faculty Dropdown | Compared. Dark glass and desktop heading placement improved. Live catalogue values, selected row and popup geometry depend on the query and viewport. | Dropdown open exercised. Stage shift corrected. Partial focus and popup-position parity. |
+| 5 | Quick Setup, Programme Dropdown | Compared. Same surface and heading corrections as Faculty. The live popup can open above the input to fit the viewport. | Dropdown open exercised. Partial position and focus parity. |
+| 6 | Quick Setup, About You | Compared. Desktop title moved beside progress controls and separator text repaired. Live prompts and toolbar still differ from the sketch. | Restored 420 ms entrance and 480 ms next/previous transitions with the source easing. |
+| 7 | Quick Setup, Validation Errors | Compared. Dark field and title treatment corrected. The server determines the actual inline messages and invalid fields. | Triggered validation in Edge. Verified the 480 ms transition and its completion. |
+| 8 | Quick Setup, App Experience | Compared. Desktop title and card hierarchy closer. Selected-option treatment and stage toolbar differ. | Source stage transitions applied. Forward and Back controls retained. |
+| 9 | Quick Setup, Your Interests | Compared. Desktop title and grid retained. Available categories and selected options differ. | Source stage transitions applied. Selection visuals reviewed. Per-option frame parity remains open. |
+| 10 | Quick Setup, Completion | Compared. Badge, pulse ring, check stroke and confetti treatments restored. Selected interests and text are account-dependent. | Source badge scale, pulse loop, stroke and confetti delays restored, with a reduced-motion path. |
+| 11 | Student Home | Compared. Navy header and charcoal cards align broadly. Seeded recommendations exercised. Live titles and card content shift lower sections. | Carousel Next and sticky-header expansion exercised. Shared crest mist offsets corrected. Partial card-by-card parity. |
+| 12 | Student Home, Inverted Palette | Compared. Same route and shared crest palette. Account content and recommendation selection differ. | Same carousel and sticky-header verification as Student Home. |
+| 13 | Student Explore, Grid | Compared. Filter and card hierarchy align broadly. Live filters, counts and cards differ. Native button bevels removed in dark mode. | Grid hover and seat animation reviewed in source. Full pointer-state parity remains open. |
+| 14 | Student Explore, List | Compared in live list mode. Card rows and filters broadly align. Data and some row dimensions differ. | List toggle verified. Seat animation source retained. Full hover parity remains open. |
+| 15 | Student Event Details and Registration | Compared the event page. The fixture uses a paid event where the reference shows a competition. | Opened and dismissed the live paid modal. Competition modal geometry remains open. |
+| 16 | Student My Registrations | Compared. Corrected the white search field and default button bevels. Live registrations produce different card counts and actions. | Shared entry and hover reviewed. Cancellation flow visuals remain partial. |
+| 17 | Student My Calendar | Compared. Grid and agenda broadly align. Fixture dates and event badges differ. | Corrected dark date highlight to the final source shadow keyframe, with the 75 ms stagger retained. |
+| 18 | Student Ask EVA | Compared. Hero, prompt chips and composer broadly align. The reference's scripted transcript and recommendations differ from the live conversation. | Shared motion reviewed. Exact response timing and recommendation entry parity remain open. |
+| 19 | Student Event Request | Compared. Form and supporting panel hierarchy broadly aligns. Fixture request history and some field spacing differ. | Field and button styling reviewed. The archive script throws a null-listener error in this state, limiting runtime comparison of that interaction. |
+| 20 | Student Notifications | Compared. Filter and list hierarchy broadly align. The fixture generates fewer notices and different row actions. | Shared entry and hover reviewed. Per-notice states remain partial. |
+| 21 | Student My Profile | Compared. Profile, interests, history and security sections align broadly. Fixture profile and selected interests differ. | Shared entry and hover reviewed. Edit interactions remain partial for exact parity. |
+| 22 | Student Settings | Compared. Theme states synchronize. The live page has an additional Backdrop row. | Appearance popover and Escape exercised. Checked all four theme/backdrop combinations on the Student workspace. |
+| 23 | Club Dashboard | Compared. Restored the wordmark, desktop heading treatment, dark backdrop and responsive header order. Live AI entry panel and counts differ. | Restored capacity bar grow, delay and shimmer. Verified header expansion and shared motion. |
+| 24 | Club My Events | Compared. Shared Club heading and backdrop corrected. Production still uses a management table where the reference uses event cards. | Shared nav and hover corrected. Card-specific motion is partial because the live layout differs. |
+| 25 | Club Registrations | Compared. Restored backdrop and capacity animation. Live KPI strip, participant fields and actions differ. | Seat meter uses shared grow and shimmer. Exact participant-state parity remains open. |
+| 26 | Club Create Event, AI Extractor | Compared. Corrected main-column width, heading alignment and backdrop. The live extractor and editor field grouping differ. | Shared entry and hover corrected. AI result states remain partial. |
+| 27 | Club Calendar | Compared. Restored the highlight action and dark backdrop. Live highlight sits in the agenda rather than the source summary card. | Verified 1.5 s highlight and staggered state cleanup. Dates and agenda content depend on fixtures. |
+| 28 | Club Ask EVA | Compared. Backdrop and heading corrected. Mock transcript and recommendation cards differ from the live chat. | Shared entry and hover corrected. Exact transcript timing remains open. |
+| 29 | Club Analytics | Compared. Added live chart modals, corrected copied bar counts, and restored category bar colors and motion. The registration API returns a 30-day trend, so its chart cannot use the archive's six months of sample totals. | Verified 2.2 s line draw, 350 ms point pop, stagger, modal Escape and source bar timing. |
+| 30 | Club Notifications | Compared. Backdrop and heading corrected. Live notices and filter choices differ. | Shared entry and hover corrected. Per-notice visual states remain partial. |
+| 31 | Club Profile | Compared. Restored wordmark, dark backdrop and heading alignment. Club details, counts and member rows differ. | Shared entry and hover corrected. Profile editing visuals remain partial. |
+| 32 | Club Settings | Compared. Restored dark backdrop and heading alignment. Account details and action styling differ. | Verified appearance combinations on Club workspace. Theme controls preserve their backend behavior. |
+| 33 | System Admin Dashboard | Compared. Fixed light background bleed and mobile navigation order. Fixture KPI detail and the approval queue differ. | Verified source 850 ms registrations chart grow and 2.6 s shimmer. Shared sticky transition corrected. |
+| 34 | System Admin Event Approvals | Compared. Backdrop and form contrast corrected. Filters and empty queue differ from the populated mock. | Shared heading/card and nav motion corrected. Approve/reject overlay parity remains open. |
+| 35 | System Admin All Events | Compared. Backdrop and controls corrected. The mock includes a KPI strip and a different search/filter layout. | Shared entry and menus corrected. Mock KPI motion remains unmatched. |
+| 36 | System Admin User Management | Compared. Backdrop and controls corrected. The mock has separate role counters and tabs above the table. | Shared entry and menus corrected. Exact counter and table row states remain open. |
+| 37 | System Admin Club Management | Compared. Backdrop and controls corrected. Mock KPI strip and club list arrangement differ. | Shared entry and menus corrected. The mock card arrangement still differs. |
+| 38 | System Admin View Log | Compared. Contrast and backdrop corrected. Mock KPI strip and populated audit log differ from the fixture. | Shared entry and menus corrected. Populated audit density and action states remain partial. |
+| 39 | System Admin Profile | Compared. Backdrop and base typography corrected. Production uses a different account card and action layout. | Shared entry and menus corrected. Exact profile-card motion remains open. |
+| 40 | System Admin Settings | Compared. Backdrop, buttons and responsive nav corrected. Live security sections and settings copy differ. | Verified the four appearance combinations on the System Admin workspace. Shared menus and timing corrected. |
+
+**Verification scope.** The original archive mostly depicts dark ambient
+states. Light and solid modes were exercised against the live application where
+those modes are available. The role smoke checks include all four combinations.
+Browser checks also covered key interactive states at 390, 768 and 1440 CSS
+pixels, with reduced-motion handling checked separately. The archive has no
+matching, independently authored screenshot for every light/solid combination.
+The source audit compared the CSS keyframes and inspected duration, delay,
+easing, iteration and triggers. The shared dark mist uses the archive's pixel
+offsets, while the existing light motion keeps its viewport-relative offsets.
+
+**Result.** All 359 Java regression checks passed after the audit corrections.
+The matched capture set contains 80 image pairs, two per reference. The
+full-frame comparison found zero pixel-identical pairs. The captures reported
+no document-wide horizontal overflow at either matched size. Raw screenshots
+and JSON are in the local audit output folder
+`out/cp-fidelity-final-081303/`.
+The live route captures and targeted checks passed without uncaught production
+JavaScript exceptions. The audit did not establish pixel-level equivalence.
+The remaining structural differences and partially verified interaction states
+are recorded per reference above.
+
+### Repository reference alignment follow-up
+
+The comparison above predates the changes to Sign In and Welcome, Student
+Home and Settings, Club My Events, System Admin All Events, and System Admin
+Profile. Those changes use the checked-out `design-reference/` files. The
+Home summary panel and Settings backdrop row were removed to match the
+selected references. The backdrop remains available in the header palette,
+and Change Password remains available in System Admin Settings. The new
+event cards, filters and profile statistics use existing Java endpoints.
+
+The follow-up is a targeted layout pass. The earlier findings for other
+screens remain open.
+
+### Shared workspace headers
+
+- Smoke-test the shared header on 10 Student, 10 Club Admin, and 8 System Admin pages. Quick Setup has its own header.
+- Compare representative light and dark headers and appearance panels against the repository references at 1440 × 900.
+- Exercise profile and navigation menus, Quick Guide, notification access, Escape focus return, backdrop selection, theme persistence, and sticky expansion. At 390 px, check that the appearance panel stays inside the viewport.
+- Compare live identity and alert indicators separately from the reference sample values. The System Admin notification panel remains tied to its existing read actions.
+
+
+## Frontend rebuild reference and verification checklist
+
+This inventory covers every HTML reference in the checkout. The tree contains no nested archives or separate assets. Use the updated Student Home under Student Account and the standard dark Home for production. The inverted dark Home is a reviewed alternate.
+
+| Live route | Light reference | Dark reference | Rebuild verification |
+| --- | --- | --- | --- |
+| `/` | [sign_in_to_campuspulse_navy_gold](../design-reference/Login/sign_in_to_campuspulse_navy_gold/code.html) | [sign_in_to_campuspulse_navy_gold](../design-reference/DarkMode/sign_in_to_campuspulse_navy_gold/code.html) | Compared in Edge at 1440 × 900 and 390 × 844 in both themes. Card bounds matched. Verified Malay, theme toggle, rejected credentials, and Student, Club Admin, and System Admin sign-in. |
+| `/#/welcome` | [welcome_to_campuspulse_navy_gold](../design-reference/Login/welcome_to_campuspulse_navy_gold/code.html) | [welcome_to_campuspulse_navy_gold](../design-reference/DarkMode/welcome_to_campuspulse_navy_gold/code.html) | Compared in Edge at 1440 × 900 and 390 × 844 in both themes. Card bounds matched. Verified switching account types and Student registration, sign-in and Quick Setup redirect. |
+| `/student/onboarding.html` | [quick_setup_skip_confirmation](../design-reference/Quick%20Setup/quick_setup_skip_confirmation/code.html) | [quick_setup_skip_confirmation](../design-reference/DarkMode/quick_setup_skip_confirmation/code.html) | Paired in Edge at 1440 × 900 in both themes. Setup flow and appearance controls exercised. Fidelity review open. |
+| `/student/onboarding.html` | [quick_setup_stage_1_programme_dropdown](../design-reference/Quick%20Setup/quick_setup_stage_1_programme_dropdown/code.html) | [quick_setup_stage_1_programme_dropdown](../design-reference/DarkMode/quick_setup_stage_1_programme_dropdown/code.html) | Paired in Edge at 1440 × 900 in both themes. Setup flow and appearance controls exercised. Fidelity review open. |
+| `/student/onboarding.html` | [quick_setup_stage_1_searchable_dropdown](../design-reference/Quick%20Setup/quick_setup_stage_1_searchable_dropdown/code.html) | [quick_setup_stage_1_searchable_dropdown](../design-reference/DarkMode/quick_setup_stage_1_searchable_dropdown/code.html) | Paired in Edge at 1440 × 900 in both themes. Setup flow and appearance controls exercised. Fidelity review open. |
+| `/student/onboarding.html` | [student_onboarding_completion](../design-reference/Quick%20Setup/student_onboarding_completion/code.html) | [student_onboarding_completion](../design-reference/DarkMode/student_onboarding_completion/code.html) | Paired in Edge at 1440 × 900 in both themes. Setup flow and appearance controls exercised. Fidelity review open. |
+| `/student/onboarding.html` | [student_onboarding_stage_1_about_you](../design-reference/Quick%20Setup/student_onboarding_stage_1_about_you/code.html) | [student_onboarding_stage_1_about_you](../design-reference/DarkMode/student_onboarding_stage_1_about_you/code.html) | Paired in Edge at 1440 × 900 in both themes. Setup flow and appearance controls exercised. Fidelity review open. |
+| `/student/onboarding.html` | [student_onboarding_stage_1_validation_errors](../design-reference/Quick%20Setup/student_onboarding_stage_1_validation_errors/code.html) | [student_onboarding_stage_1_validation_errors](../design-reference/DarkMode/student_onboarding_stage_1_validation_errors/code.html) | Paired in Edge at 1440 × 900 in both themes. Setup flow and appearance controls exercised. Fidelity review open. |
+| `/student/onboarding.html` | [student_onboarding_stage_2_app_experience](../design-reference/Quick%20Setup/student_onboarding_stage_2_app_experience/code.html) | [student_onboarding_stage_2_app_experience](../design-reference/DarkMode/student_onboarding_stage_2_app_experience/code.html) | Paired in Edge at 1440 × 900 in both themes. Setup flow and appearance controls exercised. Fidelity review open. |
+| `/student/onboarding.html` | [student_onboarding_stage_3_your_interests](../design-reference/Quick%20Setup/student_onboarding_stage_3_your_interests/code.html) | [student_onboarding_stage_3_your_interests](../design-reference/DarkMode/student_onboarding_stage_3_your_interests/code.html) | Paired in Edge at 1440 × 900 in both themes. Setup flow and appearance controls exercised. Fidelity review open. |
+| `/student/submit-event-request.html` | [campuspulse_submit_event_request](../design-reference/Student%20Account/campuspulse_submit_event_request/code.html) | [campuspulse_submit_event_request](../design-reference/DarkMode/campuspulse_submit_event_request/code.html) | Matched account prefill and form surfaces to the references. Edge captured both themes and submitted a live request. |
+| `/student/ask-eva.html` | [student_ask_campuspulse](../design-reference/Student%20Account/student_ask_campuspulse/code.html) | [student_ask_campuspulse](../design-reference/DarkMode/student_ask_campuspulse/code.html) | Baseline screenshots paired at 1440 × 900. Rebuild and interaction verification pending. |
+| `/student/event-details.html` | [student_event_details_registration](../design-reference/Student%20Account/student_event_details_registration/code.html) | [student_event_details_registration](../design-reference/DarkMode/student_event_details_registration/code.html) | Baseline screenshots paired at 1440 × 900. Rebuild and interaction verification pending. |
+| `/student/explore-events.html` | [student_explore_events](../design-reference/Student%20Account/student_explore_events/code.html) | [student_explore_events](../design-reference/DarkMode/student_explore_events/code.html) | Baseline screenshots paired at 1440 × 900. Rebuild and interaction verification pending. |
+| `/student/explore-events.html` | [student_explore_events_list_view](../design-reference/Student%20Account/student_explore_events_list_view/code.html) | [student_explore_events_list_view](../design-reference/DarkMode/student_explore_events_list_view/code.html) | Baseline screenshots paired at 1440 × 900. Rebuild and interaction verification pending. |
+| `/student/home.html` | [student_home](../design-reference/Student%20Account/student_home/student_home.html) | [student_home](../design-reference/DarkMode/student_home/code.html) | Baseline screenshots paired at 1440 × 900. Rebuild and interaction verification pending. |
+| `/student/my-calendar.html` | [student_my_calendar](../design-reference/Student%20Account/student_my_calendar/code.html) | [student_my_calendar](../design-reference/DarkMode/student_my_calendar/code.html) | Baseline screenshots paired at 1440 × 900. Rebuild and interaction verification pending. |
+| `/student/my-profile.html` | [student_my_profile](../design-reference/Student%20Account/student_my_profile/code.html) | [student_my_profile](../design-reference/DarkMode/student_my_profile/code.html) | Baseline screenshots paired at 1440 × 900. Rebuild and interaction verification pending. |
+| `/student/my-registrations.html` | [student_my_registrations](../design-reference/Student%20Account/student_my_registrations/code.html) | [student_my_registrations](../design-reference/DarkMode/student_my_registrations/code.html) | Baseline screenshots paired at 1440 × 900. Rebuild and interaction verification pending. |
+| `/student/notifications.html` | [student_notifications](../design-reference/Student%20Account/student_notifications/code.html) | [student_notifications](../design-reference/DarkMode/student_notifications/code.html) | Reference tabs and card markup imported. Registered for an event, exercised filters, read and clear actions in Edge, and confirmed the clear persisted. Paired both themes. |
+| `/student/settings.html` | [student_settings](../design-reference/Student%20Account/student_settings/code.html) | [student_settings](../design-reference/DarkMode/student_settings/code.html) | Reference markup imported. Verified light and dark, Malay language, reminder and notification preferences. |
+| `/club/ask-eva.html` | [club_admin_ask_campuspulse](../design-reference/Club%20Admin/club_admin_ask_campuspulse/code.html) | [club_admin_ask_campuspulse](../design-reference/DarkMode/club_admin_ask_campuspulse/code.html) | Baseline screenshots paired at 1440 × 900. Rebuild and interaction verification pending. |
+| `/club/analytics.html` | [club_admin_club_analytics](../design-reference/Club%20Admin/club_admin_club_analytics/code.html) | [club_admin_club_analytics](../design-reference/DarkMode/club_admin_club_analytics/code.html) | Reference panels and graph controls imported. Both live graphs and CSV export passed in light and dark. |
+| `/club/club-calendar.html` | [club_admin_club_calendar](../design-reference/Club%20Admin/club_admin_club_calendar/code.html) | [club_admin_club_calendar](../design-reference/DarkMode/club_admin_club_calendar/code.html) | Baseline screenshots paired at 1440 × 900. Rebuild and interaction verification pending. |
+| `/club/club-profile.html` | [club_admin_club_profile](../design-reference/Club%20Admin/club_admin_club_profile/code.html) | [club_admin_club_profile](../design-reference/DarkMode/club_admin_club_profile/code.html) | Reference layout and edit dialog imported. Upcoming/Past navigation and saving the club description passed in light and dark. |
+| `/club/create-event.html` | [club_admin_create_event_ai_extractor](../design-reference/Club%20Admin/club_admin_create_event_ai_extractor/code.html) | [club_admin_create_event_ai_extractor](../design-reference/DarkMode/club_admin_create_event_ai_extractor/code.html) | Baseline screenshots paired at 1440 × 900. Rebuild and interaction verification pending. |
+| `/club/dashboard.html` | [club_admin_dashboard](../design-reference/Club%20Admin/club_admin_dashboard/code.html) | [club_admin_dashboard](../design-reference/DarkMode/club_admin_dashboard/code.html) | Reference main layout imported. Live upcoming-event details and hover disclosure exercised in all four appearances. |
+| `/club/my-events.html` | [club_admin_my_events](../design-reference/Club%20Admin/club_admin_my_events/code.html) | [club_admin_my_events](../design-reference/DarkMode/club_admin_my_events/code.html) | Baseline screenshots paired at 1440 × 900. Rebuild and interaction verification pending. |
+| `/club/notifications.html` | [club_admin_notifications](../design-reference/Club%20Admin/club_admin_notifications/code.html) | [club_admin_notifications](../design-reference/DarkMode/club_admin_notifications/code.html) | Reference filters, cards and reason dialog imported. A real revocation populated the modal in all four appearances. Mark Read and Mark All persisted. |
+| `/club/registrations.html` | [club_admin_registrations](../design-reference/Club%20Admin/club_admin_registrations/code.html) | [club_admin_registrations](../design-reference/DarkMode/club_admin_registrations/code.html) | Baseline screenshots paired at 1440 × 900. Rebuild and interaction verification pending. |
+| `/club/settings.html` | [club_admin_settings](../design-reference/Club%20Admin/club_admin_settings/code.html) | [club_admin_settings](../design-reference/DarkMode/club_admin_settings/code.html) | Reference main markup imported. Registration preference survived reload and the password form opened in light and dark. |
+| `/admin/all-events.html` | [campuspulse_system_admin_all_events](../design-reference/System%20Admin/campuspulse_system_admin_all_events/code.html) | [campuspulse_system_admin_all_events](../design-reference/DarkMode/campuspulse_system_admin_all_events/code.html) | Baseline screenshots paired at 1440 × 900. Rebuild and interaction verification pending. |
+| `/admin/club-management.html` | [campuspulse_system_admin_club_management](../design-reference/System%20Admin/campuspulse_system_admin_club_management/code.html) | [campuspulse_system_admin_club_management](../design-reference/DarkMode/campuspulse_system_admin_club_management/code.html) | Reference table, statistics and ranking imported. Search, sorting, details and reset exercised in light and dark. |
+| `/admin/dashboard.html` | [campuspulse_system_admin_dashboard](../design-reference/System%20Admin/campuspulse_system_admin_dashboard/code.html) | [campuspulse_system_admin_dashboard](../design-reference/DarkMode/campuspulse_system_admin_dashboard/code.html) | Reference markup imported. Administrator identity, six chart buckets, live metrics, Recent Activity and navigation exercised in light and dark. |
+| `/admin/event-approvals.html` | [campuspulse_system_admin_event_approvals](../design-reference/System%20Admin/campuspulse_system_admin_event_approvals/code.html) | [campuspulse_system_admin_event_approvals](../design-reference/DarkMode/campuspulse_system_admin_event_approvals/code.html) | Reference table and three dialogs imported. Faculty, search, reset and deep-linked details passed in all four appearances. Live approval and rejection passed. |
+| `/admin/profile.html` | [campuspulse_system_admin_profile](../design-reference/System%20Admin/campuspulse_system_admin_profile/code.html) | [campuspulse_system_admin_profile](../design-reference/DarkMode/campuspulse_system_admin_profile/code.html) | Baseline screenshots paired at 1440 × 900. Rebuild and interaction verification pending. |
+| `/admin/settings.html` | [campuspulse_system_admin_settings](../design-reference/System%20Admin/campuspulse_system_admin_settings/code.html) | [campuspulse_system_admin_settings](../design-reference/DarkMode/campuspulse_system_admin_settings/code.html) | Reference main markup imported. Reduce Motion survived reload and the Change Password form opened in light and dark. |
+| `/admin/user-management.html` | [campuspulse_system_admin_user_management](../design-reference/System%20Admin/campuspulse_system_admin_user_management/code.html) | [campuspulse_system_admin_user_management](../design-reference/DarkMode/campuspulse_system_admin_user_management/code.html) | Reference table, role tabs, faculty selector and counts imported. Role/faculty filters, profile and reset exercised in light and dark. |
+| `/admin/view-log.html` | [campuspulse_system_admin_view_log](../design-reference/System%20Admin/campuspulse_system_admin_view_log/code.html) | [campuspulse_system_admin_view_log](../design-reference/DarkMode/campuspulse_system_admin_view_log/code.html) | Paired in Edge at 1440 × 900. Search, filters, pagination, detail, empty state and CSV passed in all four appearances. Fidelity review open. |
+| `/student/home.html` | — | [student_home_inverted_palette](../design-reference/DarkMode/student_home_inverted_palette/code.html) | Alternate. Paired with standard dark Home at 1440 × 900. |
+
+Authentication screenshot pairs are saved in `out/rebuild-auth-verification/`. The comparisons used the same bundled fonts for both renders.
+
+Workspace baseline captures are in `out/rebuild-workspace-audit/`. The two initial
+validation-error captures were obtained during the focused Quick Setup rerun.
+All 16 Quick Setup pairs are in `out/rebuild-setup-verification/`. The Audit Log
+pairs are in `out/rebuild-audit-log-verification/`.
+
+Java Phase 6D passed 36/36 and Phase 7 passed 24/24 after compiling the updated
+backend. The audit fixture also checked that 30-day counts exclude older entries
+and stay independent of the active category filter. Edge checked all four
+appearance combinations for Student Home, Club Dashboard and System Admin
+Dashboard, including the six reference animation tracks.
+
+The 390 px Quick Setup check passed appearance panel bounds, theme persistence, and Escape dismissal of the skip dialog. Student Home's active carousel border matched the theme's gold token in both Ambient Gradient variants.
+
+The follow-up Admin and Club Dashboard captures are in `out/rebuild-approvals-verification/`. Java Phase 6D passed 36/36 and Phase 8 passed 26/26 after adding Student faculty to the Admin user response.
+
+
+Follow-up captures are also in `out/rebuild-club-account-verification/`,
+`out/rebuild-club-analytics-verification/`, and
+`out/rebuild-student-settings-verification/`. Java Phase 6C passed 55/55,
+Phase 6D passed 36/36, and Phase 8 passed 26/26 after the Club notification
+backend change. Phase 6C uses simulated AI responses.
+
+Final Student Settings and Notifications pairs are in `out/rebuild-student-settings-final/` and `out/rebuild-student-notifications-final/`.

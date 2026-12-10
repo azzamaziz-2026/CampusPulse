@@ -360,3 +360,30 @@ never be rejected; only individual student events require approval.**
 - [x] Reuse the existing per-role settings endpoints and legacy-compatible text storage.
 - [x] Run Java regression suites and Edge route, persistence and light-mode baseline checks.
 - [ ] Complete pixel-by-pixel comparisons for all 40 reference states.
+
+- [x] Render and compare all 40 DarkMode.zip references at matched desktop and mobile dimensions.
+- [x] Correct dark appearance, motion and responsive issues identified in the fidelity audit and rerun regression coverage.
+- [ ] Resolve the remaining screen-structure and interaction differences recorded in TEST_PLAN.md before claiming exact fidelity.
+
+### Layout alignment with repository references
+
+- [x] Match the authentication language controls to the Sign In and Welcome references.
+- [x] Use the standard Student Home references for each theme and remove the extra Home summary panel and Settings backdrop row. The reference's header palette still controls the backdrop.
+- [x] Render live Club My Events records in the reference's responsive event cards.
+- [x] Add the reference summary and filters to System Admin All Events and the reference hero to System Admin Profile using live data.
+- [ ] Complete the remaining layout and interaction comparisons across the reference set.
+
+### Reference-first frontend rebuild
+
+- [x] Back up the frontend and map the checked-out light and dark reference files in TEST_PLAN.md.
+- [x] Replace Sign In and Welcome with the supplied markup, local styles and canvas animation. Exercise authentication and role routing in Edge.
+- [x] Install the reference Quick Setup toolbar, appearance menu, stage-specific Quick Guide and shared motion. Capture all 16 light/dark state pairs.
+- [x] Share the six reference gradient layers, sheen and animation timing across the role workspaces and Quick Setup. Check the four appearance combinations for all three roles.
+- [x] Replace the System Audit Log layout, connect the 30-day summaries and exercise filters, pagination, record details and export in Edge.
+- [ ] Finish Quick Setup visual and interaction comparisons.
+- [x] Import the System Admin Dashboard, Event Approvals, User Management and Club Management main references and exercise the primary data workflows in Edge.
+- [x] Replace the Club Dashboard content with the current reference and verify the upcoming-event disclosure.
+- [x] Replace Club Notifications, Profile, Settings and Analytics with reference layouts. Test moderation reasons, read state, editable club details, preferences, charts and CSV in Edge.
+- [x] Import System Admin and Student Settings markup. Verify preference persistence and exercise Student Request submission through the browser.
+- [x] Import Student Notification tabs and card markup. Exercise filtering, Mark as Read, Mark All and Clear against a live registration notice.
+- [ ] Rebuild the remaining Student, Club Admin and System Admin screens and verify every interaction and appearance.

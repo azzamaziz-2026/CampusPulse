@@ -11,6 +11,7 @@
 <link href="/css/student-v3.css" rel="stylesheet"/>
 <link href="/assets/icons/favicon.svg" rel="icon"/>
 <script defer src="/js/api.js"></script>
+<script defer src="/js/shared-header.js"></script>
 <script defer src="/js/student-v3.js"></script>
 <script defer src="/js/student-v3-pages.js"></script>
 <script defer src="/js/student-v3-account.js"></script>
@@ -20,9 +21,32 @@
 <body class="bg-light-surface text-light-on-surface font-body antialiased" data-page="notifications">
 <div id="cp-page-root" class="relative min-h-[1024px] w-full flex flex-col overflow-x-clip bg-light-surface">
   <div class="relative z-10 flex-1 flex flex-col min-w-0">
-    <main class="flex-1 p-gutter-lg sm:p-page-pad flex flex-col gap-gutter-xl gap-gutter-lg max-w-5xl w-full mx-auto">
-      <noscript><p class="p-gutter-md font-body text-body-md">CampusPulse needs JavaScript to display your personalised events.</p></noscript>
-    </main>
+    <main class="flex-1 p-gutter-lg sm:p-page-pad flex flex-col gap-gutter-lg max-w-5xl w-full mx-auto">
+<!-- B. Tabs -->
+<div class="flex flex-wrap gap-1.5" role="tablist">
+<button class="rounded-full bg-navy-brand text-on-navy px-3.5 py-1.5 font-label text-label-sm" type="button">All</button>
+<button class="rounded-full bg-light-surface-card border border-light-outline-variant shadow-[0_2px_10px_rgba(16,33,84,0.04)] px-3.5 py-1.5 font-label text-label-sm" type="button">Unread (3)</button>
+<button class="rounded-full bg-light-surface-card border border-light-outline-variant shadow-[0_2px_10px_rgba(16,33,84,0.04)] px-3.5 py-1.5 font-label text-label-sm" type="button">Event Reminders</button>
+<button class="rounded-full bg-light-surface-card border border-light-outline-variant shadow-[0_2px_10px_rgba(16,33,84,0.04)] px-3.5 py-1.5 font-label text-label-sm" type="button">Registration Updates</button>
+<button class="rounded-full bg-light-surface-card border border-light-outline-variant shadow-[0_2px_10px_rgba(16,33,84,0.04)] px-3.5 py-1.5 font-label text-label-sm" type="button">Event Updates</button>
+<button class="rounded-full bg-light-surface-card border border-light-outline-variant shadow-[0_2px_10px_rgba(16,33,84,0.04)] px-3.5 py-1.5 font-label text-label-sm" type="button">Requested Events</button>
+</div>
+<!-- D. Notification Cards -->
+<section aria-label="Notification list" class="flex flex-col gap-gutter-md"></section>
+<template id="student-notice-card"><article class="rounded-xl bg-light-surface-card border border-navy-brand/30 p-gutter-lg shadow-[0_4px_16px_rgba(24,49,120,0.04)] flex flex-wrap items-center justify-between gap-gutter-md">
+<div class="flex items-start gap-gutter-md">
+<span class="w-10 h-10 rounded-lg bg-gold-soft text-on-gold inline-flex items-center justify-center shrink-0"><span aria-hidden="true" class="material-symbols-outlined text-[20px]">notifications_active</span></span>
+<div>
+<div class="flex items-center gap-2"><h2 class="font-label text-label-md text-light-on-surface"></h2><span class="w-2 h-2 rounded-full bg-navy-brand" data-student-notice-dot=""></span></div>
+<p class="font-body text-body-sm text-light-on-surface-variant"></p>
+<span class="font-label text-label-sm text-light-on-surface-variant" data-student-notice-date="">10 mins ago</span>
+</div>
+</div>
+<div class="flex items-center gap-2">
+<a class="rounded-lg bg-navy-brand text-on-navy px-3 py-1.5 font-label text-label-sm"></a>
+<button class="rounded-lg border border-light-outline-variant px-3 py-1.5 font-label text-label-sm" type="button"></button>
+</div>
+</article></template></main>
   </div>
 </div>
 <script>

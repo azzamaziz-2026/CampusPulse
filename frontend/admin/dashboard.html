@@ -9,83 +9,149 @@
     <link rel="stylesheet" href="/css/admin.css">
     <link rel="icon" href="/assets/icons/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/css/theme.css">
+<link rel="stylesheet" href="/css/shared-header.css">
 </head>
 <body class="bg-light-surface text-light-on-surface font-body antialiased" data-page="dashboard">
 <div id="app">
-    <main class="flex-1 p-gutter-lg sm:p-page-pad flex flex-col gap-gutter-xl max-w-6xl w-full mx-auto">
-
-        <!-- Row 1: KPI cards (filled from /api/admin/dashboard) -->
-        <section aria-label="Platform key metrics" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-lg items-stretch tabular-nums" id="kpi-row"></section>
-
-        <!-- Row 2: Pending Event Approvals -->
-        <section aria-label="Pending event approvals" class="rounded-xl bg-light-surface-card border border-light-outline-variant p-card-pad shadow-card flex flex-col gap-gutter-lg">
-            <div class="flex flex-wrap items-center justify-between gap-gutter-md pb-gutter-md border-b border-light-outline-variant">
-                <div class="flex flex-col gap-gutter-xs">
-                    <h2 class="font-headline text-headline-md text-light-on-surface" data-i18n="dash.pendingTitle">Pending Event Approvals</h2>
-                    <p class="font-body text-body-sm text-light-on-surface-variant" data-i18n="dash.pendingSub">Recent independent student event requests awaiting verification</p>
-                </div>
-                <a href="/admin/event-approvals.html" class="inline-flex items-center gap-1.5 rounded-lg bg-light-surface-subtle text-navy-brand px-3.5 py-2 font-label text-label-md hover:bg-light-outline-variant transition-colors">
-                    <span data-i18n="dash.viewAll">View All Pending Events</span>
-                    <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_forward</span>
-                </a>
-            </div>
-            <div class="overflow-x-auto">
-                <table class="admin-table w-full">
-                    <thead>
-                        <tr>
-                            <th class="pr-4" data-i18n="table.eventName">Event name</th>
-                            <th data-i18n="table.submittedBy">Submitted by</th>
-                            <th data-i18n="table.category">Category</th>
-                            <th data-i18n="table.eventDate">Event date</th>
-                            <th data-i18n="table.submitted">Submitted</th>
-                            <th class="pl-4 text-right" data-i18n="table.action">Action</th>
-                        </tr>
-                    </thead>
-                    <tbody id="pending-tbody"></tbody>
-                </table>
-            </div>
-        </section>
-
-        <!-- Row 3: chart + recent activity -->
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-stretch">
-            <section aria-label="Event registrations over time" class="lg:col-span-7 h-full rounded-xl bg-light-surface-card border border-light-outline-variant p-card-pad shadow-card flex flex-col justify-between gap-gutter-lg">
-                <div class="flex items-center justify-between pb-gutter-md border-b border-light-outline-variant">
-                    <div>
-                        <h2 class="font-headline text-headline-md text-light-on-surface" data-i18n="dash.chartTitle">Event Registrations Over Time</h2>
-                        <p class="font-body text-body-sm text-light-on-surface-variant mt-0.5" data-i18n="dash.chartSub">Monthly student sign-ups across all approved campus events</p>
-                    </div>
-                    <span class="rounded-full bg-gold-soft text-on-gold px-2.5 py-0.5 font-label text-label-sm shrink-0" data-i18n="dash.lastSix">Last 6 months</span>
-                </div>
-                <div class="flex gap-gutter-md items-stretch pt-gutter-sm">
-                    <div id="chart-yaxis" class="flex flex-col justify-between text-right font-label text-label-sm text-light-on-surface-variant tabular-nums h-64 pb-6 shrink-0"></div>
-                    <div class="relative flex-1 flex flex-col">
-                        <div class="relative h-64 flex flex-col justify-between" id="chart-grid">
-                            <div class="border-t border-dashed border-light-outline-variant w-full"></div>
-                            <div class="border-t border-dashed border-light-outline-variant w-full"></div>
-                            <div class="border-t border-dashed border-light-outline-variant w-full"></div>
-                            <div class="border-t border-dashed border-light-outline-variant w-full"></div>
-                            <div class="border-t border-light-outline-variant w-full"></div>
-                            <div id="chart-bars" class="absolute inset-0 grid grid-cols-6 gap-gutter-md items-end px-gutter-sm"></div>
-                        </div>
-                        <div id="chart-xaxis" class="grid grid-cols-6 gap-gutter-md px-gutter-sm pt-2 text-center font-label text-label-sm"></div>
-                    </div>
-                </div>
-            </section>
-
-            <section aria-label="Recent platform activity" class="lg:col-span-5 h-full rounded-xl bg-light-surface-card border border-light-outline-variant p-card-pad shadow-card flex flex-col justify-between gap-gutter-lg">
-                <div>
-                    <div class="flex items-center justify-between pb-gutter-md border-b border-light-outline-variant">
-                        <h2 class="font-headline text-headline-md text-light-on-surface" data-i18n="dash.activityTitle">Recent Activity</h2>
-                        <a href="/admin/view-log.html" class="font-label text-label-sm text-navy-brand hover:underline" data-i18n="dash.viewLog">View Log</a>
-                    </div>
-                    <ul id="activity-list" class="divide-y divide-light-outline-variant"></ul>
-                </div>
-            </section>
-        </div>
-    </main>
+    <main data-admin-dashboard class="flex-1 p-gutter-lg sm:p-page-pad flex flex-col gap-gutter-xl max-w-[1320px] w-full mx-auto">
+<!-- Page Header -->
+<section aria-label="Welcome" class="flex flex-wrap items-center justify-between gap-gutter-md">
+<div class="flex flex-col gap-1">
+<h1 class="font-headline text-headline-lg text-light-on-surface" data-admin-page-heading="" data-design-text-token="headline-lg">Dashboard</h1>
+<p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md" id="dashboard-greeting"></p>
+</div>
+</section>
+<!-- Row 1: Four KPI Cards -->
+<section aria-label="Platform key metrics" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-lg items-stretch tabular-nums" id="kpi-row">
+<article class="h-full rounded-xl bg-light-surface-card border border-light-outline-variant p-card-pad shadow-[0_4px_16px_rgba(24,49,120,0.04)] flex flex-col justify-between gap-gutter-sm">
+<div class="flex items-center justify-between gap-2">
+<span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Pending Approvals</span>
+<span class="w-8 h-8 rounded-lg bg-gold-soft text-on-gold inline-flex items-center justify-center shrink-0">
+<span aria-hidden="true" class="material-symbols-outlined text-[18px]">fact_check</span>
+</span>
+</div>
+<p class="font-body font-bold text-headline-lg text-navy-brand" data-dashboard-value="pendingEvents">—</p>
+<span class="inline-flex items-center gap-1 font-label text-label-sm text-on-gold">
+<span aria-hidden="true" class="material-symbols-outlined text-[14px]">schedule</span>
+<span data-dashboard-caption="pendingEvents"></span>
+</span>
+</article>
+<article class="h-full rounded-xl bg-light-surface-card border border-light-outline-variant p-card-pad shadow-[0_4px_16px_rgba(24,49,120,0.04)] flex flex-col justify-between gap-gutter-sm">
+<div class="flex items-center justify-between gap-2">
+<span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Total Users &amp; Club Admins</span>
+<span class="w-8 h-8 rounded-lg bg-light-surface-subtle text-navy-brand inline-flex items-center justify-center shrink-0">
+<span aria-hidden="true" class="material-symbols-outlined text-[18px]">group</span>
+</span>
+</div>
+<p class="font-body font-bold text-headline-lg text-light-on-surface" data-dashboard-value="totalUsers">—</p>
+<span class="inline-flex items-center gap-1 font-label text-label-sm text-success-green">
+<span aria-hidden="true" class="material-symbols-outlined text-[14px]">admin_panel_settings</span>
+<span data-dashboard-caption="totalUsers"></span>
+</span>
+</article>
+<article class="h-full rounded-xl bg-light-surface-card border border-light-outline-variant p-card-pad shadow-[0_4px_16px_rgba(24,49,120,0.04)] flex flex-col justify-between gap-gutter-sm">
+<div class="flex items-center justify-between gap-2">
+<span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Upcoming Events</span>
+<span class="w-8 h-8 rounded-lg bg-light-surface-subtle text-navy-brand inline-flex items-center justify-center shrink-0">
+<span aria-hidden="true" class="material-symbols-outlined text-[18px]">event_available</span>
+</span>
+</div>
+<p class="font-body font-bold text-headline-lg text-navy-brand" data-dashboard-value="upcomingEvents">—</p>
+<span class="inline-flex items-center gap-1 font-label text-label-sm text-success-green">
+<span aria-hidden="true" class="material-symbols-outlined text-[14px]">trending_up</span>
+<span data-dashboard-caption="upcomingEvents"></span>
+</span>
+</article>
+<article class="h-full rounded-xl bg-light-surface-card border border-light-outline-variant p-card-pad shadow-[0_4px_16px_rgba(24,49,120,0.04)] flex flex-col justify-between gap-gutter-sm">
+<div class="flex items-center justify-between gap-2">
+<span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Rejected Events</span>
+<span class="w-8 h-8 rounded-lg bg-hibiscus-bg text-hibiscus-red inline-flex items-center justify-center shrink-0">
+<span aria-hidden="true" class="material-symbols-outlined text-[18px]">event_busy</span>
+</span>
+</div>
+<p class="font-body font-bold text-headline-lg text-hibiscus-red" data-dashboard-value="rejectedEvents">—</p>
+<span class="inline-flex items-center gap-1 font-label text-label-sm text-light-on-surface-variant">
+<span aria-hidden="true" class="material-symbols-outlined text-[14px]">trending_down</span>
+<span data-dashboard-caption="rejectedEvents"></span>
+</span>
+</article>
+</section>
+<!-- Row 2: Pending Event Approvals Table -->
+<section aria-label="Pending event approvals" class="rounded-xl bg-light-surface-card border border-light-outline-variant p-card-pad shadow-[0_4px_16px_rgba(24,49,120,0.04)] flex flex-col gap-gutter-lg">
+<div class="flex flex-wrap items-center justify-between gap-gutter-md pb-gutter-md border-b border-light-outline-variant">
+<div class="flex flex-col gap-gutter-xs">
+<h2 class="font-headline text-headline-md text-light-on-surface" data-design-text-token="headline-md" data-i18n="dash.pendingTitle">Pending Event Approvals</h2>
+<p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm" data-i18n="dash.pendingSub">Recent independent student event requests awaiting verification</p>
+</div>
+<a class="inline-flex items-center gap-1.5 rounded-lg bg-light-surface-subtle text-navy-brand px-3.5 py-2 font-label text-label-md hover:bg-light-outline-variant transition-colors duration-state-change ease-state-change" href="/admin/event-approvals.html">
+<span data-design-text-token="label-md" data-i18n="dash.viewAll">View All Pending Events</span>
+<span aria-hidden="true" class="material-symbols-outlined text-[16px]">arrow_forward</span>
+</a>
+</div>
+<div class="overflow-x-auto">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="border-b border-light-outline-variant text-light-on-surface-variant font-label text-label-sm">
+<th class="py-2.5 pr-4 font-medium" data-i18n="table.eventName">Event name</th>
+<th class="py-2.5 px-4 font-medium" data-i18n="table.submittedBy">Submitted by</th>
+<th class="py-2.5 px-4 font-medium" data-i18n="table.category">Category</th>
+<th class="py-2.5 px-4 font-medium" data-i18n="table.eventDate">Event date</th>
+<th class="py-2.5 px-4 font-medium" data-i18n="table.submitted">Submitted</th>
+<th class="py-2.5 pl-4 text-right font-medium" data-i18n="table.action">Action</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-light-outline-variant font-body text-body-sm" id="pending-tbody"></tbody>
+</table>
+</div>
+</section>
+<!-- Row 4: Two-Column Row (Chart Left + Recent Activity Right) -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-stretch">
+<!-- Left (7 cols): Event Registrations Over Time with Y-Axis & Gridlines -->
+<section aria-label="Event registrations over time" class="lg:col-span-7 h-full rounded-xl bg-light-surface-card border border-light-outline-variant p-card-pad shadow-[0_4px_16px_rgba(24,49,120,0.04)] flex flex-col justify-between gap-gutter-lg">
+<div class="flex items-center justify-between pb-gutter-md border-b border-light-outline-variant">
+<div>
+<h2 class="font-headline text-headline-md text-light-on-surface" data-design-text-token="headline-md" data-i18n="dash.chartTitle">Event Registrations Over Time</h2>
+<p class="font-body text-body-sm text-light-on-surface-variant mt-0.5" data-design-text-token="body-sm" data-i18n="dash.chartSub">Monthly student sign-ups across all approved campus events</p>
+</div>
+<span class="rounded-full bg-gold-soft text-on-gold px-2.5 py-0.5 font-label text-label-sm shrink-0" data-design-text-token="label-sm" data-i18n="dash.lastSix">Last 6 months</span>
+</div>
+<!-- Taller Chart with Y-Axis & Horizontal Gridlines -->
+<div class="flex gap-gutter-md items-stretch pt-gutter-sm">
+<!-- Y-Axis Labels -->
+<div class="flex flex-col justify-between text-right font-label text-label-sm text-light-on-surface-variant tabular-nums h-64 pb-6 shrink-0" id="chart-yaxis"></div>
+<!-- Plot Area -->
+<div class="relative flex-1 flex flex-col">
+<!-- Background Gridlines -->
+<div class="relative h-[232px] flex flex-col justify-between">
+<div class="border-t border-dashed border-light-outline-variant/80 w-full"></div>
+<div class="border-t border-dashed border-light-outline-variant/80 w-full"></div>
+<div class="border-t border-dashed border-light-outline-variant/80 w-full"></div>
+<div class="border-t border-dashed border-light-outline-variant/80 w-full"></div>
+<div class="border-t border-light-outline-variant w-full"></div>
+<!-- Bars Overlay -->
+<div class="absolute inset-0 grid grid-cols-6 gap-gutter-md items-end px-gutter-sm" id="chart-bars"></div>
+</div>
+<!-- X-Axis Month Labels -->
+<div class="grid grid-cols-6 gap-gutter-md px-gutter-sm pt-2 text-center font-label text-label-sm" id="chart-xaxis"></div>
+</div>
+</div>
+</section>
+<!-- Right (5 cols): Recent Activity Timeline -->
+<section aria-label="Recent platform activity" class="lg:col-span-5 h-full rounded-xl bg-light-surface-card border border-light-outline-variant p-card-pad shadow-[0_4px_16px_rgba(24,49,120,0.04)] flex flex-col justify-between gap-gutter-lg">
+<div>
+<div class="flex items-center justify-between pb-gutter-md border-b border-light-outline-variant">
+<h2 class="font-headline text-headline-md text-light-on-surface" data-design-text-token="headline-md" data-i18n="dash.activityTitle">Recent Activity</h2>
+<a class="font-label text-label-sm text-navy-brand hover:underline" data-i18n="dash.viewLog" href="/admin/view-log.html">View Log</a>
+</div>
+<ul class="divide-y divide-light-outline-variant" id="activity-list"></ul>
+</div>
+</section>
+</div>
+</main>
 </div>
 
 <script src="/js/api.js"></script>
+<script src="/js/shared-header.js"></script>
 <script src="/js/admin.js"></script>
 <script src="/js/admin-dashboard.js"></script>
 </body>

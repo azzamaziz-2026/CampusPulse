@@ -13,7 +13,7 @@
     const api = window.CampusPulseApi;
 
     const CATEGORIES = ["Academic Talk", "Workshop", "Competition", "Sports", "Club Activity", "Career", "Volunteering", "Community / Social"];
-    const TABS = ["all", "upcoming", "past", "PENDING", "APPROVED", "REJECTED", "REVOKED", "DELETED"];
+    const TABS = ["all", "upcoming", "past", "PENDING", "APPROVED", "REJECTED"];
     let events = [];
     let currentTab = "all";
 
@@ -47,14 +47,14 @@
         const host = document.getElementById("tabs");
         host.replaceChildren();
         for (const key of TABS) {
-            const count = events.filter((ev) => tabMatches(ev, key)).length;
             const label = key === "all" ? "All Events" : key === "upcoming" ? "Upcoming" : key === "past" ? "Past" : t("status." + key.toLowerCase());
-            const btn = node("button", label + " (" + count + ")",
+            const btn = node("button", label,
                 key === currentTab
-                    ? "rounded-lg bg-navy-brand text-on-navy px-4 py-2 font-label text-label-md"
-                    : "rounded-lg bg-light-surface-card text-light-on-surface-variant border border-light-outline-variant px-4 py-2 font-label text-label-md hover:bg-light-surface-subtle");
+                    ? "rounded-lg bg-navy-brand text-on-navy px-3.5 py-2 font-label text-label-sm"
+                    : "rounded-lg bg-light-surface-card text-light-on-surface-variant border border-light-outline-variant px-3.5 py-2 font-label text-label-sm hover:bg-light-surface-subtle");
             btn.type = "button";
             btn.setAttribute("role", "tab");
+            btn.setAttribute("aria-selected", String(key === currentTab));
             btn.addEventListener("click", () => { currentTab = key; drawTabs(); filterRows(); });
             host.appendChild(btn);
         }
@@ -73,10 +73,10 @@
         if (q && (ev.title + " " + ev.id + " " + ev.club).toLowerCase().indexOf(q) < 0) return false;
         const cat = document.getElementById("filter-cat").value;
         if (cat !== "all" && ev.category !== cat) return false;
-        const type = document.getElementById("filter-type").value;
-        if (type !== "all" && ev.type !== type) return false;
-        const creator = document.getElementById("filter-creator").value;
-        if (creator !== "all" && creatorRole(ev) !== creator) return false;
+        const club = document.getElementById("filter-club").value;
+        if (club !== "all" && ev.club !== club) return false;
+        const status = document.getElementById("filter-status").value;
+        if (status !== "all" && ev.status !== status) return false;
         return true;
     }
 
@@ -87,7 +87,7 @@
         if (!rows.length) {
             const tr = node("tr");
             const td = node("td", t("empty.none"), "py-3 text-light-on-surface-variant");
-            td.colSpan = 8;
+            td.colSpan = 10;
             tr.appendChild(td);
             tbody.appendChild(tr);
             return;
@@ -111,39 +111,32 @@
     }
 
     function drawRow(ev, tbody) {
-        const tr = node("tr");
-        tr.appendChild(node("td", ev.title, "font-label text-label-md text-light-on-surface"));
-        const creator = node("td", (isStudentEvent(ev) ? (ev.submittedBy || ev.submitterId) : ev.club) + " · " + (isStudentEvent(ev) ? "Student" : "Club Admin"), "text-light-on-surface-variant");
-        tr.appendChild(creator);
-        tr.appendChild(node("td", isStudentEvent(ev) ? "—" : ev.club));
-        tr.appendChild(node("td", ev.category));
-        tr.appendChild(node("td", fmtDate(ev.date), "tabular-nums"));
+        const tr = node("tr", null, "admin-data-row");
+        const name = node("td");
+        const details = node("button", ev.title, "admin-event-name font-label text-label-md text-light-on-surface");
+        details.type = "button";
+        details.addEventListener("click", () => openDetails(ev));
+        name.append(details);
+        const creator = isStudentEvent(ev) ? (ev.submittedBy || ev.submitterId) + " (Student)" : ev.club;
+        const types = { FREE: "Free", PAID: "Paid", COMPETITION: "Competition" };
+        tr.append(node("td", ev.id, "text-light-on-surface-variant tabular-nums"), name,
+            node("td", creator), node("td", ev.category), node("td", types[ev.type] || ev.type),
+            node("td", fmtDate(ev.date)), node("td", fmtDate(ev.deadline)),
+            node("td", (ev.registrations || 0) + " / " + ev.capacity, "tabular-nums"));
         const status = node("td");
-        status.appendChild(statusBadge(ev.status));
-        tr.appendChild(status);
-        tr.appendChild(node("td", String(ev.registrations || 0), "tabular-nums"));
+        status.append(statusBadge(ev.status));
         const actions = node("td", null, "text-right");
-        const group = node("div", null, "inline-flex items-center gap-1.5");
-
-        group.appendChild(actionButton(t("action.viewDetails"), "view", () => openDetails(ev)));
-
         if (ev.status === "PENDING" && isStudentEvent(ev)) {
-            group.appendChild(actionButton(t("action.approve"), "approve", (e) => approveEvent(ev, e.currentTarget)));
-            group.appendChild(actionButton(t("action.reject"), "reject", (e) => rejectEvent(ev, e.currentTarget)));
+            const review = node("a", "Review Request", "rounded-lg bg-gold-accent text-on-gold px-2.5 py-1 font-label text-label-sm whitespace-nowrap");
+            review.href = "/admin/event-approvals.html?id=" + encodeURIComponent(ev.id);
+            actions.append(review);
+        } else if (ev.status === "APPROVED") {
+            actions.append(actionButton("Registrations", "regs", () => openRegistrations(ev)));
+        } else {
+            actions.append(actionButton(t("action.viewDetails"), "view", () => openDetails(ev)));
         }
-        if (ev.status === "APPROVED") {
-            group.appendChild(actionButton(t("action.viewRegistrations"), "regs", () => openRegistrations(ev)));
-            group.appendChild(actionButton(t("action.revoke"), "revoke", (e) => revokeEvent(ev, e.currentTarget)));
-        }
-        if (ev.status !== "DELETED" && ev.status !== "REVOKED") {
-            group.appendChild(actionButton(t("action.delete"), "delete", (e) => deleteEvent(ev, e.currentTarget)));
-        } else if (ev.status === "REVOKED") {
-            group.appendChild(actionButton(t("action.delete"), "delete", (e) => deleteEvent(ev, e.currentTarget)));
-        }
-
-        actions.appendChild(group);
-        tr.appendChild(actions);
-        tbody.appendChild(tr);
+        tr.append(status, actions);
+        tbody.append(tr);
     }
 
     function openDetails(ev) {
@@ -169,7 +162,21 @@
         }
         info.append(general, details);
         m.body.appendChild(info);
-        m.body.appendChild(statusBadge(ev.status));
+        const controls = node("div", null, "flex flex-wrap items-center gap-1.5 pt-gutter-sm");
+        if (ev.status === "PENDING" && isStudentEvent(ev)) {
+            controls.append(
+                actionButton(t("action.approve"), "approve", () => { m.dismiss(); approveEvent(ev); }),
+                actionButton(t("action.reject"), "reject", () => { m.dismiss(); rejectEvent(ev); }));
+        }
+        if (ev.status === "APPROVED") {
+            controls.append(
+                actionButton(t("action.viewRegistrations"), "regs", () => { m.dismiss(); openRegistrations(ev); }),
+                actionButton(t("action.revoke"), "revoke", () => { m.dismiss(); revokeEvent(ev); }));
+        }
+        if (ev.status !== "DELETED") {
+            controls.append(actionButton(t("action.delete"), "delete", () => { m.dismiss(); deleteEvent(ev); }));
+        }
+        m.body.append(statusBadge(ev.status), controls);
     }
 
     async function openRegistrations(ev) {
@@ -267,6 +274,21 @@
             toast(friendly(err), "error");
             return;
         }
+        const visible = events.filter((event) => tabMatches(event, "all"));
+        const clubFilter = document.getElementById("filter-club");
+        const selectedClub = clubFilter.value;
+        const clubs = [...new Set(visible.map((event) => event.club).filter(Boolean))].sort();
+        clubFilter.replaceChildren(new Option("All clubs", "all"), ...clubs.map((club) => new Option(club, club)));
+        if (clubs.includes(selectedClub)) clubFilter.value = selectedClub;
+        const counts = {
+            total: visible.length,
+            upcoming: visible.filter((event) => !isPast(event)).length,
+            past: visible.filter(isPast).length,
+            registrations: visible.reduce((sum, event) => sum + Number(event.registrations || 0), 0)
+        };
+        for (const [key, count] of Object.entries(counts)) {
+            document.querySelector('[data-event-summary="' + key + '"]').textContent = count.toLocaleString();
+        }
         drawTabs();
         filterRows();
     }
@@ -276,13 +298,13 @@
         for (const c of CATEGORIES) cat.add(new Option(c, c));
         document.getElementById("event-search").addEventListener("input", filterRows);
         document.getElementById("filter-cat").addEventListener("change", filterRows);
-        document.getElementById("filter-type").addEventListener("change", filterRows);
-        document.getElementById("filter-creator").addEventListener("change", filterRows);
+        document.getElementById("filter-club").addEventListener("change", filterRows);
+        document.getElementById("filter-status").addEventListener("change", filterRows);
         document.getElementById("reset-filters").addEventListener("click", () => {
             document.getElementById("event-search").value = "";
             document.getElementById("filter-cat").value = "all";
-            document.getElementById("filter-type").value = "all";
-            document.getElementById("filter-creator").value = "all";
+            document.getElementById("filter-club").value = "all";
+            document.getElementById("filter-status").value = "all";
             filterRows();
         });
         load();

@@ -173,3 +173,168 @@ html.reduce-motion .spinner { animation: none; }
     .workspace-shell > main { padding-inline: 32px; }
     .workspace-breadcrumb { padding-top: 16px; }
 }
+
+/* Registration chart motion from the dashboard reference. */
+@keyframes cp-vbar-grow { 0% { transform: scaleY(0); }
+  100% { transform: scaleY(1); } }
+@keyframes cp-vbar-shimmer { 0% { transform: translateY(120%); }
+  100% { transform: translateY(-200%); } }
+html.dark .cp-vbar-fill { position: relative;
+  overflow: hidden;
+  transform-origin: bottom center;
+  animation: cp-vbar-grow 850ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  will-change: transform; }
+html.dark .cp-vbar-fill::after { content: "";
+  position: absolute;
+  inset: 0;
+  height: 45%;
+  background: linear-gradient(180deg, transparent 0%, rgba(255, 255, 255, 0.38) 50%, transparent 100%);
+  animation: cp-vbar-shimmer 2.6s ease-in-out infinite;
+  will-change: transform; }
+html.dark .cp-vbar-d1 { animation-delay: 60ms; }
+html.dark .cp-vbar-d1::after { animation-delay: 200ms; }
+html.dark .cp-vbar-d2 { animation-delay: 140ms; }
+html.dark .cp-vbar-d2::after { animation-delay: 450ms; }
+html.dark .cp-vbar-d3 { animation-delay: 220ms; }
+html.dark .cp-vbar-d3::after { animation-delay: 700ms; }
+html.dark .cp-vbar-d4 { animation-delay: 300ms; }
+html.dark .cp-vbar-d4::after { animation-delay: 950ms; }
+html.dark .cp-vbar-d5 { animation-delay: 380ms; }
+html.dark .cp-vbar-d5::after { animation-delay: 1200ms; }
+html.dark .cp-vbar-d6 { animation-delay: 460ms; }
+html.dark .cp-vbar-d6::after { animation-delay: 1450ms; }
+
+@media (prefers-reduced-motion: reduce) {
+    html.dark .cp-vbar-fill, html.dark .cp-vbar-fill::after {
+        animation: none !important;
+        transform: none !important;
+    }
+    html.dark .cp-vbar-fill::after { display: none; }
+}
+html.dark.reduce-motion .cp-vbar-fill::after { display: none; }
+
+.admin-profile-stats > * { min-width: 0; }
+@media (min-width: 1024px) {
+    .admin-profile-stats {
+        border-inline-start: 1px solid var(--light-outline-variant);
+        padding-inline-start: var(--gutter-lg);
+    }
+    .admin-profile-stats > * { min-width: 116px; }
+}
+
+/* Audit log layout and dialog from the System Admin reference. */
+body[data-page="logs"] main { max-width: 1320px; }
+@media (min-width: 640px) {
+    body[data-page="logs"] main { padding-top: calc(var(--gutter-lg) + 14px); }
+}
+body[data-page="logs"] [data-log-metric] { min-height: 34px; }
+body[data-page="logs"] main article,
+body[data-page="logs"] [aria-label="System audit log entries"] {
+    box-shadow: 0 4px 16px rgb(24 49 120 / 4%);
+}
+.log-cat-btn {
+    border: 0;
+    padding: 6px 14px;
+    transition: background-color 150ms ease-out;
+}
+.log-cat-btn[aria-pressed="true"] {
+    background: var(--theme-navy, #183178);
+    color: white;
+}
+.log-cat-btn[aria-pressed="false"] {
+    background: var(--theme-subtle, #eef2f8);
+    color: var(--theme-muted, #52607d);
+}
+.log-cat-btn[aria-pressed="false"]:hover { background: var(--theme-border, #dce2ee); }
+.log-row:hover { background: var(--theme-subtle, #eef2f8); }
+.log-row td { padding-top: 14px; padding-bottom: 14px; }
+.log-row button {
+    border: 0;
+    background: transparent;
+    padding: 0;
+}
+.log-row button:hover { text-decoration: underline; }
+.log-toolbar,
+.log-footer,
+#log-table-body tr + tr {
+    border-color: var(--theme-border, #dce2ee);
+}
+.log-action { text-transform: capitalize; }
+#log-search {
+    background: transparent;
+    padding-left: 36px;
+}
+.log-search-wrap > span {
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+}
+@media (min-width: 1024px) {
+    .log-search-wrap { width: 288px; flex-shrink: 0; }
+}
+#log-detail-modal {
+    margin: auto;
+    width: min(520px, calc(100% - 32px));
+    max-height: calc(100% - 32px);
+    padding: 0;
+    background: transparent;
+    color: var(--theme-text, #13234e);
+    overflow: auto;
+    border: 0;
+    border-radius: 16px;
+}
+#log-detail-modal > div { box-shadow: 0 20px 50px rgb(16 33 84 / 24%); }
+#log-detail-modal::backdrop { background: rgb(16 33 84 / 50%); }
+html.dark [data-log-metric="security"] { color: var(--theme-gold); }
+
+/* Event Approvals reference table and native review dialogs. */
+.admin-data-row td { padding: 14px 12px; }
+.admin-data-row td:first-child { padding-left: 0; }
+.admin-data-row td:last-child { padding-right: 0; }
+#approvals-tbody > tr { border-color: var(--light-outline-variant); }
+.admin-reference-dialog {
+    width: min(448px, calc(100% - 32px));
+    max-height: calc(100% - 32px);
+    margin: auto;
+    padding: 0;
+    border: 0;
+    border-radius: 16px;
+    background: transparent;
+    color: var(--light-on-surface);
+    overflow: auto;
+}
+#review-modal { width: min(672px, calc(100% - 32px)); }
+.admin-reference-dialog::backdrop { background: rgb(16 33 84 / 60%); }
+.admin-reference-dialog > div { box-shadow: 0 16px 40px rgb(16 33 84 / 25%); }
+
+#chart-bars { align-items: end; }
+#chart-bars > div { min-height: 0; }
+[aria-label="Event registrations over time"] :has(> #chart-bars) { height: 232px; }
+[aria-label="Recent platform activity"] ul { margin: 0; padding: 0; list-style: none; }
+@media (min-width: 640px) {
+    body[data-page="dashboard"] main[data-admin-dashboard],
+    body[data-page="approvals"] main,
+    body[data-page="users"] main,
+    body[data-page="clubs"] main { padding-top: calc(var(--gutter-lg) + 14px); }
+}
+
+#edit-profile-modal { width: min(520px, calc(100% - 32px)); }
+#edit-profile-modal::backdrop { background: rgb(16 33 84 / 50%); }
+body[data-page="profile"] [aria-label="Administrator profile and statistics"] .w-16.h-16 {
+    width: 64px;
+    height: 64px;
+}
+@media (min-width: 640px) {
+    body[data-page="profile"] main { padding-top: calc(var(--gutter-lg) + 14px); }
+}
+
+.admin-event-name {
+    border: 0;
+    padding: 0;
+    background: transparent;
+    text-align: left;
+}
+.admin-event-name:hover { text-decoration: underline; }
+@media (min-width: 640px) {
+    body[data-page="all-events"] main { padding-top: calc(var(--gutter-lg) + 14px); }
+}

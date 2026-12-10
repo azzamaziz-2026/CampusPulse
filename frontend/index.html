@@ -1,56 +1,426 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<script src="/js/theme.js"></script>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="CampusPulse — the campus events hub of Universiti Malaya">
-    <title>CampusPulse — Campus Events Hub</title>
-    <link rel="stylesheet" href="/css/global.css">
-    <link rel="stylesheet" href="/css/fonts.css">
-    <link rel="stylesheet" href="/css/layout.css">
-    <link rel="stylesheet" href="/css/components.css">
-    <link rel="stylesheet" href="/css/pages.css">
-    <link rel="stylesheet" href="/css/student.css">
-    <link rel="icon" href="/assets/icons/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="/css/theme.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CampusPulse — Sign In</title>
+  <script src="/js/theme.js"></script>
+  <link rel="stylesheet" href="/css/fonts.css">
+  <link rel="stylesheet" href="/css/auth.css">
+  <link rel="icon" href="/assets/icons/favicon.svg" type="image/svg+xml">
 </head>
-<body>
-    <div id="app" class="app-shell">
-        <!-- App shell: rendered by app.js (login view or main layout) -->
-    </div>
+<body class="bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-body antialiased overflow-hidden">
+  <div id="auth"></div>
+  <noscript>Enable JavaScript to sign in to CampusPulse.</noscript>
+  <template id="signin-view">
+  <div class="h-dvh w-full flex flex-col overflow-hidden">
 
-    <!-- Toast notifications container -->
-    <div id="toasts" class="toasts" aria-live="polite" aria-atomic="false"></div>
+    <!-- Full-Width Clean Surface + Centered Frosted Glass Card -->
+    <main class="relative overflow-hidden flex-1 w-full bg-gradient-to-br from-[#EAF0FB] via-[#F4F6FA] to-[#FDF6DF] dark:from-[#0B1226] dark:via-[#0D1324] dark:to-[#181D2B] px-gutter-lg py-4 sm:px-panel-pad sm:py-6 flex flex-col justify-center items-center">
+      <!-- Visible Navy & Gold Backdrop Shapes for Frosted Glass Translucency -->
+      <div aria-hidden="true" class="pointer-events-none absolute -top-20 -right-16 w-[480px] h-[480px] rounded-full bg-navy-brand/25 dark:bg-navy-brand/45 blur-2xl"></div>
+      <div aria-hidden="true" class="pointer-events-none absolute top-1/4 left-1/3 w-80 h-80 rounded-full bg-navy-brand/15 dark:bg-navy-brand/30 blur-2xl"></div>
+      <div aria-hidden="true" class="pointer-events-none absolute -bottom-20 -left-16 w-[420px] h-[420px] rounded-full bg-gold-accent/35 dark:bg-gold-accent/20 blur-2xl"></div>
 
-    <noscript>
-        <div class="noscript-warning">
-            CampusPulse needs JavaScript enabled to run.
-            Please enable JavaScript and reload this page.
+      <!-- Interactive + Proximity Grid Canvas -->
+      <canvas id="plus-grid-canvas" aria-hidden="true" class="pointer-events-none absolute inset-0 w-full h-full z-0"></canvas>
+
+      <!-- Horizontal Frosted Ribbon with Moving Text (Centered Vertically) -->
+      <div
+        aria-hidden="true"
+        class="pointer-events-none absolute top-1/2 left-0 right-0 -translate-y-1/2 w-full z-0 bg-navy-brand/[0.07] dark:bg-white/[0.06] backdrop-blur-sm border-y border-navy-brand/15 dark:border-white/10 py-2.5 overflow-hidden"
+      >
+        <div class="animate-campus-marquee flex items-center whitespace-nowrap">
+          <div class="flex items-center gap-8 pr-8 font-label text-label-md tracking-wide text-navy-brand/80 dark:text-on-navy/80">
+            <span>All Your Campus Events in One Place</span>
+            <span class="text-gold-hover dark:text-gold-accent">&bull;</span>
+            <span>All Your Campus Events in One Place</span>
+            <span class="text-gold-hover dark:text-gold-accent">&bull;</span>
+            <span>All Your Campus Events in One Place</span>
+            <span class="text-gold-hover dark:text-gold-accent">&bull;</span>
+            <span>All Your Campus Events in One Place</span>
+            <span class="text-gold-hover dark:text-gold-accent">&bull;</span>
+          </div>
+          <div class="flex items-center gap-8 pr-8 font-label text-label-md tracking-wide text-navy-brand/80 dark:text-on-navy/80">
+            <span>All Your Campus Events in One Place</span>
+            <span class="text-gold-hover dark:text-gold-accent">&bull;</span>
+            <span>All Your Campus Events in One Place</span>
+            <span class="text-gold-hover dark:text-gold-accent">&bull;</span>
+            <span>All Your Campus Events in One Place</span>
+            <span class="text-gold-hover dark:text-gold-accent">&bull;</span>
+            <span>All Your Campus Events in One Place</span>
+            <span class="text-gold-hover dark:text-gold-accent">&bull;</span>
+          </div>
         </div>
-    </noscript>
+      </div>
 
-    <script src="/js/api.js"></script>
-    <script src="/js/router.js"></script>
-    <script src="/js/ui.js"></script>
-    <script src="/js/pages/login.js"></script>
-    <script src="/js/pages/events.js"></script>
-    <script src="/js/pages/event-details.js"></script>
-    <script src="/js/pages/calendar.js"></script>
-    <script src="/js/pages/ask.js"></script>
-    <script src="/js/pages/dashboard.js"></script>
-    <script src="/js/pages/submit-request.js"></script>
-    <script src="/js/pages/profile.js"></script>
-    <script src="/js/pages/club-dashboard.js"></script>
-    <script src="/js/pages/event-form.js"></script>
-    <script src="/js/pages/my-events.js"></script>
-    <script src="/js/pages/registrations.js"></script>
-    <script src="/js/pages/admin-dashboard.js"></script>
-    <script src="/js/pages/pending-events.js"></script>
-    <script src="/js/pages/all-events.js"></script>
-    <script src="/js/pages/user-management.js"></script>
-    <script src="/js/pages/club-management.js"></script>
-    <script src="/js/pages/admin-stats.js"></script>
-    <script src="/js/app.js"></script>
+      <!-- Top-Left Brand Wordmark & Top-Right Utility Bar -->
+      <div class="w-full flex items-center justify-between pb-gutter-lg lg:p-0 lg:pointer-events-none">
+        <a href="#top" class="relative z-20 lg:pointer-events-auto lg:absolute lg:top-6 lg:left-8 inline-flex items-center gap-2.5 rounded-full bg-white/90 dark:bg-dark-surface-card/90 border border-light-outline-variant dark:border-dark-outline-variant px-3.5 py-1.5 shadow-sm font-headline text-headline-md tracking-tight focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy-brand">
+          <span class="material-symbols-outlined text-[24px] text-navy-brand dark:text-gold-accent" aria-hidden="true">school</span>
+          <span>
+            <span data-design-text-token="headline-md" class="text-navy-brand dark:text-on-navy">Campus</span><span data-design-text-token="headline-md" class="text-gold-accent">Pulse</span>
+          </span>
+        </a>
+
+        <!-- Top-Right Utility Bar -->
+        <div class="relative z-20 lg:pointer-events-auto lg:absolute lg:top-6 lg:right-8 flex items-center gap-gutter-sm">
+          <!-- Theme Toggle -->
+          <button
+            data-component-id="button-icon"
+            data-component-type="button"
+            data-component-variant="icon"
+            type="button"
+            id="theme-toggle"
+            aria-label="Toggle dark mode"
+            class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-white/60 dark:bg-dark-surface-card/60 backdrop-blur-md text-light-on-surface dark:text-dark-on-surface border border-white/70 dark:border-white/15 transition-colors duration-state-change ease-state-change hover:bg-white/80 dark:hover:bg-dark-surface-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy-brand"
+          >
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">bedtime</span>
+          </button>
+
+          <!-- Language Switcher -->
+          <div role="group" aria-label="Language selection" class="flex items-center gap-1">
+            <button
+              type="button"
+              id="lang-en"
+              aria-pressed="true"
+              class="rounded-md bg-navy-brand dark:bg-gold-accent text-on-navy dark:text-on-gold px-2.5 py-1.5 font-label text-label-md transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy-brand"
+            >
+              <span data-design-text-token="label-md">EN</span>
+            </button>
+            <button
+              type="button"
+              id="lang-bm"
+              aria-pressed="false"
+              class="rounded-md bg-white/85 dark:bg-dark-surface-card/85 text-light-on-surface dark:text-dark-on-surface border border-light-outline-variant dark:border-dark-outline-variant px-2.5 py-1.5 font-label text-label-md transition-colors duration-state-change ease-state-change hover:bg-white dark:hover:bg-dark-surface-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy-brand"
+            >
+              <span data-design-text-token="label-md">BM</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Centered Frosted Glass Sign In Card (backdrop isolated from text) -->
+      <article
+        data-component-id="card-elevated"
+        data-component-type="card"
+        data-component-variant="elevated"
+        class="relative z-10 w-full max-w-[360px] sm:max-w-[380px] mx-auto my-auto rounded-xl border border-white/80 dark:border-white/15 p-4 sm:p-5 shadow-[0_16px_40px_rgba(24,49,120,0.12),inset_0_1px_0_rgba(255,255,255,0.85)] dark:shadow-[0_16px_40px_rgba(0,0,0,0.40),inset_0_1px_0_rgba(255,255,255,0.10)] flex flex-col gap-2.5"
+      >
+        <div aria-hidden="true" class="pointer-events-none absolute inset-0 -z-10 rounded-xl bg-white/60 dark:bg-dark-surface-card/65 backdrop-blur-md"></div>
+        <div class="flex flex-col gap-2.5">
+          <h2 data-design-text-token="headline-md" id="card-heading" class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface">
+            Sign In
+          </h2>
+
+          <!-- Segmented Tabs (Sign In active by default) -->
+          <div
+            data-component-id="tabs-horizontal"
+            data-component-type="tabs"
+            data-component-variant="horizontal"
+            class="flex flex-col gap-2.5 w-full"
+          >
+            <div role="tablist" aria-label="Account mode" class="grid grid-cols-2 gap-1 rounded-lg bg-light-surface-subtle/75 dark:bg-dark-surface-subtle/75 backdrop-blur-sm p-1">
+              <button
+                role="tab"
+                id="tab-create"
+                aria-selected="false"
+                aria-controls="panel-create"
+                tabindex="-1"
+                class="rounded-md bg-transparent text-light-on-surface-variant dark:text-dark-on-surface-variant px-2.5 py-1.5 font-label text-label-sm transition-colors duration-state-change ease-state-change hover:text-light-on-surface dark:hover:text-dark-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy-brand"
+              >
+                <span data-design-text-token="label-sm" id="tab-create-label">Create Account</span>
+              </button>
+              <button
+                role="tab"
+                id="tab-signin"
+                aria-selected="true"
+                aria-controls="panel-signin"
+                tabindex="0"
+                class="rounded-md bg-white/90 dark:bg-dark-surface-card/90 text-light-on-surface dark:text-dark-on-surface px-2.5 py-1.5 font-label text-label-sm shadow-sm transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy-brand"
+              >
+                <span data-design-text-token="label-sm" id="tab-signin-label">Sign In</span>
+              </button>
+            </div>
+
+            <!-- Panel 2: Sign In (active by default) -->
+            <div
+              role="tabpanel"
+              id="panel-signin"
+              aria-labelledby="tab-signin"
+              tabindex="0"
+              class="flex flex-col gap-2"
+            >
+              <form class="flex flex-col gap-2" method="post">
+                <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-1 w-full">
+                  <span data-design-text-token="label-sm" id="label-email" class="font-label text-label-sm text-light-on-surface dark:text-dark-on-surface">UM Email</span>
+                  <input
+                    type="text"
+                    name="signin-email" required autocomplete="username"
+                    placeholder="aiman@siswa.um.edu.my"
+                    class="w-full rounded-lg border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-card dark:bg-dark-surface-subtle px-3 py-1.5 font-body text-body-sm text-light-on-surface dark:text-dark-on-surface placeholder:text-light-outline dark:placeholder:text-dark-outline focus:border-navy-brand dark:focus:border-gold-accent focus:ring-2 focus:ring-gold-accent/30 focus:outline-none transition-colors duration-state-change ease-state-change"
+                  >
+                </label>
+
+                <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-1 w-full">
+                  <span data-design-text-token="label-sm" id="label-password" class="font-label text-label-sm text-light-on-surface dark:text-dark-on-surface">Password</span>
+                  <input
+                    type="password"
+                    name="signin-password" required
+                    autocomplete="current-password"
+                    placeholder="Enter your password"
+                    class="w-full rounded-lg border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-card dark:bg-dark-surface-subtle px-3 py-1.5 font-body text-body-sm text-light-on-surface dark:text-dark-on-surface placeholder:text-light-outline dark:placeholder:text-dark-outline focus:border-navy-brand dark:focus:border-gold-accent focus:ring-2 focus:ring-gold-accent/30 focus:outline-none transition-colors duration-state-change ease-state-change"
+                  >
+                </label>
+
+                <!-- Primary Gold CTA -->
+                <button
+                  data-component-id="button-primary"
+                  data-component-type="button"
+                  data-component-variant="primary"
+                  type="submit"
+                  class="w-full inline-flex items-center justify-center gap-2 rounded-lg bg-gold-accent text-on-gold px-4 py-2 font-label text-label-md transition-colors duration-state-change ease-state-change hover:bg-gold-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy-brand mt-0.5"
+                >
+                  <span data-design-text-token="label-md" id="btn-signin">Sign In</span>
+                  <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_forward</span>
+                </button>
+              </form>
+            </div>
+          </div>
+        </div>
+
+        <!-- Privacy Footer Note -->
+        <p data-design-text-token="label-sm" id="privacy-note" class="font-body text-[11px] leading-4 text-light-on-surface-variant dark:text-dark-on-surface-variant text-pretty">
+          Sign in with your Universiti Malaya email to RSVP for events or manage verified club listings.
+        </p>
+      </article>
+
+      <div aria-hidden="true" class="h-4"></div>
+    </main>
+  </div>  </template>
+  <template id="create-view">
+  <div class="h-dvh w-full flex flex-col overflow-hidden">
+
+    <!-- Full-Width Clean Surface + Centered Frosted Glass Card -->
+    <main class="relative overflow-hidden flex-1 w-full bg-gradient-to-br from-[#EAF0FB] via-[#F4F6FA] to-[#FDF6DF] dark:from-[#0B1226] dark:via-[#0D1324] dark:to-[#181D2B] px-gutter-lg py-4 sm:px-panel-pad sm:py-6 flex flex-col justify-center items-center">
+      <!-- Visible Navy & Gold Backdrop Shapes for Frosted Glass Translucency -->
+      <div aria-hidden="true" class="pointer-events-none absolute -top-20 -right-16 w-[480px] h-[480px] rounded-full bg-navy-brand/25 dark:bg-navy-brand/45 blur-2xl"></div>
+      <div aria-hidden="true" class="pointer-events-none absolute top-1/4 left-1/3 w-80 h-80 rounded-full bg-navy-brand/15 dark:bg-navy-brand/30 blur-2xl"></div>
+      <div aria-hidden="true" class="pointer-events-none absolute -bottom-20 -left-16 w-[420px] h-[420px] rounded-full bg-gold-accent/35 dark:bg-gold-accent/20 blur-2xl"></div>
+
+      <!-- Interactive + Proximity Grid Canvas -->
+      <canvas id="plus-grid-canvas" aria-hidden="true" class="pointer-events-none absolute inset-0 w-full h-full z-0"></canvas>
+
+      <!-- Horizontal Frosted Ribbon with Moving Text (Centered Vertically) -->
+      <div
+        aria-hidden="true"
+        class="pointer-events-none absolute top-1/2 left-0 right-0 -translate-y-1/2 w-full z-0 bg-navy-brand/[0.07] dark:bg-white/[0.06] backdrop-blur-sm border-y border-navy-brand/15 dark:border-white/10 py-2.5 overflow-hidden"
+      >
+        <div class="animate-campus-marquee flex items-center whitespace-nowrap">
+          <div class="flex items-center gap-8 pr-8 font-label text-label-md tracking-wide text-navy-brand/80 dark:text-on-navy/80">
+            <span>All Your Campus Events in One Place</span>
+            <span class="text-gold-hover dark:text-gold-accent">&bull;</span>
+            <span>All Your Campus Events in One Place</span>
+            <span class="text-gold-hover dark:text-gold-accent">&bull;</span>
+            <span>All Your Campus Events in One Place</span>
+            <span class="text-gold-hover dark:text-gold-accent">&bull;</span>
+            <span>All Your Campus Events in One Place</span>
+            <span class="text-gold-hover dark:text-gold-accent">&bull;</span>
+          </div>
+          <div class="flex items-center gap-8 pr-8 font-label text-label-md tracking-wide text-navy-brand/80 dark:text-on-navy/80">
+            <span>All Your Campus Events in One Place</span>
+            <span class="text-gold-hover dark:text-gold-accent">&bull;</span>
+            <span>All Your Campus Events in One Place</span>
+            <span class="text-gold-hover dark:text-gold-accent">&bull;</span>
+            <span>All Your Campus Events in One Place</span>
+            <span class="text-gold-hover dark:text-gold-accent">&bull;</span>
+            <span>All Your Campus Events in One Place</span>
+            <span class="text-gold-hover dark:text-gold-accent">&bull;</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Top-Left Brand Wordmark & Top-Right Utility Bar -->
+      <div class="w-full flex items-center justify-between pb-gutter-lg lg:p-0 lg:pointer-events-none">
+        <a href="#top" class="relative z-20 lg:pointer-events-auto lg:absolute lg:top-6 lg:left-8 inline-flex items-center gap-2.5 rounded-full bg-white/90 dark:bg-dark-surface-card/90 border border-light-outline-variant dark:border-dark-outline-variant px-3.5 py-1.5 shadow-sm font-headline text-headline-md tracking-tight focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy-brand">
+          <span class="material-symbols-outlined text-[24px] text-navy-brand dark:text-gold-accent" aria-hidden="true">school</span>
+          <span>
+            <span data-design-text-token="headline-md" class="text-navy-brand dark:text-on-navy">Campus</span><span data-design-text-token="headline-md" class="text-gold-accent">Pulse</span>
+          </span>
+        </a>
+
+        <!-- Top-Right Utility Bar -->
+        <div class="relative z-20 lg:pointer-events-auto lg:absolute lg:top-6 lg:right-8 flex items-center gap-gutter-sm">
+          <!-- Theme Toggle -->
+          <button
+            data-component-id="button-icon"
+            data-component-type="button"
+            data-component-variant="icon"
+            type="button"
+            id="theme-toggle"
+            aria-label="Toggle dark mode"
+            class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-white/60 dark:bg-dark-surface-card/60 backdrop-blur-md text-light-on-surface dark:text-dark-on-surface border border-white/70 dark:border-white/15 transition-colors duration-state-change ease-state-change hover:bg-white/80 dark:hover:bg-dark-surface-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy-brand"
+          >
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">bedtime</span>
+          </button>
+
+          <!-- Language Switcher -->
+          <div role="group" aria-label="Language selection" class="flex items-center gap-1">
+            <button
+              type="button"
+              id="lang-en"
+              aria-pressed="true"
+              class="rounded-md bg-navy-brand dark:bg-gold-accent text-on-navy dark:text-on-gold px-2.5 py-1.5 font-label text-label-md transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy-brand"
+            >
+              <span data-design-text-token="label-md">EN</span>
+            </button>
+            <button
+              type="button"
+              id="lang-bm"
+              aria-pressed="false"
+              class="rounded-md bg-white/85 dark:bg-dark-surface-card/85 text-light-on-surface dark:text-dark-on-surface border border-light-outline-variant dark:border-dark-outline-variant px-2.5 py-1.5 font-label text-label-md transition-colors duration-state-change ease-state-change hover:bg-white dark:hover:bg-dark-surface-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy-brand"
+            >
+              <span data-design-text-token="label-md">BM</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Centered Frosted Glass Auth Card (backdrop isolated from text) -->
+      <article
+        data-component-id="card-elevated"
+        data-component-type="card"
+        data-component-variant="elevated"
+        class="relative z-10 w-full max-w-[360px] sm:max-w-[380px] mx-auto my-auto rounded-xl border border-white/60 dark:border-white/15 p-4 sm:p-5 shadow-[0_16px_40px_rgba(24,49,120,0.10),inset_0_1px_0_rgba(255,255,255,0.75)] dark:shadow-[0_16px_40px_rgba(0,0,0,0.40),inset_0_1px_0_rgba(255,255,255,0.10)] flex flex-col gap-2.5"
+      >
+        <div aria-hidden="true" class="pointer-events-none absolute inset-0 -z-10 rounded-xl bg-white/35 dark:bg-dark-surface-card/40 backdrop-blur-md"></div>
+        <div class="flex flex-col gap-2.5">
+          <h2 data-design-text-token="headline-md" id="card-heading" class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface">
+            Create Account
+          </h2>
+
+          <!-- Segmented Tabs -->
+          <div
+            data-component-id="tabs-horizontal"
+            data-component-type="tabs"
+            data-component-variant="horizontal"
+            class="flex flex-col gap-2.5 w-full"
+          >
+            <div role="tablist" aria-label="Account mode" class="grid grid-cols-2 gap-1 rounded-lg bg-white/35 dark:bg-dark-surface-subtle/45 backdrop-blur-sm p-1 border border-white/40 dark:border-white/10">
+              <button
+                role="tab"
+                id="tab-create"
+                aria-selected="true"
+                aria-controls="panel-create"
+                tabindex="0"
+                class="rounded-md bg-white/75 dark:bg-dark-surface-card/75 text-light-on-surface dark:text-dark-on-surface px-2.5 py-1.5 font-label text-label-sm shadow-sm transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy-brand"
+              >
+                <span data-design-text-token="label-sm" id="tab-create-label">Create Account</span>
+              </button>
+              <button
+                role="tab"
+                id="tab-signin"
+                aria-selected="false"
+                aria-controls="panel-signin"
+                tabindex="-1"
+                class="rounded-md bg-transparent text-light-on-surface-variant dark:text-dark-on-surface-variant px-2.5 py-1.5 font-label text-label-sm transition-colors duration-state-change ease-state-change hover:text-light-on-surface dark:hover:text-dark-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy-brand"
+              >
+                <span data-design-text-token="label-sm" id="tab-signin-label">Sign In</span>
+              </button>
+            </div>
+
+            <!-- Panel 1: Create Account -->
+            <div
+              role="tabpanel"
+              id="panel-create"
+              aria-labelledby="tab-create"
+              tabindex="0"
+              class="flex flex-col gap-2"
+            >
+              <form class="flex flex-col gap-2" method="post">
+                <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-1 w-full">
+                  <span data-design-text-token="label-sm" id="label-fullname" class="font-label text-label-sm text-light-on-surface dark:text-dark-on-surface">Full Name</span>
+                  <input
+                    type="text"
+                    name="fullname" required
+                    placeholder="e.g. Aiman Hakim"
+                    class="w-full rounded-lg border border-white/60 dark:border-dark-outline-variant bg-white/60 dark:bg-dark-surface-subtle/60 px-3 py-1.5 font-body text-body-sm text-light-on-surface dark:text-dark-on-surface placeholder:text-light-outline dark:placeholder:text-dark-outline focus:border-navy-brand dark:focus:border-gold-accent focus:ring-2 focus:ring-gold-accent/30 focus:outline-none transition-colors duration-state-change ease-state-change"
+                  >
+                </label>
+
+                <div class="flex flex-col gap-1 w-full">
+                  <span data-design-text-token="label-sm" id="label-role" class="font-label text-label-sm text-light-on-surface dark:text-dark-on-surface">Account Type</span>
+                  <div role="radiogroup" aria-label="Account type" class="grid grid-cols-2 gap-1 rounded-lg bg-white/35 dark:bg-dark-surface-subtle/45 border border-white/40 dark:border-white/10 p-1">
+                    <button
+                      type="button"
+                      id="role-student"
+                      role="radio"
+                      aria-checked="true"
+                      class="rounded-md bg-white/75 dark:bg-dark-surface-card/75 text-light-on-surface dark:text-dark-on-surface px-1.5 py-1 font-label text-label-sm shadow-sm transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy-brand"
+                    >
+                      <span data-design-text-token="label-sm" id="role-student-label">Student</span>
+                    </button>
+                    <button
+                      type="button"
+                      id="role-club"
+                      role="radio"
+                      aria-checked="false"
+                      class="rounded-md bg-transparent text-light-on-surface-variant dark:text-dark-on-surface-variant px-1.5 py-1 font-label text-label-sm transition-colors duration-state-change ease-state-change hover:text-light-on-surface dark:hover:text-dark-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy-brand"
+                    >
+                      <span data-design-text-token="label-sm" id="role-club-label">Club Admin</span>
+                    </button>
+                  </div>
+                </div>
+
+                <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-1 w-full">
+                  <span data-design-text-token="label-sm" id="label-email" class="font-label text-label-sm text-light-on-surface dark:text-dark-on-surface">UM Email</span>
+                  <input
+                    type="email"
+                    name="email" required
+                    inputmode="email"
+                    placeholder="aiman@siswa.um.edu.my"
+                    class="w-full rounded-lg border border-white/60 dark:border-dark-outline-variant bg-white/60 dark:bg-dark-surface-subtle/60 px-3 py-1.5 font-body text-body-sm text-light-on-surface dark:text-dark-on-surface placeholder:text-light-outline dark:placeholder:text-dark-outline focus:border-navy-brand dark:focus:border-gold-accent focus:ring-2 focus:ring-gold-accent/30 focus:outline-none transition-colors duration-state-change ease-state-change"
+                  >
+                </label>
+
+                <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-1 w-full">
+                  <span data-design-text-token="label-sm" id="label-password" class="font-label text-label-sm text-light-on-surface dark:text-dark-on-surface">Password</span>
+                  <input
+                    type="password"
+                    name="password" required
+                    autocomplete="new-password"
+                    placeholder="At least 6 characters"
+                    class="w-full rounded-lg border border-white/60 dark:border-dark-outline-variant bg-white/60 dark:bg-dark-surface-subtle/60 px-3 py-1.5 font-body text-body-sm text-light-on-surface dark:text-dark-on-surface placeholder:text-light-outline dark:placeholder:text-dark-outline focus:border-navy-brand dark:focus:border-gold-accent focus:ring-2 focus:ring-gold-accent/30 focus:outline-none transition-colors duration-state-change ease-state-change"
+                  >
+                  <span data-design-text-token="label-sm" id="password-helper" class="font-body text-[11px] leading-4 text-light-on-surface-variant dark:text-dark-on-surface-variant">Create a new CampusPulse password — do not enter your UM email password.</span>
+                </label>
+
+                <!-- Primary Gold CTA -->
+                <button
+                  data-component-id="button-primary"
+                  data-component-type="button"
+                  data-component-variant="primary"
+                  type="submit"
+                  class="w-full inline-flex items-center justify-center gap-2 rounded-lg bg-gold-accent text-on-gold px-4 py-2 font-label text-label-md transition-colors duration-state-change ease-state-change hover:bg-gold-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy-brand mt-0.5"
+                >
+                  <span data-design-text-token="label-md" id="btn-continue">Continue</span>
+                  <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_forward</span>
+                </button>
+              </form>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- Privacy Footer Note -->
+        <p data-design-text-token="label-sm" id="privacy-note" class="font-body text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant text-pretty">
+          Sign in with your Universiti Malaya email to RSVP for events or manage verified club listings.
+        </p>
+      </article>
+    </main>
+  </div>  </template>
+  <script src="/js/api.js"></script>
+  <script src="/js/auth-grid.js"></script>
+  <script src="/js/pages/login.js"></script>
 </body>
 </html>

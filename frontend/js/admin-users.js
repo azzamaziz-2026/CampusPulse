@@ -12,6 +12,20 @@
     const api = window.CampusPulseApi;
 
     let users = [];
+    let roleFilter = "all";
+    const roleTabs = [...document.querySelectorAll("[data-user-role]")];
+    const facultyFilter = document.getElementById("filter-faculty");
+
+    function setRoleFilter(role) {
+        roleFilter = role;
+        for (const tab of roleTabs) {
+            const active = tab.dataset.userRole === role;
+            tab.setAttribute("aria-pressed", String(active));
+            for (const name of ["bg-navy-brand", "text-on-navy"]) tab.classList.toggle(name, active);
+            for (const name of ["bg-light-surface-card", "border", "border-light-outline-variant",
+                "text-light-on-surface-variant", "hover:bg-light-surface-subtle"]) tab.classList.toggle(name, !active);
+        }
+    }
 
     function roleBadge(role) {
         const map = {
@@ -31,8 +45,8 @@
     function matchesFilters(u) {
         const q = (document.getElementById("user-search").value || "").toLowerCase();
         if (q && (u.name + " " + u.id + " " + (u.email || "")).toLowerCase().indexOf(q) < 0) return false;
-        const role = document.getElementById("filter-role").value;
-        if (role !== "all" && u.role !== role) return false;
+        if (roleFilter !== "all" && u.role !== roleFilter) return false;
+        if (facultyFilter.value !== "all" && u.faculty !== facultyFilter.value) return false;
         const status = document.getElementById("filter-status").value;
         if (status === "active" && u.suspended) return false;
         if (status === "suspended" && !u.suspended) return false;
@@ -46,7 +60,7 @@
         if (!rows.length) {
             const tr = node("tr");
             const td = node("td", t("empty.none"), "py-3 text-light-on-surface-variant");
-            td.colSpan = 7;
+            td.colSpan = 6;
             tr.appendChild(td);
             tbody.appendChild(tr);
             return;
@@ -68,21 +82,20 @@
     }
 
     function drawRow(u, tbody) {
-        const tr = node("tr");
+        const tr = node("tr", null, "admin-data-row");
         tr.appendChild(node("td", u.id, "text-light-on-surface-variant tabular-nums"));
         tr.appendChild(node("td", u.name, "font-label text-label-md text-light-on-surface"));
         const roleCell = node("td");
         roleCell.appendChild(roleBadge(u.role));
         tr.appendChild(roleCell);
-        tr.appendChild(node("td", u.email || "—", "text-light-on-surface-variant"));
-        tr.appendChild(node("td", u.club || "", "text-light-on-surface-variant"));
+        tr.appendChild(node("td", u.club || u.faculty || "—", "text-light-on-surface-variant"));
         const statusCell = node("td");
         statusCell.appendChild(statusBadge(u));
         tr.appendChild(statusCell);
 
         const actions = node("td", null, "text-right");
         const group = node("div", null, "inline-flex items-center gap-1.5");
-        group.appendChild(actionButton(t("action.viewDetails"), "view", () => openProfile(u)));
+        group.appendChild(actionButton(t("action.profile") === "action.profile" ? "Profile" : t("action.profile"), "view", () => openProfile(u)));
         group.appendChild(actionButton("Reset Password", "reset", () => resetPassword(u)));
         if (u.suspended) {
             group.appendChild(actionButton("Reactivate", "reactivate", (e) => reactivate(u, e.currentTarget)));
@@ -104,6 +117,7 @@
             node("p", "Status: " + (u.suspended ? t("status.suspended") + " — " + u.suspensionReason : t("status.active"))));
         if (u.suspendedOn) info.appendChild(node("p", "Suspended on: " + u.suspendedOn));
         if (u.club) info.appendChild(node("p", "Club: " + u.club));
+        if (u.faculty) info.appendChild(node("p", "Faculty: " + u.faculty));
         if (u.mustChangePassword) info.appendChild(node("p", "Awaiting mandatory password change.", "text-hibiscus-red"));
         m.body.appendChild(info);
         const badges = node("div", null, "flex gap-gutter-sm");
@@ -252,16 +266,34 @@
             toast(friendly(err), "error");
             return;
         }
+        const counts = { all: users.length, STUDENT: 0, CLUB_ADMIN: 0, SYSTEM_ADMIN: 0 };
+        for (const user of users) counts[user.role]++;
+        const number = new Intl.NumberFormat(document.documentElement.lang || "en");
+        for (const metric of document.querySelectorAll("[data-user-count]")) {
+            metric.textContent = number.format(counts[metric.dataset.userCount]);
+        }
+        const current = facultyFilter.value;
+        const faculties = [...new Set(users.map((user) => user.faculty).filter(Boolean))].sort();
+        facultyFilter.replaceChildren(new Option("All faculties", "all"),
+            ...faculties.map((faculty) => new Option(faculty, faculty)));
+        facultyFilter.value = faculties.includes(current) ? current : "all";
         filterRows();
     }
 
     onPageReady(() => {
         document.getElementById("user-search").addEventListener("input", filterRows);
-        document.getElementById("filter-role").addEventListener("change", filterRows);
+        for (const tab of roleTabs) {
+            tab.addEventListener("click", () => {
+                setRoleFilter(tab.dataset.userRole);
+                filterRows();
+            });
+        }
+        facultyFilter.addEventListener("change", filterRows);
         document.getElementById("filter-status").addEventListener("change", filterRows);
         document.getElementById("reset-filters").addEventListener("click", () => {
             document.getElementById("user-search").value = "";
-            document.getElementById("filter-role").value = "all";
+            setRoleFilter("all");
+            facultyFilter.value = "all";
             document.getElementById("filter-status").value = "all";
             filterRows();
         });

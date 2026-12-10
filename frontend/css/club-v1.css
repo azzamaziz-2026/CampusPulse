@@ -7,5 +7,155 @@ button:disabled { opacity: .65; cursor: not-allowed; }
 [role="dialog"] > div { max-height: calc(100dvh - 2rem); overflow-y: auto; }
 .club-feedback { position: fixed; right: 1rem; bottom: 1rem; z-index: 70; max-width: 30rem; background: #e8f6ef; color: #147a4b; }
 .club-feedback-error { background: #fdecef; color: #b8141c; }
-.club-trend { display: flex; gap: 4px; align-items: flex-end; height: 100px; }
-.club-trend > span { background: #183178; flex: 1; border-radius: 3px 3px 0 0; }
+
+/* Analytics chart and category-bar motion from the supplied reference. */
+.club-analytics-chart { display: block; width: 100%; height: auto; }
+.club-analytics-chart text { font: 11px Inter, sans-serif; fill: var(--light-on-surface-variant, #52607d); }
+.club-analytics-chart .chart-grid-line { stroke: var(--light-outline-variant, #dce2ee); }
+.club-analytics-chart .chart-axis { stroke: var(--light-on-surface-variant, #52607d); stroke-width: 2.5; }
+.club-analytics-chart .chart-point { fill: var(--light-surface-card, #fff); }
+@keyframes draw-graph-line { to { stroke-dashoffset: 0; } }
+@keyframes pop-graph-point {
+    0% { opacity: 0; transform: scale(0.5); }
+    100% { opacity: 1; transform: scale(1); }
+}
+@keyframes grow-bar-x { 0% { transform: scaleX(0); } 100% { transform: scaleX(1); } }
+.animate-graph-line {
+    stroke-dasharray: 100;
+    stroke-dashoffset: 100;
+    animation: draw-graph-line 2.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+.animate-graph-point {
+    opacity: 0;
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: pop-graph-point .35s ease-out forwards;
+}
+[data-chart-series] {
+    position: relative;
+    overflow: hidden;
+    transform-origin: left center;
+    animation: grow-bar-x 2s cubic-bezier(0.22, 1, 0.36, 1) var(--bar-start) both;
+}
+[data-chart-series]::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    width: 45%;
+    background: linear-gradient(90deg, transparent, rgb(255 255 255 / 52%), transparent);
+    animation: cp-bar-shimmer 2.4s ease-in-out infinite;
+}
+html.dark [data-chart-series="1"] { background-color: var(--gold-accent, #f2c51b); }
+html.dark [data-chart-series="2"] { background-color: #223e8f; }
+html.dark [data-chart-series="3"] { background-color: #147a4b; }
+@media (prefers-reduced-motion: reduce) {
+    .animate-graph-line { animation: none; stroke-dashoffset: 0; }
+    .animate-graph-point { animation: none; opacity: 1; }
+    [data-chart-series] { animation: none; }
+    [data-chart-series]::after { display: none; }
+}
+
+html.dark .workspace-club-page-heading {
+    text-align: start;
+    align-items: flex-start;
+    padding-inline: 32px;
+}
+html.dark .workspace-club-page-heading > * { width: 100%; }
+html.dark .workspace-shell > main { max-width: 1320px; }
+html.dark body[data-page="create-event"] .workspace-shell > :is(main, .workspace-club-page-heading) { max-width: 780px; }
+@media (max-width: 640px) {
+    html.dark .workspace-club-page-heading { padding-inline: 16px; }
+}
+
+.club-calendar-agenda { position: relative; }
+.club-calendar-agenda > :first-child { padding-inline-end: 48px; }
+.club-calendar-highlight {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    width: 40px;
+    height: 40px;
+    border: 1px solid var(--light-outline-variant, #dce2ee);
+    border-radius: 12px;
+    background-color: var(--light-surface-subtle, #eef2f8);
+}
+
+.club-my-events-main { max-width: 1320px; }
+
+body[data-page="my-events"] .workspace-club-page-heading {
+    box-sizing: border-box;
+    width: 100%;
+    padding: 8px 16px 0;
+    text-align: start;
+}
+.club-my-events-main h1 { margin: 0; text-align: start; }
+
+@media (min-width: 640px) {
+    body[data-page="my-events"] .workspace-club-page-heading { padding-inline: 32px; }
+}
+
+/* Club dashboard event disclosure from the supplied reference. */
+[data-upcoming-row] > div + div {
+    max-height: 0;
+    opacity: 0;
+    overflow: hidden;
+    transition: max-height 200ms ease, opacity 200ms ease, margin 200ms ease, padding 200ms ease;
+}
+[data-upcoming-row]:is(:hover, :focus-within) > div + div {
+    max-height: 14rem;
+    opacity: 1;
+    padding-top: 12px;
+    margin-top: 10px;
+    border-top: 1px solid var(--light-outline-variant);
+}
+[data-upcoming-row] > div:first-child > .material-symbols-outlined {
+    transition: transform 200ms ease;
+}
+[data-upcoming-row]:is(:hover, :focus-within) > div:first-child > .material-symbols-outlined {
+    transform: rotate(180deg);
+}
+@media (prefers-reduced-motion: reduce) {
+    [data-upcoming-row] > div + div,
+    [data-upcoming-row] > div:first-child > .material-symbols-outlined { transition: none; }
+}
+
+#club-dashboard { max-width: 1320px; }
+.club-dashboard-breadcrumb { max-width: 1352px; padding-top: 16px; }
+html:not(.dark) .workspace-gradient #club-dashboard [aria-label="Recent Activity"] > div > div {
+    background: rgb(255 255 255 / 72%);
+    border-color: rgb(255 255 255 / 65%);
+}
+
+#club-notifications { max-width: 1320px; }
+#notif-list [data-unread="false"] { border-color: var(--light-outline-variant); }
+#notif-list [data-unread="true"][data-category="revoked"] { border-color: rgb(184 20 28 / 35%); }
+#notif-list [data-mark-read]:disabled { opacity: .65; cursor: default; }
+
+#club-profile { max-width: 1320px; }
+
+#club-settings { max-width: 1320px; }
+
+#club-analytics { max-width: 1320px; }
+
+#club-eva { max-width: 1320px; }
+
+#club-calendar-page { max-width: 1320px; }
+#club-calendar-page [aria-label="Monthly calendar"] button {
+    min-height: 64px;
+    align-content: start;
+    border: 1px solid transparent;
+    background-color: transparent;
+}
+#club-calendar-page [aria-label="Monthly calendar"] button[aria-pressed="true"] {
+    border-color: var(--navy-brand, #183178);
+    background-color: var(--light-surface-subtle, #eef2f8);
+}
+#club-calendar-page [aria-label="Monthly calendar"] button[data-today] {
+    border-color: var(--gold-accent, #f2c51b);
+    background-color: var(--gold-soft, #fef7d6);
+}
+
+#club-event-editor { max-width: 780px; }
+#club-event-editor #raw-announcement { min-height: 80px; }
+
+#club-registrations-page { max-width: 1320px; }

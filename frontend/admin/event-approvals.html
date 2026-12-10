@@ -9,70 +9,141 @@
     <link rel="stylesheet" href="/css/admin.css">
     <link rel="icon" href="/assets/icons/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/css/theme.css">
+<link rel="stylesheet" href="/css/shared-header.css">
 </head>
 <body class="bg-light-surface text-light-on-surface font-body antialiased" data-page="approvals">
 <div id="app">
-    <main class="flex-1 p-gutter-lg sm:p-page-pad flex flex-col gap-gutter-xl max-w-6xl w-full mx-auto">
+    <main class="flex-1 p-gutter-lg sm:p-page-pad flex flex-col gap-gutter-xl max-w-[1320px] w-full mx-auto">
+        <!-- Page Header -->
+        <section aria-label="Page title" class="flex flex-wrap items-center justify-between gap-gutter-md">
+          <h1 data-admin-page-heading data-i18n="nav.approvals" data-design-text-token="headline-lg" class="font-headline text-headline-lg text-light-on-surface">Event Approvals</h1>
+        </section>
 
+
+        <!-- Page Subtitle + Success Feedback Banner -->
         <div class="flex flex-wrap items-center justify-between gap-gutter-md">
-            <p class="font-body text-body-md text-light-on-surface-variant" data-i18n="appr.subtitle">Review and manage independent student-led event requests.</p>
-            <div id="status-toast" class="hidden items-center gap-gutter-sm rounded-lg bg-success-bg text-success-green px-3.5 py-2 font-label text-label-sm">
-                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">check_circle</span>
-                <span id="status-toast-msg"></span>
-            </div>
+          <p data-i18n="appr.subtitle" class="font-body text-body-md text-light-on-surface-variant">Review and manage independent student-led event requests.</p>
+          <div id="status-toast" role="status" class="hidden items-center gap-gutter-sm rounded-lg bg-success-bg text-success-green px-3.5 py-2 font-label text-label-sm">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">check_circle</span>
+            <span id="status-toast-msg"></span>
+          </div>
         </div>
 
-        <!-- Summary cards -->
-        <section aria-label="Approval summary" class="grid grid-cols-1 sm:grid-cols-3 gap-gutter-lg" id="summary-cards"></section>
+        <!-- Summary Cards -->
+        <section aria-label="Approval summary" id="summary-cards" class="grid grid-cols-1 sm:grid-cols-3 gap-gutter-lg"></section>
 
-        <!-- Tabs -->
-        <div class="flex flex-wrap items-center gap-gutter-sm border-b border-light-outline-variant pb-gutter-sm" role="tablist" aria-label="Approval status tabs" id="tabs"></div>
+        <!-- Navigation Tabs -->
+        <div class="flex flex-wrap items-center gap-gutter-sm border-b border-light-outline-variant pb-gutter-sm" role="tablist" id="tabs" aria-label="Approval status tabs"></div>
 
-        <!-- Search + filters -->
-        <section aria-label="Search and filter submissions" class="rounded-xl bg-light-surface-card border border-light-outline-variant p-gutter-lg shadow-card grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-gutter-md items-end">
-            <label class="lg:col-span-2 flex flex-col gap-gutter-xs">
-                <span class="font-label text-label-sm text-light-on-surface-variant" data-i18n="table.eventName">Event name</span>
-                <input type="search" id="approval-search" placeholder="Search by event name…" class="w-full">
-            </label>
-            <label class="flex flex-col gap-gutter-xs">
-                <span class="font-label text-label-sm text-light-on-surface-variant" data-i18n="table.category">Category</span>
-                <select id="filter-cat" class="w-full"><option value="all">All</option></select>
-            </label>
-            <label class="flex flex-col gap-gutter-xs">
-                <span class="font-label text-label-sm text-light-on-surface-variant" data-i18n="table.eventType">Event type</span>
-                <select id="filter-type" class="w-full">
-                    <option value="all">Any</option>
-                    <option value="FREE">Free</option>
-                    <option value="PAID">Paid</option>
-                    <option value="COMPETITION">Competition</option>
-                </select>
-            </label>
-            <button type="button" id="reset-filters" class="rounded-lg border border-light-outline-variant bg-light-surface-subtle px-3 py-2 font-label text-label-sm text-navy-brand hover:bg-light-outline-variant" data-i18n="action.resetFilters">Reset Filters</button>
+        <!-- Search and Filter Bar -->
+        <section aria-label="Search and filter submissions" class="rounded-xl bg-light-surface-card border border-light-outline-variant p-gutter-lg shadow-[0_4px_16px_rgba(24,49,120,0.04)] grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-gutter-md items-end">
+          <label class="lg:col-span-2 flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">Event name</span>
+            <input type="search" id="approval-search" placeholder="Search by event name..." class="w-full rounded-lg border border-light-outline-variant bg-light-surface-card px-3 py-2 font-body text-body-sm text-light-on-surface focus:border-navy-brand focus:outline-none">
+          </label>
+          <label class="flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">Faculty</span>
+            <select id="filter-faculty" class="w-full rounded-lg border border-light-outline-variant bg-light-surface-card px-3 py-2 font-body text-body-sm text-light-on-surface focus:border-navy-brand focus:outline-none"><option value="all">All</option></select>
+          </label>
+          <label class="flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">Category</span>
+            <select id="filter-cat" class="w-full rounded-lg border border-light-outline-variant bg-light-surface-card px-3 py-2 font-body text-body-sm text-light-on-surface focus:border-navy-brand focus:outline-none"><option value="all">All</option></select>
+          </label>
+          <label class="flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">Event type</span>
+            <select id="filter-type" class="w-full rounded-lg border border-light-outline-variant bg-light-surface-card px-3 py-2 font-body text-body-sm text-light-on-surface focus:border-navy-brand focus:outline-none"><option value="all">All</option></select>
+          </label>
+          <button type="button" id="reset-filters" class="rounded-lg border border-light-outline-variant bg-light-surface-subtle px-3 py-2 font-label text-label-sm text-navy-brand hover:bg-light-outline-variant">Reset Filters</button>
         </section>
 
-        <!-- Table -->
-        <section aria-label="Event approval table" class="rounded-xl bg-light-surface-card border border-light-outline-variant p-card-pad shadow-card overflow-x-auto">
-            <table class="admin-table w-full">
-                <thead>
-                    <tr>
-                        <th data-i18n="table.requestId">Request ID</th>
-                        <th data-i18n="table.eventName">Event name</th>
-                        <th data-i18n="table.organizer">Student organizer</th>
-                        <th data-i18n="table.category">Category</th>
-                        <th data-i18n="table.eventType">Type</th>
-                        <th data-i18n="table.eventDate">Event date</th>
-                        <th data-i18n="table.capacity">Capacity</th>
-                        <th data-i18n="table.status">Status</th>
-                        <th class="text-right" data-i18n="table.action">Actions</th>
-                    </tr>
-                </thead>
-                <tbody id="approvals-tbody"></tbody>
-            </table>
+        <!-- Event Approval Table -->
+        <section aria-label="Event approval table" class="rounded-xl bg-light-surface-card border border-light-outline-variant p-card-pad shadow-[0_4px_16px_rgba(24,49,120,0.04)] overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="border-b border-light-outline-variant text-light-on-surface-variant font-label text-label-sm">
+                <th class="py-2.5 pr-3 font-medium" data-i18n="table.requestId">Request ID</th>
+                <th class="py-2.5 px-3 font-medium" data-i18n="table.eventName">Event name</th>
+                <th class="py-2.5 px-3 font-medium" data-i18n="table.organizer">Student organizer</th>
+                <th class="py-2.5 px-3 font-medium" data-i18n="table.category">Category</th>
+                <th class="py-2.5 px-3 font-medium" data-i18n="table.eventType">Type</th>
+                <th class="py-2.5 px-3 font-medium" data-i18n="table.eventDate">Event date</th>
+                <th class="py-2.5 px-3 font-medium" data-i18n="table.capacity">Capacity</th>
+                <th class="py-2.5 px-3 font-medium" data-i18n="table.status">Status</th>
+                <th class="py-2.5 pl-3 text-right font-medium" data-i18n="table.action">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="approvals-tbody" class="divide-y divide-light-outline-variant font-body text-body-sm"></tbody>
+          </table>
         </section>
-    </main>
+
+      </main>
 </div>
 
+<dialog id="review-modal" class="admin-reference-dialog" aria-labelledby="review-title">
+    <div class="w-full max-w-2xl rounded-xl bg-light-surface-card border border-light-outline-variant p-card-pad shadow-[0_16px_40px_rgba(16,33,84,0.25)] flex flex-col gap-gutter-lg">
+      <div class="flex items-start justify-between gap-gutter-md border-b border-light-outline-variant pb-gutter-md">
+        <div>
+          <span data-review="reference" class="font-label text-label-sm text-light-on-surface-variant tabular-nums"></span>
+          <h2 id="review-title" data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface"></h2>
+        </div>
+        <span data-design-text-token="label-sm" class="rounded-full bg-gold-soft text-on-gold px-3 py-1 font-label text-label-sm" data-review="status">Pending</span>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-lg font-body text-body-sm">
+        <div class="flex flex-col gap-gutter-xs">
+          <h3 data-design-text-token="label-md" class="font-label text-label-md text-navy-brand">General Information</h3>
+          <p><strong>Event Type:</strong> Independent Student Event</p>
+          <p><strong>Lead Organizer:</strong> <span data-review="organizer"></span></p>
+          <p><strong>Category:</strong> <span data-review="category"></span> · <strong>Type:</strong> <span data-review="type"></span></p>
+          <p class="text-light-on-surface-variant"><span data-review="description"></span></p>
+        </div>
+        <div class="flex flex-col gap-gutter-xs">
+          <h3 data-design-text-token="label-md" class="font-label text-label-md text-navy-brand">Date, Location &amp; Registration</h3>
+          <p class="tabular-nums"><strong>Date &amp; Time:</strong> <span data-review="date"></span></p>
+          <p><strong>Venue:</strong> <span data-review="venue"></span></p>
+          <p class="tabular-nums"><strong>Deadline:</strong> <span data-review="deadline"></span></p>
+          <p class="tabular-nums"><strong>Capacity:</strong> <span data-review="capacity"></span> · <strong>Fee:</strong> <span data-review="fee"></span> · <strong>Available:</strong> <span data-review="remaining"></span></p>
+        </div>
+      </div>
+
+      <p data-review="reason" class="text-hibiscus-red font-body text-body-sm" hidden></p>
+      <div class="flex flex-wrap items-center justify-between gap-gutter-md pt-gutter-md border-t border-light-outline-variant">
+        <button type="button" id="close-review" class="rounded-lg border border-light-outline-variant bg-light-surface-card px-4 py-2 font-label text-label-md text-light-on-surface hover:bg-light-surface-subtle">Back</button>
+        <div id="review-actions" class="flex items-center gap-gutter-md">
+          <button type="button" id="review-reject-btn" class="rounded-lg bg-hibiscus-bg text-hibiscus-red px-4 py-2 font-label text-label-md hover:opacity-90">Reject Request</button>
+          <button type="button" id="review-approve-btn" class="rounded-lg bg-success-green text-on-navy px-4 py-2 font-label text-label-md hover:opacity-90">Approve Request</button>
+        </div>
+      </div>
+    </div>
+  </dialog>
+<dialog id="approve-modal" class="admin-reference-dialog" aria-labelledby="approve-title">
+    <div class="w-full max-w-md rounded-xl bg-light-surface-card border border-light-outline-variant p-card-pad shadow-[0_16px_40px_rgba(16,33,84,0.25)] flex flex-col gap-gutter-lg">
+      <div class="flex flex-col gap-gutter-xs">
+        <h3 id="approve-title" data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface">Approve Request?</h3>
+        <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Once approved, this independent student event will immediately become visible in the CampusPulse Event Feed.</p>
+      </div>
+      <div class="flex justify-end gap-gutter-md pt-gutter-sm border-t border-light-outline-variant">
+        <button type="button" id="cancel-approve" class="rounded-lg border border-light-outline-variant px-4 py-2 font-label text-label-md">Cancel</button>
+        <button type="button" id="confirm-approve" class="rounded-lg bg-success-green text-on-navy px-4 py-2 font-label text-label-md">Confirm</button>
+      </div>
+    </div>
+  </dialog>
+<dialog id="reject-modal" class="admin-reference-dialog" aria-labelledby="reject-title">
+    <div class="w-full max-w-md rounded-xl bg-light-surface-card border border-light-outline-variant p-card-pad shadow-[0_16px_40px_rgba(16,33,84,0.25)] flex flex-col gap-gutter-lg">
+      <div class="flex flex-col gap-gutter-xs">
+        <h3 id="reject-title" data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface">Reject Request</h3>
+        <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Provide a clear reason so the student organizer can revise and resubmit.</p>
+      </div>
+      <textarea required aria-label="Rejection reason" id="reject-reason" rows="3" placeholder="e.g. Missing venue booking confirmation from Hepa..." class="w-full rounded-lg border border-light-outline-variant bg-light-surface-card px-3 py-2 font-body text-body-sm focus:border-navy-brand focus:outline-none"></textarea>
+      <div class="flex justify-end gap-gutter-md pt-gutter-sm border-t border-light-outline-variant">
+        <button type="button" id="cancel-reject" class="rounded-lg border border-light-outline-variant px-4 py-2 font-label text-label-md">Cancel</button>
+        <button type="button" id="confirm-reject" class="rounded-lg bg-hibiscus-red text-on-navy px-4 py-2 font-label text-label-md">Confirm Rejection</button>
+      </div>
+    </div>
+  </dialog>
+
 <script src="/js/api.js"></script>
+<script src="/js/shared-header.js"></script>
 <script src="/js/admin.js"></script>
 <script src="/js/admin-approvals.js"></script>
 </body>

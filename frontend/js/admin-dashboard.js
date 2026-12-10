@@ -9,20 +9,6 @@
     const { t, node, icon, toast, friendly, run, reasonModal, onPageReady } = window.AdminUI;
     const api = window.CampusPulseApi;
 
-    function kpiCard(label, value, iconName, iconClasses, textClasses) {
-        const card = node("article", null,
-            "h-full rounded-xl bg-light-surface-card border border-light-outline-variant p-card-pad shadow-card flex flex-col justify-between gap-gutter-sm");
-        const head = node("div", null, "flex items-center justify-between gap-2");
-        head.appendChild(node("span", label, "font-label text-label-sm text-light-on-surface-variant"));
-        const badge = node("span", null,
-            "w-8 h-8 rounded-lg inline-flex items-center justify-center shrink-0 " + (iconClasses || "bg-light-surface-subtle text-navy-brand"));
-        badge.appendChild(icon(iconName, "text-[18px]"));
-        head.appendChild(badge);
-        const valueEl = node("p", String(value), "font-body font-bold text-headline-lg " + (textClasses || "text-navy-brand"));
-        card.append(head, valueEl);
-        return card;
-    }
-
     function fmtDate(value) {
         if (!value) return "";
         try { return new Date(value + "T12:00:00Z").toLocaleDateString("en-MY", { dateStyle: "medium", timeZone: "UTC" }); }
@@ -91,6 +77,9 @@
             const height = Math.max(4, Math.round(b.registrations * 232 / niceMax));
             const bar = node("div", null, null);
             bar.className = "chart-bar" + (b.registrations === 0 ? " muted" : "") + (i === buckets.length - 1 ? " current" : "");
+            if (b.registrations > 0) {
+                bar.classList.add("cp-vbar-fill", "cp-vbar-d" + Math.min(i + 1, 6));
+            }
             bar.style.height = height + "px";
             bar.setAttribute("role", "img");
             bar.setAttribute("aria-label", b.label + ": " + b.registrations);
@@ -160,13 +149,20 @@
             toast(friendly(err), "error");
             return;
         }
-        const kpis = document.getElementById("kpi-row");
-        kpis.replaceChildren(
-            kpiCard(t("dash.pendingTitle").replace(" Event", ""), data.pendingEvents, "fact_check", "bg-gold-soft text-on-gold", "text-navy-brand"),
-            kpiCard("Total Users", data.totalUsers, "group"),
-            kpiCard("Upcoming Events", data.upcomingEvents, "event_available"),
-            kpiCard(t("status.rejected") + " Events", data.rejectedEvents, "event_busy", "bg-hibiscus-bg text-hibiscus-red", "text-hibiscus-red")
-        );
+        const locale = document.documentElement.lang || "en";
+        const number = new Intl.NumberFormat(locale);
+        const captions = {
+            pendingEvents: "Awaiting review",
+            totalUsers: number.format(data.clubAdmins) + " club admins",
+            upcomingEvents: number.format(data.approvedEvents) + " approved events",
+            rejectedEvents: "Moderation decisions"
+        };
+        for (const metric of document.querySelectorAll("[data-dashboard-value]")) {
+            metric.textContent = number.format(data[metric.dataset.dashboardValue]);
+        }
+        for (const caption of document.querySelectorAll("[data-dashboard-caption]")) {
+            caption.textContent = captions[caption.dataset.dashboardCaption];
+        }
         try {
             const pending = await api.adminPending();
             drawPending(pending);
@@ -177,5 +173,13 @@
         drawActivity(data.recentActivity || []);
     }
 
-    onPageReady(load);
+    onPageReady((account) => {
+        const now = new Intl.DateTimeFormat(document.documentElement.lang || "en-MY", {
+            timeZone: "Asia/Kuala_Lumpur",
+            weekday: "long", day: "numeric", month: "short", year: "numeric"
+        }).format(new Date());
+        const welcome = document.documentElement.lang === "ms" ? "Selamat kembali, " : "Welcome back, ";
+        document.getElementById("dashboard-greeting").textContent = welcome + (account.name || "") + " · " + now;
+        load();
+    });
 })();

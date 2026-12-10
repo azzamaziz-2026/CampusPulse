@@ -9,33 +9,112 @@
     <link rel="stylesheet" href="/css/admin.css">
     <link rel="icon" href="/assets/icons/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/css/theme.css">
+<link rel="stylesheet" href="/css/shared-header.css">
 </head>
 <body class="bg-light-surface text-light-on-surface font-body antialiased" data-page="profile">
 <div id="app">
-    <main class="flex-1 p-gutter-lg sm:p-page-pad flex flex-col gap-gutter-xl max-w-4xl w-full mx-auto">
-
-        <!-- Profile card -->
-        <section aria-label="Admin profile" class="rounded-xl bg-light-surface-card border border-light-outline-variant p-card-pad shadow-card flex flex-col sm:flex-row items-start gap-gutter-xl">
-            <div class="flex flex-col items-center gap-gutter-md">
-                <span id="profile-avatar" class="w-20 h-20 rounded-full bg-navy-brand text-on-navy inline-flex items-center justify-center font-headline text-headline-lg"></span>
-                <span class="badge badge-role-system">System Admin</span>
-            </div>
-            <div class="flex-1 flex flex-col gap-gutter-md min-w-0">
-                <div class="flex flex-col gap-gutter-xs">
-                    <h2 id="profile-name" class="font-headline text-headline-md text-light-on-surface"></h2>
-                    <p id="profile-role" class="font-body text-body-sm text-light-on-surface-variant"></p>
-                </div>
-                <dl class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md font-body text-body-sm" id="profile-fields"></dl>
-                <div class="flex flex-wrap gap-gutter-sm">
-                    <button type="button" id="edit-profile-btn" class="rounded-lg border border-light-outline-variant bg-light-surface-card px-4 py-2 font-label text-label-sm text-light-on-surface hover:bg-light-surface transition-colors">Edit Profile</button>
-                    <button type="button" id="change-password-btn" class="rounded-lg bg-navy-brand text-on-navy px-4 py-2 font-label text-label-sm hover:bg-navy-hover transition-colors">Change Password</button>
-                </div>
-            </div>
-        </section>
-    </main>
+    <main class="flex-1 p-gutter-lg sm:p-page-pad flex flex-col gap-gutter-xl max-w-[1320px] w-full mx-auto">
+<!-- Page Header -->
+<section aria-label="Page title" class="flex flex-wrap items-center justify-between gap-gutter-md">
+<h1 class="font-headline text-headline-lg text-light-on-surface" data-admin-page-heading="" data-design-text-token="headline-lg" data-i18n="nav.profile">Admin Profile</h1>
+</section>
+<!-- 1. Combined Hero Card: Profile Header & Governance Statistics -->
+<section aria-label="Administrator profile and statistics" class="rounded-xl bg-light-surface-card border border-light-outline-variant p-card-pad shadow-[0_4px_16px_rgba(24,49,120,0.04)] flex flex-col gap-gutter-lg">
+<div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-gutter-lg">
+<!-- Left: Avatar, Name, Badges, Contact Details, Edit Button -->
+<div class="flex flex-col gap-gutter-md flex-1 min-w-0">
+<div class="flex items-start gap-gutter-md">
+<span class="w-16 h-16 rounded-full bg-navy-brand text-on-navy inline-flex items-center justify-center font-headline text-headline-md shrink-0" id="profile-avatar"></span>
+<div class="flex flex-col gap-1.5 min-w-0">
+<div class="flex flex-wrap items-center gap-2">
+<h2 class="font-headline text-headline-md text-light-on-surface" data-design-text-token="headline-md" id="profile-name"></h2>
+<span class="rounded-full bg-gold-soft text-on-gold px-2.5 py-0.5 font-label text-label-sm" data-design-text-token="label-sm">System Admin</span>
+</div>
+<div class="flex flex-wrap items-center gap-x-gutter-md gap-y-1 font-body text-body-sm text-light-on-surface-variant mt-0.5">
+<span class="inline-flex items-center gap-1.5 tabular-nums">
+<span aria-hidden="true" class="material-symbols-outlined text-[15px]">badge</span>
+<span id="profile-id"></span>
+</span>
+<span class="inline-flex items-center gap-1.5">
+<span aria-hidden="true" class="material-symbols-outlined text-[15px]">mail</span>
+<span id="admin-email-display"></span>
+</span>
+<span class="inline-flex items-center gap-1.5">
+<span aria-hidden="true" class="material-symbols-outlined text-[15px]">apartment</span>
+<span id="admin-dept-display"></span>
+</span>
+</div>
+</div>
+</div>
+<div>
+<button class="inline-flex items-center gap-1.5 rounded-lg bg-navy-brand text-on-navy px-4 py-2 font-label text-label-sm hover:bg-navy-hover transition-colors duration-state-change ease-state-change" id="edit-profile-btn" type="button">
+<span aria-hidden="true" class="material-symbols-outlined text-[16px]">edit</span>
+<span data-design-text-token="label-sm">Edit Profile</span>
+</button>
+</div>
+</div>
+<!-- Right: Three Statistics in a Row -->
+<div class="grid grid-cols-3 gap-gutter-md lg:border-l lg:border-light-outline-variant lg:pl-gutter-lg shrink-0 tabular-nums">
+<div class="rounded-lg bg-light-surface-subtle px-gutter-md py-gutter-sm flex flex-col justify-between gap-1 min-w-[116px]">
+<span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Events Reviewed</span>
+<p class="font-headline text-headline-lg text-navy-brand" data-design-text-token="headline-lg" data-profile-stat="reviewed">—</p>
+</div>
+<a class="rounded-lg bg-light-surface-subtle px-gutter-md py-gutter-sm flex flex-col justify-between gap-1 min-w-[116px] hover:bg-light-outline-variant/60 transition-colors duration-state-change ease-state-change" href="/admin/event-approvals.html">
+<span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Pending Queue</span>
+<p class="font-headline text-headline-lg text-light-on-surface" data-design-text-token="headline-lg" data-profile-stat="pending">—</p>
+</a>
+<div class="rounded-lg bg-light-surface-subtle px-gutter-md py-gutter-sm flex flex-col justify-between gap-1 min-w-[116px]">
+<span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Clubs Overseen</span>
+<p class="font-headline text-headline-lg text-navy-brand" data-design-text-token="headline-lg" data-profile-stat="clubs">—</p>
+</div>
+</div>
+</div>
+<p class="font-body text-body-sm text-light-on-surface-variant text-pretty max-w-3xl" data-design-text-token="body-sm" id="admin-bio-display"></p>
+</section>
+</main>
 </div>
 
+<dialog aria-labelledby="edit-profile-title" class="admin-reference-dialog" id="edit-profile-modal">
+<div class="w-full max-w-[520px] rounded-xl bg-light-surface-card border border-light-outline-variant p-card-pad shadow-[0_20px_50px_rgba(16,33,84,0.24)] flex flex-col gap-gutter-lg">
+<div class="flex items-center justify-between gap-gutter-md pb-gutter-sm border-b border-light-outline-variant">
+<div class="flex items-center gap-2.5">
+<span class="w-9 h-9 rounded-lg bg-navy-brand/10 text-navy-brand inline-flex items-center justify-center shrink-0">
+<span aria-hidden="true" class="material-symbols-outlined text-[20px]">edit</span>
+</span>
+<h2 class="font-headline text-headline-md text-light-on-surface" id="edit-profile-title">Edit Admin Profile</h2>
+</div>
+<button aria-label="Close modal" class="w-8 h-8 rounded-full inline-flex items-center justify-center text-light-on-surface-variant hover:bg-light-surface-subtle" id="edit-profile-close" type="button">
+<span aria-hidden="true" class="material-symbols-outlined text-[18px]">close</span>
+</button>
+</div>
+<form class="flex flex-col gap-gutter-md" id="edit-profile-form">
+<div class="flex flex-col gap-1">
+<label class="font-label text-label-sm text-light-on-surface" for="edit-admin-name">Full Name</label>
+<input class="w-full rounded-lg border border-light-outline-variant bg-light-surface-card px-3 py-2 font-body text-body-md text-light-on-surface focus:border-navy-brand focus:ring-2 focus:ring-gold-accent/40 focus:outline-none" id="edit-admin-name" required="" type="text"/>
+</div>
+<div class="flex flex-col gap-1">
+<label class="font-label text-label-sm text-light-on-surface" for="edit-admin-bio">Responsibilities &amp; Bio</label>
+<textarea class="w-full rounded-lg border border-light-outline-variant bg-light-surface-card px-3 py-2 font-body text-body-md text-light-on-surface focus:border-navy-brand focus:ring-2 focus:ring-gold-accent/40 focus:outline-none" id="edit-admin-bio" rows="3"></textarea>
+</div>
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+<div class="flex flex-col gap-1">
+<label class="font-label text-label-sm text-light-on-surface" for="edit-admin-email">Official Email</label>
+<input class="w-full rounded-lg border border-light-outline-variant bg-light-surface-card px-3 py-2 font-body text-body-md text-light-on-surface focus:border-navy-brand focus:ring-2 focus:ring-gold-accent/40 focus:outline-none" id="edit-admin-email" type="email"/>
+</div>
+<div class="flex flex-col gap-1">
+<label class="font-label text-label-sm text-light-on-surface" for="edit-admin-dept">Department</label>
+<input class="w-full rounded-lg border border-light-outline-variant bg-light-surface-card px-3 py-2 font-body text-body-md text-light-on-surface focus:border-navy-brand focus:ring-2 focus:ring-gold-accent/40 focus:outline-none" id="edit-admin-dept" type="text"/>
+</div>
+</div>
+<div class="flex items-center justify-end gap-gutter-sm pt-gutter-sm">
+<button class="rounded-lg border border-light-outline-variant bg-light-surface-card px-4 py-2 font-label text-label-md text-light-on-surface hover:bg-light-surface-subtle" id="edit-profile-cancel" type="button">Cancel</button>
+<button class="rounded-lg bg-navy-brand text-on-navy px-4 py-2 font-label text-label-md hover:bg-navy-hover" type="submit">Save Changes</button>
+</div>
+</form>
+</div>
+</dialog>
 <script src="/js/api.js"></script>
+<script src="/js/shared-header.js"></script>
 <script src="/js/admin.js"></script>
 <script src="/js/admin-profile.js"></script>
 </body>

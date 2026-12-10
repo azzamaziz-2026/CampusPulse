@@ -35,7 +35,13 @@ const ClubEvents = (() => {
             : event.title + " has no registration records. Deleting it removes the event permanently.";
         if (confirmation) {
             set(confirmation, "h2", title);
-            set(confirmation, "p", explanation);
+            const message = q("p", confirmation);
+            if (preserve) {
+                text(message, explanation);
+            } else {
+                message.replaceChildren("Deleting ", node("strong", event.title),
+                    " (0 existing registrations) removes it permanently from your club's event list.");
+            }
             const submit = all("button", confirmation).at(-1);
             text(submit, preserve ? "Confirm Cancellation" : "Confirm Deletion");
             submit.onclick = () => run(async () => {
@@ -56,12 +62,10 @@ const ClubEvents = (() => {
     async function dashboard() {
         const { profile, account, events, stats, notifications } = S.state;
         const welcome = S.section("Welcome");
-        set(welcome, "h2", "Welcome back, " + account.name + "!");
-        set(welcome, "p", join(profile.club, "Manage your club’s events and registrations."));
-        const initials = q("div > div > span", welcome);
-        text(initials, profile.club.slice(0, 2).toUpperCase());
-        const calendarDate = all(":scope > div:last-child span", welcome).at(-1);
-        text(calendarDate, date(S.today(), { dateStyle: "full" }));
+        set(welcome, "h1", "Welcome back, " + account.name + "!");
+        set(welcome, '[data-club-welcome="description"]', profile.description || "");
+        set(welcome, '[data-club-welcome="club"]', profile.club);
+        set(welcome, '[data-club-welcome="initials"]', profile.club.slice(0, 2).toUpperCase());
         const recentActivity = S.section("Recent Activity").lastElementChild;
         const activity = Array.from(recentActivity.children);
         const feed = notifications.slice().reverse().sort((a, b) => b.date.localeCompare(a.date));
@@ -76,13 +80,11 @@ const ClubEvents = (() => {
         }, "Recent club activity will appear here.");
         const cards = all("article", S.section("Primary statistics"));
         cards.forEach((card, i) => text(all("p", card)[0], [stats.total, stats.registrations, stats.upcoming][i]));
-        for (const item of all("span, p", cards[0])) {
-            if (item.textContent.includes("Created by PEKOM")) text(item, "Created by " + profile.club);
-        }
+        set(cards[0], "[data-dashboard-owner]", "Created by " + profile.club);
         const tbody = q("tbody", S.section("My Recent Events"));
         const rows = Array.from(tbody.children);
         S.repeat(tbody, events.slice().reverse().slice(0, 4), (event) => {
-            const template = rows.find((row) => q("td:nth-child(2) span", row).textContent === event.category) || rows[0];
+            const template = rows[0];
             const item = template.cloneNode(true);
             const cells = all("td", item).slice(0, 5);
             cells[1] = cells[1].firstElementChild;
@@ -96,34 +98,39 @@ const ClubEvents = (() => {
         S.repeat(agendaHost, events.filter(S.upcoming).sort(byDate).slice(0, 3), (event) => {
             const item = agendaRow.cloneNode(true);
             set(item, "h3", event.title);
-            fill(all("p", item), [join(date(event.date), clock(event.time), event.venue),
-                join(event.registrations + "/" + event.capacity + " registered", "Deadline " + date(event.deadline))]);
+            const remainingDays = Math.round((Date.parse(event.date) - Date.parse(S.today())) / 86400000);
+            set(item, "h3 + span", remainingDays === 0 ? "Starts today"
+                : "Starts in " + remainingDays + (remainingDays === 1 ? " day" : " days"));
+            fill(all("dd", item), [date(event.date), clock(event.time), event.venue]);
+            set(item, "dl + div span", join(event.registrations + "/" + event.capacity + " registered",
+                "Deadline " + date(event.deadline)));
+            item.tabIndex = 0;
             q("a", item).href = view(event);
             return item;
         }, "No upcoming club events.");
         const bars = overview.lastElementChild;
         const bar = bars.firstElementChild;
-        S.repeat(bars, events.slice().sort(byPopularity).slice(0, 4), (event) => {
+        S.repeat(bars, events.slice().sort(byPopularity).slice(0, 4), (event, index) => {
             const item = bar.cloneNode(true);
-            fill(all("span", item), [event.title, event.registrations + " / " + event.capacity + " (" + S.percent(event) + "%)"]);
-            item.lastElementChild.firstElementChild.style.width = S.percent(event) + "%";
+            fill(all("span, strong", item), [event.title, event.registrations + " / " + event.capacity + " (" + S.percent(event) + "%)"]);
+            const fillBar = item.lastElementChild.firstElementChild;
+            fillBar.style.width = S.percent(event) + "%";
+            fillBar.classList.add("cp-bar-fill", "cp-bar-delay-" + (index + 1));
             return item;
         }, "Capacity information will appear after you create an event.");
     }
 
     async function myEvents() {
         const events = S.state.events;
-        const stats = main.firstElementChild;
         const area = main.lastElementChild;
         const tabs = all(":scope > div:first-child > div > button", area);
         const styles = tabs.map((item) => item.className);
         const search = q("input[type=search]", area);
         const [category, eventType, sort] = all("select", area);
-        const host = q("tbody", area);
-        const samples = Array.from(host.children);
+        const host = q("[data-event-cards]", area);
+        const template = q("#club-event-card");
         const next = events.filter(S.upcoming);
         const past = events.filter((event) => event.date < S.today());
-        fill(all("p", stats), [events.length, next.length, past.length]);
         S.options(category, choiceCategories);
         S.options(eventType, [["", "All Event Types"], ["FREE", "Free Event"], ["PAID", "Paid Event"], ["COMPETITION", "Competition Event"]]);
         fill(tabs, ["All Events (" + events.length + ")", "Upcoming (" + next.length + ")", "Past (" + past.length + ")"]);
@@ -137,17 +144,53 @@ const ClubEvents = (() => {
                 (!category.value || event.category === category.value) && (!eventType.value || event.type === eventType.value)
                 && [event.title, event.id, event.venue].some((value) => value.toLowerCase().includes(search.value.trim().toLowerCase())));
             filtered.sort(sort.selectedIndex ? byPopularity : byDate);
-            S.repeat(host, filtered, (event) => {
-                const template = samples.find((row) => q("td:nth-child(3) span", row).textContent === event.category) || samples[0];
-                const row = template.cloneNode(true);
+            S.repeat(host, filtered, (event, index) => {
+                const card = template.content.firstElementChild.cloneNode(true);
+                const percent = S.percent(event);
                 const status = event.status === "APPROVED" ? "" : event.status[0] + event.status.slice(1).toLowerCase();
-                const cells = all("td", row).slice(0, 8);
-                cells[2] = cells[2].firstElementChild;
-                fill(cells, [event.id, join(event.title, status), event.category, type(event),
-                    date(event.date), date(event.deadline), event.registrations + " / " + event.capacity, fee(event)]);
-                details(row, event);
-                return row;
-            }, "No events match these filters.", 9);
+                set(card, "[data-title]", join(event.title, status));
+                const categoryBadge = q("[data-category]", card);
+                text(categoryBadge, event.category);
+                if (event.category === "Competition") {
+                    categoryBadge.classList.remove("bg-purple-50", "text-purple-700");
+                    categoryBadge.classList.add("bg-orange-50", "text-orange-700");
+                }
+                if (event.category === "Academic Talk") {
+                    categoryBadge.classList.remove("bg-purple-50", "text-purple-700");
+                    categoryBadge.classList.add("bg-blue-50", "text-blue-700");
+                }
+                const typeBadge = q("[data-type]", card);
+                text(typeBadge, fee(event));
+                if (event.type !== "FREE") {
+                    typeBadge.classList.remove("bg-success-bg", "text-success-green");
+                    typeBadge.classList.add("bg-gold-soft", "text-on-gold");
+                }
+                set(card, "[data-id]", event.id);
+                set(card, "[data-date]", date(event.date));
+                set(card, "[data-deadline]", date(event.deadline));
+                set(card, "[data-capacity]", event.registrations + " / " + event.capacity + " registered");
+                set(card, "[data-percent]", percent + "%");
+                const bar = q("[data-capacity-bar]", card);
+                bar.style.width = percent + "%";
+                if (event.type === "COMPETITION") {
+                    bar.classList.remove("bg-navy-brand");
+                    bar.classList.add("bg-gold-accent");
+                }
+                bar.classList.add("cp-bar-delay-" + (index % 6 + 1));
+                const open = q("[data-view]", card);
+                open.onclick = () => location.assign(view(event));
+                const registrations = q("[data-registrations]", card);
+                registrations.href = regs(event);
+                registrations.hidden = !S.upcoming(event);
+                if (!S.upcoming(event) && event.status !== "CANCELLED") {
+                    const remove = node("button", event.registrationHistory ? "Cancel Event" : "Delete",
+                        "rounded-lg border border-hibiscus-red/30 bg-hibiscus-bg px-3 py-1.5 font-label text-label-sm text-hibiscus-red hover:bg-hibiscus-red hover:text-on-navy");
+                    remove.type = "button";
+                    remove.onclick = () => removeEvent(event);
+                    open.parentElement.append(remove);
+                }
+                return card;
+            }, "No events match these filters.");
         }
         tabs.forEach((tab, i) => { tab.onclick = () => { active = i; draw(); }; });
         search.oninput = category.onchange = eventType.onchange = sort.onchange = draw;
@@ -164,16 +207,13 @@ const ClubEvents = (() => {
         const id = S.query.get("id");
         const edit = id ? await call("events/" + encodeURIComponent(id)) : null;
         const extractor = q("#ai-extractor");
-        const results = extractor.lastElementChild.lastElementChild;
         const announcement = q("#raw-announcement");
         const count = all("span", announcement.previousElementSibling).at(-1);
-        const fields = {};
-        const names = ["title", "club", "description", "category", "venue", "date", "time", "deadline", "capacity",
-            "fee", "paymentInstructions", "teamMin", "teamMax", "prize"];
-        all("#event-form input, #event-form textarea, #event-form select").forEach((field, i) => {
-            fields[names[i]] = field;
-        });
+        const form = q("#event-form");
+        form.addEventListener("submit", (event) => event.preventDefault());
+        const fields = Object.fromEntries(all("[name]", form).map((field) => [field.name, field]));
         fields.club.value = S.state.profile.club;
+        text(q("#create-assigned-club"), S.state.profile.club + " (Assigned Club)");
         fields.paymentInstructions.placeholder = "External payment arrangements or club contact";
         fields.paymentInstructions.maxLength = 300;
         S.options(fields.category, S.categories.map((item) => [item, item]));
@@ -214,56 +254,67 @@ const ClubEvents = (() => {
             choose("FREE");
             announcement.value = "";
             announcement.oninput();
-            results.hidden = true;
+            showAIState(null);
         }
         announcement.oninput = () => text(count, announcement.value.length + " characters");
         announcement.oninput();
-        results.hidden = true;
         announcement.maxLength = 4000;
-        S.action(extractor, "Clear Text", () => { announcement.value = ""; announcement.oninput(); results.hidden = true; });
-        let draft;
-        const extractionStatus = node("p", null, "font-body text-body-sm text-light-on-surface-variant");
-        extractionStatus.setAttribute("role", "status");
-        announcement.after(extractionStatus);
-        const extract = (control) => run(async () => {
-            if (!announcement.value.trim()) throw new Error("Paste an announcement to extract its event details.");
-            text(extractionStatus, "Reading announcement?");
-            try {
-                draft = await S.api.aiExtract(announcement.value.trim());
-            } finally {
-                text(extractionStatus, "");
+        const loading = q("#ai-loading-banner");
+        const failure = q("#ai-error-banner");
+        function showAIState(active) {
+            for (const banner of [loading, failure]) {
+                banner.hidden = banner !== active;
+                banner.classList.toggle("hidden", banner !== active);
+                banner.classList.toggle("flex", banner === active);
             }
-            const values = [draft.title, join(draft.category, draft.type), join(draft.date, draft.time),
-                draft.venue, join(draft.capacity, draft.fee), draft.deadline];
-            const cells = all(":scope > div:nth-child(2) > div > :last-child", results);
-            fill(cells, values.map((value) => value || "Needs review"));
-            text(q("h3 + span", results), draft.fromFallback ? "Offline extraction" : "Ready to Review");
-            results.hidden = false;
-        }, control);
-        S.action(extractor, "Extract with AI", extract);
-        S.action(extractor, "Extract Again", extract);
-        S.action(extractor, "Use Extracted Details", () => {
-            if (!draft) return;
-            for (const name of Object.keys(fields)) {
-                const suggestion = name === "description" ? draft.notes : draft[name];
-                if (name !== "club" && !fields[name].value && suggestion != null && suggestion !== "") {
-                    fields[name].value = suggestion;
-                }
-            }
-            if (draft.category && S.categories.includes(draft.category) && fields.category.value === "Workshop") {
-                fields.category.value = draft.category;
-            }
-            const extracted = String(draft.type || draft.eventType || "").toUpperCase();
-            if (["FREE", "PAID", "COMPETITION"].includes(extracted)) choose(extracted);
-            fields.title.focus();
+        }
+        S.action(extractor, "Clear Text", () => {
+            announcement.value = "";
+            announcement.oninput();
+            showAIState(null);
         });
+        q("#sim-loading-btn").onclick = () => showAIState(loading);
+        q("#sim-error-btn").onclick = () => showAIState(failure);
+        all("[data-dismiss-ai-state]", extractor).forEach((control) => {
+            control.onclick = () => showAIState(null);
+        });
+        S.action(extractor, "Extract with AI", (control) => run(async () => {
+            if (!announcement.value.trim()) {
+                showAIState(failure);
+                return;
+            }
+            showAIState(loading);
+            try {
+                const draft = await S.api.aiExtract(announcement.value.trim());
+                for (const name of Object.keys(fields)) {
+                    const suggestion = name === "description" ? draft.notes : draft[name];
+                    if (name !== "club" && !fields[name].value && suggestion != null && suggestion !== "") {
+                        fields[name].value = suggestion;
+                    }
+                }
+                if (draft.category && S.categories.includes(draft.category) && fields.category.value === "Workshop") {
+                    fields.category.value = draft.category;
+                }
+                const extracted = String(draft.type || draft.eventType || "").toUpperCase();
+                if (["FREE", "PAID", "COMPETITION"].includes(extracted)) {
+                    choose(extracted);
+                    if (extracted === "COMPETITION" && !fields.teamFee.value && draft.fee) fields.teamFee.value = draft.fee;
+                }
+                showAIState(null);
+                S.message(draft.fromFallback ? "Details filled using offline extraction." : "Review the extracted event details.");
+                fields.title.focus();
+            } catch (error) {
+                showAIState(failure);
+                throw error;
+            }
+        }, control));
         choose(edit?.type || "FREE");
         if (edit) {
             for (const key of Object.keys(fields)) {
                 if (key !== "club" && edit[key] != null) fields[key].value = edit[key];
             }
             fields.teamFee.value = edit.type === "COMPETITION" ? edit.registrationPrice : "";
-            set(q("header"), "h1", S.query.has("preview") ? "Event Details" : "Edit Event");
+            set(main, "h1", S.query.has("preview") ? "Event Details" : "Edit Event");
             text(q("#open-submit-btn"), "Save Changes");
         }
         if (edit || S.query.get("mode") === "manual") extractor.hidden = true;
@@ -327,9 +378,8 @@ const ClubEvents = (() => {
     }
 
     async function registrations() {
-        const { stats, events } = S.state;
+        const { events } = S.state;
         const area = main.lastElementChild;
-        fill(all("article p", main.firstElementChild), [stats.registrations, stats.upcomingRegistrations, stats.unique, stats.utilisation + "%"]);
         const [eventSelect, category] = all("select", area);
         const search = q("input[type=search]", area);
         const host = q("tbody", area);
@@ -337,7 +387,7 @@ const ClubEvents = (() => {
         const details = q("#part-modal");
         const description = area.children[1];
         const add = node("button", "Add Participant", S.btn);
-        q("header > div:last-child").prepend(add);
+        main.firstElementChild.append(add);
         S.options(category, choiceCategories);
         let selected;
         let recordSet;
@@ -350,7 +400,7 @@ const ClubEvents = (() => {
             const id = eventSelect.value;
             if (!id) {
                 description.hidden = true;
-                S.repeat(host, [], () => null, "No club events match this category.", 9);
+                S.repeat(host, [], () => null, "No club events match this category.", 5);
                 return;
             }
             const result = await call("events/registrations?" + new URLSearchParams({ eventId: id }));
@@ -367,7 +417,11 @@ const ClubEvents = (() => {
             const meter = description.lastElementChild;
             const utilisation = S.percent({ ...selected, registrations: result.total });
             fill(all("span", meter), [result.total + " / " + selected.capacity + " registered", utilisation + "% full"]);
-            meter.lastElementChild.firstElementChild.style.width = utilisation + "%";
+            const fillBar = meter.lastElementChild.firstElementChild;
+            fillBar.style.width = utilisation + "%";
+            fillBar.classList.remove("cp-bar-fill");
+            void fillBar.offsetWidth;
+            fillBar.classList.add("cp-bar-fill", "cp-bar-delay-1");
             draw();
         }
 
@@ -378,11 +432,18 @@ const ClubEvents = (() => {
                 .some((value) => value?.toLowerCase().includes(term)));
             S.repeat(host, rows, (r) => {
                 const item = sample.cloneNode(true);
-                fill(all("td", item).slice(0, 8), [r.regId, r.studentId, r.studentName, r.faculty || "—",
-                    r.teamName || "—", r.teamSize || "—", r.paymentRef || "—", join(date(r.registeredOn), r.cancelledOn && "Cancelled")]);
+                const [person, team, registered, payment] = all("td", item);
+                const initials = (r.studentName || r.studentId).split(/\s+/).slice(0, 2)
+                    .map((part) => part.charAt(0)).join("").toUpperCase();
+                set(person, "span", initials);
+                fill(all("p", person), [r.studentName || r.studentId, join(r.studentId, r.faculty)]);
+                fill(all("span", team), [r.teamName && r.teamName !== "-" ? r.teamName : "—",
+                    r.teamSize ? r.teamSize + " pax" : ""]);
+                fill(all("p", registered), [date(r.registeredOn), join(r.regId, r.cancelledOn && "Cancelled")]);
+                set(payment, "span", r.paymentRef && r.paymentRef !== "-" ? r.paymentRef : "—");
                 q("button", item).onclick = () => participant(r);
                 return item;
-            }, "No registrations match this search.", 9);
+            }, "No registrations match this search.", 5);
         }
 
         function participant(record) {
@@ -464,7 +525,7 @@ const ClubEvents = (() => {
         search.oninput = draw;
         category.onchange = () => run(filterEvents);
         eventSelect.onchange = () => run(load);
-        S.action(q("header"), "Export CSV", () => {
+        S.action(main.firstElementChild, "Export CSV", () => {
             if (!recordSet) return S.message("Select an event to export.", true);
             S.download("registrations", selected.id + "-registrations.csv", selected.id);
         });

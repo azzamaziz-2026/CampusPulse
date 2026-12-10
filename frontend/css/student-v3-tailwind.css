@@ -527,6 +527,8 @@ html.dark .peer:checked + .toggle-track { background-color: #223E8F; }
 
 /* form control defaults for JS-built fields */
 input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=button]):not([type=submit]):not([type=reset]),
-select, textarea { border-width: 1px; border-style: solid; border-color: #DCE2EE; background-color: #FFFFFF; padding: 8px 12px; }
-html.dark input:not([type=checkbox]):not([type=radio]),
-html.dark select, html.dark textarea { background-color: #192B59; border-color: #2A3A5D; color: #F8FAFC; }
+select, textarea {
+    border: 1px solid var(--theme-border, #DCE2EE);
+    background-color: var(--theme-subtle, #FFFFFF);
+    padding: 8px 12px;
+}

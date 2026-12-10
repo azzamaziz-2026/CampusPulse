@@ -9,7 +9,9 @@
 
 
 <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
-<link href="/css/fonts.css" rel="stylesheet"/><link href="/css/club-v1-tailwind.css" rel="stylesheet"/><link href="/css/club-v1.css" rel="stylesheet"/><link href="/assets/icons/favicon.svg" rel="icon"/><script defer="True" src="/js/api.js"></script><script defer="True" src="/js/club-v1.js"></script><script defer="True" src="/js/club-events.js"></script><script defer="True" src="/js/club-tools.js"></script><link rel="stylesheet" href="/css/theme.css">
+<link href="/css/fonts.css" rel="stylesheet"/><link href="/css/club-v1-tailwind.css" rel="stylesheet"/><link href="/css/club-v1.css" rel="stylesheet"/><link href="/assets/icons/favicon.svg" rel="icon"/><script defer="True" src="/js/api.js"></script><script defer src="/js/shared-header.js"></script>
+<script defer="True" src="/js/club-v1.js"></script><script defer="True" src="/js/club-events.js"></script><script defer="True" src="/js/club-tools.js"></script><link rel="stylesheet" href="/css/theme.css">
+<link rel="stylesheet" href="/css/shared-header.css">
 </head>
 <body class="bg-light-surface text-light-on-surface font-body antialiased" data-page="analytics">
 <div class="min-h-[1024px] w-full flex flex-col lg:flex-row" data-stitch-vh="min-h-[1024px]===min-h-screen" hidden="">
@@ -49,34 +51,54 @@
 <div class="inline-flex items-center gap-gutter-sm rounded-full bg-light-surface-subtle border border-light-outline-variant pl-1.5 pr-3 py-1"><span class="w-7 h-7 rounded-full bg-navy-brand text-on-navy inline-flex items-center justify-center font-label text-label-sm">NA</span><span class="font-label text-label-md">Nurul Aina</span></div>
 </div>
 </header>
-<main class="flex-1 p-gutter-lg sm:p-page-pad flex flex-col gap-gutter-xl max-w-6xl w-full mx-auto">
-<!-- B. 4 Primary Stats -->
-<section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-lg tabular-nums">
-<article class="rounded-xl bg-light-surface-card border border-light-outline-variant p-card-pad"><span class="font-label text-label-sm text-light-on-surface-variant">Total Events (PEKOM)</span><p class="font-headline text-headline-lg text-navy-brand mt-1">14</p></article>
-<article class="rounded-xl bg-light-surface-card border border-light-outline-variant p-card-pad"><span class="font-label text-label-sm text-light-on-surface-variant">Total Registrations</span><p class="font-headline text-headline-lg text-success-green mt-1">412</p></article>
-<article class="rounded-xl bg-light-surface-card border border-light-outline-variant p-card-pad"><span class="font-label text-label-sm text-light-on-surface-variant">Unique Registered Students</span><p class="font-headline text-headline-lg text-light-on-surface mt-1">318</p></article>
-<article class="rounded-xl bg-light-surface-card border border-light-outline-variant p-card-pad"><span class="font-label text-label-sm text-light-on-surface-variant">Avg. Capacity Utilisation</span><p class="font-headline text-headline-lg text-navy-brand mt-1">82%</p></article>
+<main class="flex-1 p-gutter-lg sm:p-page-pad flex flex-col gap-gutter-xl max-w-[1320px] w-full mx-auto" id="club-analytics">
+<div class="flex flex-wrap items-center justify-between gap-gutter-md">
+<h1 class="font-headline text-headline-lg text-light-on-surface" data-club-page-heading="" data-design-text-token="headline-lg">Club Analytics</h1>
+<button class="rounded-lg border border-light-outline-variant bg-light-surface-subtle px-3.5 py-1.5 font-label text-label-sm text-navy-brand hover:bg-light-surface-subtle" type="button">Export CSV</button>
+</div>
+<!-- B. 2 Primary Stats -->
+<section class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-lg tabular-nums">
+<article class="rounded-xl bg-light-surface-card border border-light-outline-variant p-card-pad shadow-[0_2px_10px_rgba(16,33,84,0.04)] flex items-center justify-between gap-gutter-md">
+<div>
+<span class="font-label text-label-sm text-light-on-surface-variant">Total Events (PEKOM)</span>
+<p class="font-headline text-headline-lg text-navy-brand mt-1"><span data-analytics-metric="events">—</span> <span class="font-body text-body-md font-medium text-light-outline">events</span></p>
+</div>
+<button class="inline-flex items-center gap-1.5 rounded-lg border border-light-outline-variant bg-light-surface-card px-3 py-1.5 font-label text-label-sm text-navy-brand shrink-0 cursor-pointer hover:bg-white/90 hover:border-navy-brand/25" data-graph-modal="events" type="button">
+<span aria-hidden="true" class="material-symbols-outlined text-[16px]">show_chart</span>
+<span>View Graph</span>
+</button>
+</article>
+<article class="rounded-xl bg-light-surface-card border border-light-outline-variant p-card-pad shadow-[0_2px_10px_rgba(16,33,84,0.04)] flex items-center justify-between gap-gutter-md">
+<div>
+<span class="font-label text-label-sm text-light-on-surface-variant">Total Registrations</span>
+<p class="font-headline text-headline-lg text-success-green mt-1"><span data-analytics-metric="registrations">—</span> <span class="font-body text-body-md font-medium text-light-outline">registrations</span></p>
+</div>
+<button class="inline-flex items-center gap-1.5 rounded-lg border border-light-outline-variant bg-light-surface-card px-3 py-1.5 font-label text-label-sm text-navy-brand shrink-0 cursor-pointer hover:bg-white/90 hover:border-navy-brand/25" data-graph-modal="registrations" type="button">
+<span aria-hidden="true" class="material-symbols-outlined text-[16px]">show_chart</span>
+<span>View Graph</span>
+</button>
+</article>
 </section>
 <!-- C. Event Analytics -->
-<section class="rounded-xl bg-light-surface-card border border-light-outline-variant p-card-pad flex flex-col gap-gutter-md">
+<section class="rounded-xl bg-light-surface-card border border-light-outline-variant p-card-pad shadow-[0_2px_10px_rgba(16,33,84,0.04)] flex flex-col gap-gutter-md" data-analytics-breakdown="">
 <h2 class="font-headline text-headline-md text-light-on-surface">Events by Category &amp; Type</h2>
 <div class="flex flex-col gap-gutter-sm font-body text-body-sm tabular-nums">
-<div><div class="flex justify-between mb-1"><span>Workshop</span><strong>6 events (43%)</strong></div><div class="h-2.5 rounded-full bg-light-surface-subtle"><div class="h-full w-5/12 rounded-full bg-navy-brand"></div></div></div>
-<div><div class="flex justify-between mb-1"><span>Competition</span><strong>3 events (21%)</strong></div><div class="h-2.5 rounded-full bg-light-surface-subtle"><div class="h-full w-3/12 rounded-full bg-gold-accent"></div></div></div>
-<div><div class="flex justify-between mb-1"><span>Academic Talk</span><strong>3 events (21%)</strong></div><div class="h-2.5 rounded-full bg-light-surface-subtle"><div class="h-full w-3/12 rounded-full bg-navy-hover"></div></div></div>
-<div><div class="flex justify-between mb-1"><span>Career &amp; Club Activity</span><strong>2 events (15%)</strong></div><div class="h-2.5 rounded-full bg-light-surface-subtle"><div class="h-full w-2/12 rounded-full bg-success-green"></div></div></div>
+<div><div class="flex justify-between mb-1"><span></span><strong></strong></div><div class="h-2.5 rounded-full bg-light-surface-card overflow-hidden"><div class="h-full rounded-full bg-navy-brand animate-bar-x"></div></div></div>
+<div><div class="flex justify-between mb-1"><span></span><strong></strong></div><div class="h-2.5 rounded-full bg-light-surface-card overflow-hidden"><div class="h-full rounded-full bg-gold-accent animate-bar-x"></div></div></div>
+<div><div class="flex justify-between mb-1"><span></span><strong></strong></div><div class="h-2.5 rounded-full bg-light-surface-card overflow-hidden"><div class="h-full rounded-full bg-navy-hover animate-bar-x"></div></div></div>
+<div><div class="flex justify-between mb-1"><span></span><strong></strong></div><div class="h-2.5 rounded-full bg-light-surface-card overflow-hidden"><div class="h-full rounded-full bg-success-green animate-bar-x"></div></div></div>
 </div>
 </section>
 <!-- E. Most Popular Events -->
-<section class="rounded-xl bg-light-surface-card border border-light-outline-variant p-card-pad flex flex-col gap-gutter-md">
+<section class="rounded-xl bg-light-surface-card border border-light-outline-variant p-card-pad shadow-[0_2px_10px_rgba(16,33,84,0.04)] flex flex-col gap-gutter-md">
 <h2 class="font-headline text-headline-md text-light-on-surface">Most Popular Events</h2>
 <div class="overflow-x-auto">
 <table class="w-full text-left border-collapse">
-<thead><tr class="border-b border-light-outline-variant font-label text-label-sm text-light-on-surface-variant"><th class="py-2 pr-4">Rank</th><th class="py-2 pr-4">Event Title</th><th class="py-2 pr-4">Category</th><th class="py-2 pr-4">Registrations</th><th class="py-2 pr-4">Capacity</th><th class="py-2 text-right">Utilisation</th></tr></thead>
-<tbody class="divide-y divide-light-outline-variant font-body text-body-sm tabular-nums">
-<tr><td class="py-2.5 pr-4 font-label text-navy-brand">#1</td><td class="py-2.5 pr-4 font-label text-light-on-surface">UM Hackathon 2026</td><td class="py-2.5 pr-4">Competition</td><td class="py-2.5 pr-4">240</td><td class="py-2.5 pr-4">250</td><td class="py-2.5 text-right font-label text-success-green">96%</td></tr>
-<tr><td class="py-2.5 pr-4 font-label text-navy-brand">#2</td><td class="py-2.5 pr-4 font-label text-light-on-surface">Coding Night 2.0</td><td class="py-2.5 pr-4">Workshop</td><td class="py-2.5 pr-4">54</td><td class="py-2.5 pr-4">60</td><td class="py-2.5 text-right font-label text-success-green">90%</td></tr>
-<tr><td class="py-2.5 pr-4 font-label text-navy-brand">#3</td><td class="py-2.5 pr-4 font-label text-light-on-surface">Python &amp; Applied AI Workshop</td><td class="py-2.5 pr-4">Workshop</td><td class="py-2.5 pr-4">48</td><td class="py-2.5 pr-4">60</td><td class="py-2.5 text-right font-label text-navy-brand">80%</td></tr>
+<thead><tr class="border-b border-light-outline-variant/60 font-label text-label-sm text-light-on-surface-variant"><th class="py-2 pr-4">Rank</th><th class="py-2 pr-4">Event Title</th><th class="py-2 pr-4">Category</th><th class="py-2 pr-4">Registrations</th><th class="py-2 pr-4">Capacity</th><th class="py-2 text-right">Utilisation</th></tr></thead>
+<tbody class="divide-y divide-light-outline-variant/50 font-body text-body-sm tabular-nums">
+<tr><td class="py-2.5 pr-4 font-label text-navy-brand"></td><td class="py-2.5 pr-4 font-label text-light-on-surface"></td><td class="py-2.5 pr-4"></td><td class="py-2.5 pr-4"></td><td class="py-2.5 pr-4"></td><td class="py-2.5 text-right font-label text-success-green"></td></tr>
+<tr><td class="py-2.5 pr-4 font-label text-navy-brand"></td><td class="py-2.5 pr-4 font-label text-light-on-surface"></td><td class="py-2.5 pr-4"></td><td class="py-2.5 pr-4"></td><td class="py-2.5 pr-4"></td><td class="py-2.5 text-right font-label text-success-green"></td></tr>
+<tr><td class="py-2.5 pr-4 font-label text-navy-brand"></td><td class="py-2.5 pr-4 font-label text-light-on-surface"></td><td class="py-2.5 pr-4"></td><td class="py-2.5 pr-4"></td><td class="py-2.5 pr-4"></td><td class="py-2.5 text-right font-label text-navy-brand"></td></tr>
 </tbody>
 </table>
 </div>

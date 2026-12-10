@@ -11,6 +11,7 @@
 <link href="/css/student-v3.css" rel="stylesheet"/>
 <link href="/assets/icons/favicon.svg" rel="icon"/>
 <script defer src="/js/api.js"></script>
+<script defer src="/js/shared-header.js"></script>
 <script defer src="/js/student-v3.js"></script>
 <script defer src="/js/student-v3-pages.js"></script>
 <script defer src="/js/student-v3-account.js"></script>
@@ -20,9 +21,40 @@
 <body class="bg-light-surface text-light-on-surface font-body antialiased" data-page="my-registrations">
 <div id="cp-page-root" class="relative min-h-[1024px] w-full flex flex-col overflow-x-clip bg-light-surface">
   <div class="relative z-10 flex-1 flex flex-col min-w-0">
-    <main class="flex-1 p-gutter-lg sm:p-page-pad flex flex-col gap-gutter-xl gap-gutter-lg max-w-6xl w-full mx-auto">
-      <noscript><p class="p-gutter-md font-body text-body-md">CampusPulse needs JavaScript to display your personalised events.</p></noscript>
-    </main>
+    <main class="flex-1 p-gutter-lg sm:p-page-pad flex flex-col gap-gutter-lg max-w-6xl w-full mx-auto">
+<!-- C. Tabs + D. Search & Filters -->
+<div class="flex flex-wrap items-center justify-between gap-gutter-md">
+<div class="inline-flex rounded-lg bg-light-surface-card border border-light-outline-variant shadow-[0_2px_10px_rgba(16,33,84,0.04)] p-1 gap-1" role="tablist">
+<button class="rounded-md bg-navy-brand text-on-navy px-3 py-1.5 font-label text-label-sm" type="button">All Registrations</button>
+<button class="rounded-md px-3 py-1.5 font-label text-label-sm text-light-on-surface-variant hover:text-navy-brand" type="button">Upcoming</button>
+<button class="rounded-md px-3 py-1.5 font-label text-label-sm text-light-on-surface-variant hover:text-navy-brand" type="button">Past</button>
+<button class="rounded-md px-3 py-1.5 font-label text-label-sm text-light-on-surface-variant hover:text-navy-brand" type="button">Cancelled</button>
+</div>
+<div class="flex flex-wrap items-center gap-gutter-sm">
+<input aria-label="Search event name" class="rounded-lg border border-light-outline-variant bg-light-surface-card px-3 py-1.5 font-body text-body-sm cp-registration-search" placeholder="Search event name..." type="search"/>
+<select aria-label="Category" class="rounded-lg border border-light-outline-variant bg-light-surface-card px-3 py-1.5 font-label text-label-sm" id="student-reg-category"></select>
+<select aria-label="Sort registrations" class="rounded-lg border border-light-outline-variant bg-light-surface-card px-3 py-1.5 font-label text-label-sm" id="student-reg-sort"><option value="event">Sort: Event Date</option><option value="registered">Sort: Registration Date</option></select>
+</div>
+</div>
+<!-- E. Registration Cards -->
+<section aria-label="Registered events list" class="flex flex-col gap-gutter-md"></section>
+<template id="student-reg-card"><article class="rounded-xl bg-light-surface-card border border-light-outline-variant shadow-[0_2px_10px_rgba(16,33,84,0.04)] p-card-pad shadow-[0_4px_16px_rgba(24,49,120,0.04)] flex flex-col lg:flex-row lg:items-center justify-between gap-gutter-lg">
+<div class="flex flex-col gap-gutter-xs">
+<div class="flex flex-wrap items-center gap-2" data-reg-pills=""></div>
+<h2 class="font-body text-title-md text-light-on-surface" data-design-text-token="title-md"></h2>
+<div class="font-body text-body-sm text-light-on-surface-variant flex flex-col gap-0.5">
+<p></p>
+<p></p>
+<p></p>
+<p></p>
+</div>
+<div class="flex flex-wrap items-center gap-2 mt-1 font-label text-label-sm" data-reg-badges=""></div>
+</div>
+<div class="flex flex-wrap items-center gap-2 shrink-0">
+<button class="rounded-lg bg-navy-brand text-on-navy px-3.5 py-2 font-label text-label-sm hover:bg-navy-hover" type="button">View Details</button>
+<button class="rounded-lg border border-hibiscus-red text-hibiscus-red px-3.5 py-2 font-label text-label-sm hover:bg-hibiscus-bg" data-open-cancel="" type="button">Cancel Registration</button>
+</div>
+</article></template></main>
   </div>
 </div>
 <script>

@@ -11,6 +11,7 @@
 <link href="/css/student-v3.css" rel="stylesheet"/>
 <link href="/assets/icons/favicon.svg" rel="icon"/>
 <script defer src="/js/api.js"></script>
+<script defer src="/js/shared-header.js"></script>
 <script defer src="/js/student-v3.js"></script>
 <script defer src="/js/student-v3-pages.js"></script>
 <script defer src="/js/student-v3-account.js"></script>
@@ -21,8 +22,51 @@
 <div id="cp-page-root" class="relative min-h-[1024px] w-full flex flex-col overflow-x-clip bg-light-surface">
   <div class="relative z-10 flex-1 flex flex-col min-w-0">
     <main class="flex-1 p-gutter-lg sm:p-page-pad flex flex-col gap-gutter-xl max-w-4xl w-full mx-auto">
-      <noscript><p class="p-gutter-md font-body text-body-md">CampusPulse needs JavaScript to display your personalised events.</p></noscript>
-    </main>
+<!-- Preferences & Notifications -->
+<section class="rounded-xl bg-light-surface-card border border-light-outline-variant shadow-[0_2px_10px_rgba(16,33,84,0.04)] p-card-pad shadow-[0_4px_16px_rgba(24,49,120,0.04)] flex flex-col divide-y divide-light-outline-variant">
+<div class="pb-gutter-lg flex flex-wrap items-center justify-between gap-gutter-md">
+<div><h2 class="font-label text-label-lg text-light-on-surface">Language Preferences</h2><p class="font-body text-body-sm text-light-on-surface-variant">Interface language (separate from AI event translation)</p></div>
+<div class="flex flex-wrap gap-1.5">
+<button class="rounded-lg bg-navy-brand text-on-navy px-3 py-1.5 font-label text-label-sm" data-setting-group="language" data-value="en" type="button">English</button>
+<button class="rounded-lg border border-light-outline-variant px-3 py-1.5 font-label text-label-sm" data-setting-group="language" data-value="ms" type="button">Bahasa Melayu</button>
+</div>
+</div>
+<div class="py-gutter-lg flex flex-wrap items-center justify-between gap-gutter-md">
+<div><h2 class="font-label text-label-lg text-light-on-surface">Appearance</h2><p class="font-body text-body-sm text-light-on-surface-variant">Choose Light Mode or Dark Mode</p></div>
+<div class="flex gap-1.5">
+<button class="rounded-lg bg-navy-brand text-on-navy px-3 py-1.5 font-label text-label-sm" data-setting-group="theme" data-value="light" type="button">Light Mode</button>
+<button class="rounded-lg border border-light-outline-variant px-3 py-1.5 font-label text-label-sm" data-setting-group="theme" data-value="dark" type="button">Dark Mode</button>
+</div>
+</div>
+<div class="py-gutter-lg flex flex-wrap items-center justify-between gap-gutter-md">
+<div><h2 class="font-label text-label-lg text-light-on-surface">Default Event Reminder</h2><p class="font-body text-body-sm text-light-on-surface-variant">Applied automatically when registering for new events</p></div>
+<select aria-label="Default Event Reminder" class="rounded-lg border border-light-outline-variant px-3 py-1.5 font-label text-label-sm" id="student-reminder"><option value="1D">1 Day Before</option><option value="1H">1 Hour Before</option><option value="3D">3 Days Before</option><option value="NONE">None</option></select>
+</div>
+<div class="pt-gutter-lg flex flex-col gap-gutter-md font-body text-body-sm">
+<label class="flex items-center justify-between gap-gutter-md cursor-pointer">
+<span>Enable event reminders</span>
+<span class="relative inline-flex items-center shrink-0">
+<input checked="" class="sr-only peer" data-student-setting="eventReminders" type="checkbox"/>
+<span class="toggle-track"></span>
+</span>
+</label>
+<label class="flex items-center justify-between gap-gutter-md cursor-pointer">
+<span>Registration update notifications</span>
+<span class="relative inline-flex items-center shrink-0">
+<input checked="" class="sr-only peer" data-student-setting="registrationUpdates" type="checkbox"/>
+<span class="toggle-track"></span>
+</span>
+</label>
+<label class="flex items-center justify-between gap-gutter-md cursor-pointer">
+<span>Event update notifications</span>
+<span class="relative inline-flex items-center shrink-0">
+<input checked="" class="sr-only peer" data-student-setting="eventUpdates" type="checkbox"/>
+<span class="toggle-track"></span>
+</span>
+</label>
+</div>
+</section>
+</main>
   </div>
 </div>
 <script>

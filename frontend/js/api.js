@@ -113,15 +113,15 @@ const CampusPulseApi = (() => {
 
     // login helper: body shape { id, password } - the 'id' may be a
     // user ID (S001) or a UM email (aiman@siswa.um.edu.my)
-    const login  = (id, password) => post("/api/auth/login", { id, password });
+    const login  = (id, password, appearance = {}) => post("/api/auth/login", { ...appearance, id, password });
     // create a new account (login page Create Account tab):
     // body shape { name, email, password, role: "STUDENT"|"CLUB_ADMIN" }
-    const registerAccount = (name, email, password, role) =>
-        post("/api/auth/register", { name, email, password, role });
+    const registerAccount = (name, email, password, role, appearance = {}) =>
+        post("/api/auth/register", { ...appearance, name, email, password, role });
     async function logout() {
         await CampusPulseTheme.whenSaved();
         const result = await post("/api/auth/logout", {});
-        CampusPulseTheme.chooseGuest(CampusPulseTheme.current);
+        CampusPulseTheme.clearEntry();
         return result;
     }
     const me     = ()             => get("/api/auth/me");

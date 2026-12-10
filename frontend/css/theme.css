@@ -1,4 +1,4 @@
-﻿/* DarkMode.zip palette. Existing light utilities keep their light values. */
+/* DarkMode.zip palette. Existing light utilities keep their light values. */
 html.dark {
     color-scheme: dark;
     --theme-surface: #000;
@@ -126,24 +126,23 @@ html.dark :is(dialog.cp-modal, #bg-style-popover) {
     color: var(--theme-text);
     border-color: var(--theme-border);
 }
-html.dark .club-trend > span, html.dark .chart-bar:not(.muted, .current) { background-color: var(--theme-link); }
+html.dark .chart-bar:not(.muted, .current) { background-color: var(--theme-link); }
 html.dark .chart-bar.muted { background-color: var(--theme-border); }
 
 html.dark body.cp-gradient-bg .bg-light-surface { background-color: transparent; }
-html.dark body.cp-gradient-bg #cp-ambient-backdrop,
-html.dark .workspace-gradient .workspace-backdrop { background: var(--theme-ambient); }
-html.dark :is(#cp-ambient-backdrop > div:not(#cp-ambient-sheen), .workspace-mist) {
+html.dark .cp-ambient-mist {
     mix-blend-mode: screen;
     opacity: .42;
     filter: blur(60px) saturate(1.2);
 }
-html.dark :is(#cp-ambient-backdrop > div:nth-child(odd), .workspace-mist:nth-child(odd)) { background: var(--theme-mist-navy); }
-html.dark :is(#cp-ambient-backdrop > div:nth-child(even), .workspace-mist:nth-child(even)) { background: var(--theme-mist-gold); }
+html.dark .cp-ambient-mist:nth-child(odd) { background: var(--theme-mist-navy); }
+html.dark .cp-ambient-mist:nth-child(even) { background: var(--theme-mist-gold); }
 html.dark #cp-ambient-sheen { opacity: 0; }
 html.dark body.cp-gradient-bg .bg-light-surface-card,
 html.dark .workspace-gradient main .bg-light-surface-card {
     background-color: rgb(18 18 18 / 72%) !important;
     background-image: var(--theme-glass) !important;
+    backdrop-filter: blur(24px) saturate(150%);
     border-color: var(--theme-glass-border) !important;
     box-shadow: var(--theme-glass-shadow) !important;
 }
@@ -168,16 +167,9 @@ html.dark .via-white\/25 { --tw-gradient-stops: var(--tw-gradient-from), rgb(18 
 html.dark .to-white\/55 { --tw-gradient-to: rgb(18 18 18 / 55%) var(--tw-gradient-to-position); }
 
 html.dark .admin-toast.toast-info { color: var(--theme-gold); }
-html.dark .login-card .field label { color: var(--theme-text); }
-html.dark .login-card .input:focus { border-color: var(--theme-gold); }
 html.dark :is(.exp-card, .interest-card)[data-selected="true"] { border-color: var(--theme-gold); }
 
-html.dark #quick-setup {
-    isolation: isolate;
-    background: var(--theme-ambient) fixed;
-}
-html.dark #quick-setup .workspace-backdrop { background: var(--theme-ambient); }
-html.dark #quick-setup [data-step] main.bg-light-surface-card {
+html.dark #quick-setup.cp-gradient-bg [data-step] main.bg-light-surface-card {
     background-color: rgb(18 18 18 / 72%);
     background-image: var(--theme-glass);
     border-color: var(--theme-glass-border);
@@ -188,3 +180,224 @@ html.dark #quick-setup [data-combobox][data-open="true"] input:not([aria-invalid
     box-shadow: 0 0 0 1px var(--theme-gold) inset, 0 0 0 4px rgb(255 212 59 / 25%);
 }
 html.dark #quick-setup [role="option"][data-highlighted] { outline-color: var(--theme-gold); }
+
+/* The archive uses exact vertical pixel offsets for the dark mist. */
+@keyframes crest-mist-drift-1 { 0% { transform: translate3d(0, 0, 0) scale(1); } 33% { transform: translate3d(30vw, -266px, 0) scale(1.22); } 66% { transform: translate3d(48vw, -102px, 0) scale(0.92); } 100% { transform: translate3d(20vw, -409px, 0) scale(1.16); } }
+@keyframes crest-mist-drift-2 { 0% { transform: translate3d(0, 0, 0) scale(1); } 35% { transform: translate3d(-32vw, 225px, 0) scale(1.24); } 70% { transform: translate3d(-16vw, -286px, 0) scale(0.9); } 100% { transform: translate3d(-42vw, -61px, 0) scale(1.15); } }
+@keyframes crest-mist-drift-3 { 0% { transform: translate3d(0, 0, 0) scale(0.92); } 40% { transform: translate3d(34vw, 245px, 0) scale(1.2); } 75% { transform: translate3d(14vw, 389px, 0) scale(1); } 100% { transform: translate3d(42vw, 102px, 0) scale(1.22); } }
+@keyframes crest-mist-drift-4 { 0% { transform: translate3d(0, 0, 0) scale(1); } 50% { transform: translate3d(-28vw, 286px, 0) scale(1.2); } 100% { transform: translate3d(20vw, 184px, 0) scale(0.94); } }
+
+
+/* Tailwind preflight excludes native button bevels from the reference. */
+:where(html.dark button, html.dark input[type="button"], html.dark input[type="submit"]) {
+    appearance: none;
+    border: 0 solid var(--theme-border);
+}
+
+/* Shared reference entrance, menu and calendar motion. */
+@keyframes cp-headline-in {
+    0% { opacity: 0; transform: translateY(10px); filter: blur(3px); }
+    100% { opacity: 1; transform: translateY(0); filter: blur(0); }
+}
+@keyframes cp-card-in {
+    0% { opacity: 0; transform: translateY(14px) scale(0.985); }
+    100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes cp-domino-item {
+    0% { opacity: 0; transform: translateY(-6px) scale(0.97); }
+    100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes event-date-pop {
+    0% {
+        transform: translateY(0) scale(1);
+        box-shadow: none;
+    }
+    18%, 72% {
+        transform: translateY(-5px) scale(1.06);
+        box-shadow: 0 12px 26px rgba(24, 49, 120, 0.22), 0 0 0 2px #F2C51B;
+        background-color: rgba(254, 247, 214, 0.94);
+    }
+    100% {
+        transform: translateY(0) scale(1);
+        box-shadow: none;
+    }
+}
+.animate-event-date-pop {
+    position: relative;
+    z-index: 10;
+    animation: event-date-pop 1.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+html.dark .animate-event-date-pop {
+    animation: event-date-pop-shadow 1.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+@keyframes event-date-pop-shadow {
+    0%, 100% {
+        box-shadow: none;
+    }
+    18%, 72% {
+        box-shadow: 0 0 0 2px #F2C51B;
+        background-color: rgba(242, 197, 27, 0.24);
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    html.dark .workspace-page-title,
+    html.dark .workspace-club-page-heading {
+        animation: cp-headline-in 380ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    html.dark .workspace-shell main > :is(section, article):not([role="dialog"]) {
+        animation: cp-card-in 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    html.dark .workspace-menu-panel > * {
+        animation: cp-domino-item 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    html.dark .workspace-menu-panel > :nth-child(2) { animation-delay: 55ms; }
+    html.dark .workspace-menu-panel > :nth-child(3) { animation-delay: 110ms; }
+    html.dark .workspace-menu-panel > :nth-child(4) { animation-delay: 165ms; }
+    html.dark .workspace-menu-panel > :nth-child(5) { animation-delay: 220ms; }
+    html.dark .workspace-menu-panel > :nth-child(6) { animation-delay: 275ms; }
+
+    html.dark :is(.workspace-shell, #quick-setup)
+        :is(button:not(:disabled), [role="button"]):not([aria-disabled="true"]) {
+        transition: transform 150ms ease-out, translate 150ms ease-out, scale 150ms ease-out,
+            box-shadow 150ms ease-out, background-color 150ms ease-out,
+            border-color 150ms ease-out, color 150ms ease-out;
+    }
+    html.dark :is(.workspace-shell, #quick-setup)
+        :is(button:not(:disabled), [role="button"]):not([aria-disabled="true"]):hover {
+        translate: 0 -2px;
+        scale: 1.03;
+        box-shadow: 0 6px 16px rgb(24 49 120 / 16%);
+    }
+    html.dark :is(.workspace-shell, #quick-setup)
+        :is(button:not(:disabled), [role="button"]):not([aria-disabled="true"]):active {
+        translate: 0 0;
+        scale: 1;
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    html.dark .animate-event-date-pop { animation: none !important; }
+}
+
+/* ============ animated seats progress bars ============ */
+@keyframes cp-bar-grow {
+    0% { transform: scaleX(0); }
+    100% { transform: scaleX(1); }
+}
+@keyframes cp-bar-shimmer {
+    0% { transform: translateX(-100%); }
+    100% { transform: translateX(220%); }
+}
+.cp-bar-fill {
+    position: relative;
+    overflow: hidden;
+    transform-origin: left center;
+    animation: cp-bar-grow 900ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    will-change: transform;
+}
+.cp-bar-fill::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    width: 45%;
+    background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.52) 50%, transparent 100%);
+    animation: cp-bar-shimmer 2.4s ease-in-out infinite;
+    will-change: transform;
+}
+.cp-bar-delay-1 { animation-delay: 80ms; }
+.cp-bar-delay-1::after { animation-delay: 200ms; }
+.cp-bar-delay-2 { animation-delay: 160ms; }
+.cp-bar-delay-2::after { animation-delay: 450ms; }
+.cp-bar-delay-3 { animation-delay: 240ms; }
+.cp-bar-delay-3::after { animation-delay: 700ms; }
+.cp-bar-delay-4 { animation-delay: 320ms; }
+.cp-bar-delay-4::after { animation-delay: 950ms; }
+.cp-bar-delay-5 { animation-delay: 400ms; }
+.cp-bar-delay-5::after { animation-delay: 1200ms; }
+.cp-bar-delay-6 { animation-delay: 480ms; }
+.cp-bar-delay-6::after { animation-delay: 1450ms; }
+@media (prefers-reduced-motion: reduce) {
+    .cp-bar-fill,
+    .cp-bar-fill::after {
+        animation: none !important;
+        transform: none !important;
+    }
+}
+
+@keyframes mist-drift-1 { 0% { transform: translate3d(0, 0, 0) scale(1); } 33% { transform: translate3d(30vw, -26vh, 0) scale(1.22); } 66% { transform: translate3d(48vw, -10vh, 0) scale(0.92); } 100% { transform: translate3d(20vw, -40vh, 0) scale(1.16); } }
+@keyframes mist-drift-2 { 0% { transform: translate3d(0, 0, 0) scale(1); } 35% { transform: translate3d(-32vw, 22vh, 0) scale(1.24); } 70% { transform: translate3d(-16vw, -28vh, 0) scale(0.9); } 100% { transform: translate3d(-42vw, -6vh, 0) scale(1.15); } }
+@keyframes mist-drift-3 { 0% { transform: translate3d(0, 0, 0) scale(0.92); } 40% { transform: translate3d(34vw, 24vh, 0) scale(1.2); } 75% { transform: translate3d(14vw, 38vh, 0) scale(1); } 100% { transform: translate3d(42vw, 10vh, 0) scale(1.22); } }
+@keyframes mist-drift-4 { 0% { transform: translate3d(0, 0, 0) scale(1); } 50% { transform: translate3d(-28vw, 28vh, 0) scale(1.2); } 100% { transform: translate3d(20vw, 18vh, 0) scale(0.94); } }
+
+/* Shared workspace gradient and glass from Student Home, Club Dashboard and System Admin. */
+#cp-ambient-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    display: none;
+    overflow: hidden;
+    pointer-events: none;
+    background: linear-gradient(to bottom right, #c4d6fc, #eaeffc, #fce4a6);
+}
+body.cp-gradient-bg #cp-ambient-backdrop,
+.workspace-gradient #cp-ambient-backdrop { display: block; }
+.workspace-shell > #cp-ambient-backdrop { z-index: -1; }
+.cp-ambient-mist {
+    position: fixed;
+    border-radius: 50%;
+    filter: blur(64px);
+}
+.cp-ambient-mist:nth-child(1) {
+    top: -96px; right: -80px; width: 580px; height: 580px;
+    background: linear-gradient(to bottom right, rgb(24 49 120 / 35%), rgb(99 102 241 / 25%), rgb(56 189 248 / 25%));
+}
+.cp-ambient-mist:nth-child(2) {
+    top: 33.333%; left: 25%; width: 460px; height: 460px;
+    background: linear-gradient(to top right, rgb(59 130 246 / 25%), rgb(129 140 248 / 20%), rgb(167 139 250 / 20%));
+}
+.cp-ambient-mist:nth-child(3) {
+    bottom: -96px; left: -80px; width: 540px; height: 540px;
+    background: linear-gradient(to top right, rgb(242 197 27 / 35%), rgb(248 113 113 / 25%), rgb(244 63 94 / 25%));
+}
+.cp-ambient-mist:nth-child(4) {
+    right: 25%; bottom: 25%; width: 460px; height: 460px;
+    background: linear-gradient(to top right, rgb(239 68 68 / 28%), rgb(251 113 133 / 25%), rgb(252 211 77 / 20%));
+}
+.cp-ambient-mist:nth-child(5) {
+    top: 25%; right: -64px; width: 440px; height: 440px;
+    background: linear-gradient(to bottom left, rgb(252 211 77 / 30%), rgb(242 197 27 / 25%), rgb(94 234 212 / 25%));
+}
+.cp-ambient-mist:nth-child(6) {
+    top: -64px; left: 25%; width: 400px; height: 400px;
+    background: linear-gradient(to bottom right, rgb(125 211 252 / 30%), rgb(242 197 27 / 25%), rgb(251 113 133 / 25%));
+}
+#cp-ambient-sheen {
+    position: fixed;
+    inset: 0;
+    background: linear-gradient(to top right, transparent, rgb(255 255 255 / 25%), rgb(255 255 255 / 55%));
+}
+@media (prefers-reduced-motion: no-preference) {
+    .cp-ambient-mist { will-change: transform; }
+    .cp-ambient-mist.animate-mist-1 { animation: mist-drift-1 6.5s ease-in-out infinite alternate; }
+    .cp-ambient-mist.animate-mist-2 { animation: mist-drift-2 8s ease-in-out infinite alternate; }
+    .cp-ambient-mist.animate-mist-3 { animation: mist-drift-3 9s ease-in-out infinite alternate; }
+    .cp-ambient-mist.animate-mist-4 { animation: mist-drift-4 7.5s ease-in-out infinite alternate; }
+    html.dark .cp-ambient-mist.animate-mist-1 { animation-name: crest-mist-drift-1; }
+    html.dark .cp-ambient-mist.animate-mist-2 { animation-name: crest-mist-drift-2; }
+    html.dark .cp-ambient-mist.animate-mist-3 { animation-name: crest-mist-drift-3; }
+    html.dark .cp-ambient-mist.animate-mist-4 { animation-name: crest-mist-drift-4; }
+}
+html.dark #cp-ambient-backdrop { background: var(--theme-ambient); }
+html:not(.dark) body.cp-gradient-bg .bg-light-surface-card,
+html:not(.dark) .workspace-gradient main .bg-light-surface-card {
+    background-color: rgb(255 255 255 / 35%);
+    background-image: linear-gradient(135deg, rgb(255 255 255 / 45%), rgb(255 255 255 / 25%));
+    backdrop-filter: blur(24px) saturate(150%);
+    border-color: rgb(255 255 255 / 75%) !important;
+    box-shadow: 0 8px 32px rgb(16 33 84 / 6%), inset 0 1px 0 rgb(255 255 255 / 85%);
+}
+html:not(.dark) body.cp-gradient-bg .bg-light-surface-subtle {
+    background-color: rgb(255 255 255 / 48%);
+    backdrop-filter: blur(12px);
+    border-color: rgb(255 255 255 / 65%);
+}

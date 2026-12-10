@@ -380,6 +380,8 @@ role (403 otherwise). Statistics are computed in Java over the real arrays.
 
 ### GET /api/admin/users, DELETE /api/admin/users/{id}
 
+Student entries include the stored `faculty` for the User Management and Event Approvals filters. This field uses the existing System Admin access check.
+
 | | |
 |---|---|
 | Purpose | GET: user list (role filter + name search). DELETE: remove a user |
@@ -528,3 +530,19 @@ docs/STUDENT_V3_INTEGRATION_REPORT.md).
 - PUT /api/admin/clubs updates a club identity or assigns an existing Club Admin. Student event requests retain the System Admin approval workflow.
 
 **Administrator appearance.** `GET/PUT /api/admin/account` returns and accepts `backgroundMode`. `GET/PUT /api/club/workspace` returns it in `profile.backgroundMode` and accepts it as a top-level PUT field. Both accept `solid` or `gradient` and default older records to `gradient`. Invalid values return 409. Writes use the existing role, session and XHR checks.
+
+### Audit Log summary
+
+`GET /api/admin/audit` includes a `summary` object containing the counts
+`total`, `moderation`, `governance` (user and club updates), and `security`
+for the preceding 30 days. The summary is independent of the active search,
+category and page. The response's top-level `total` still counts filtered
+results. Existing System Admin access checks and CSV export are unchanged.
+
+### Club moderation notices
+
+`GET /api/club/notifications` and the notification list in
+`GET /api/club/workspace` include a `MODERATION` entry when System Admin
+revokes or removes a club event. The entry's `message` carries the recorded
+reason. Club Admins can mark it read through the existing notification endpoint.
+Club ownership rules still control which notices the session receives.

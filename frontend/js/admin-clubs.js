@@ -7,24 +7,33 @@
 "use strict";
 
 (() => {
-    const { t, node, icon, toast, friendly, run, confirmModal, modal, onPageReady } = window.AdminUI;
+    const { t, node, toast, friendly, run, modal, onPageReady } = window.AdminUI;
     const api = window.CampusPulseApi;
 
     let clubs = [];
+    let assignedAdmins = new Map();
+    const facultyFilter = document.getElementById("filter-club-faculty");
+    const sort = document.getElementById("sort-clubs");
+
+    function byEvents(a, b) {
+        return b.events - a.events || a.club.localeCompare(b.club);
+    }
 
     function matchesSearch(club) {
         const q = (document.getElementById("club-search").value || "").toLowerCase();
-        return !q || club.club.toLowerCase().indexOf(q) >= 0;
+        if (facultyFilter.value !== "all" && club.faculty !== facultyFilter.value) return false;
+        return !q || (club.club + " " + (club.faculty || "")).toLowerCase().includes(q);
     }
 
     function filterRows() {
         const tbody = document.getElementById("clubs-tbody");
         tbody.replaceChildren();
-        const rows = clubs.filter(matchesSearch);
+        const rows = clubs.filter(matchesSearch).sort(sort.value === "name"
+            ? (a, b) => a.club.localeCompare(b.club) : byEvents);
         if (!rows.length) {
             const tr = node("tr");
             const td = node("td", t("empty.none"), "py-3 text-light-on-surface-variant");
-            td.colSpan = 5;
+            td.colSpan = 6;
             tr.appendChild(td);
             tbody.appendChild(tr);
             return;
@@ -33,14 +42,15 @@
     }
 
     function drawRow(club, tbody) {
-        const tr = node("tr");
+        const tr = node("tr", null, "admin-data-row");
+        tr.appendChild(node("td", club.faculty || "—", "text-light-on-surface-variant"));
         tr.appendChild(node("td", club.club, "font-label text-label-md text-light-on-surface"));
-        tr.appendChild(node("td", club.admins, "text-light-on-surface-variant"));
+        tr.appendChild(node("td", assignedAdmins.get(club.club)?.join(", ") || "—", "text-light-on-surface-variant"));
         tr.appendChild(node("td", String(club.events), "tabular-nums"));
         tr.appendChild(node("td", String(club.registrations), "tabular-nums"));
         const actions = node("td", null, "text-right");
         const group = node("div", null, "inline-flex items-center gap-1.5");
-        const details = node("button", t("action.viewDetails"), "rounded-lg border border-light-outline-variant bg-light-surface-card px-2.5 py-1 font-label text-label-sm text-navy-brand hover:bg-light-surface-subtle");
+        const details = node("button", "Club Details", "rounded-lg bg-navy-brand text-on-navy px-2.5 py-1 font-label text-label-sm hover:bg-navy-hover");
         details.type = "button";
         details.addEventListener("click", () => openDetails(club));
         const edit = node("button", "Edit", "rounded-lg border border-light-outline-variant bg-light-surface-card px-2.5 py-1 font-label text-label-sm text-navy-brand hover:bg-light-surface-subtle");
@@ -58,24 +68,21 @@
     function drawActive() {
         const host = document.getElementById("active-clubs");
         host.replaceChildren();
-        const ranked = clubs.slice().sort((a, b) => b.events - a.events).slice(0, 5);
+        const ranked = clubs.slice().sort(byEvents).slice(0, 3);
         if (!ranked.length) {
-            host.appendChild(node("p", t("empty.none"), "font-body text-body-sm text-light-on-surface-variant"));
-            return;
+            const row = node("tr");
+            const cell = node("td", t("empty.none"), "py-3 text-light-on-surface-variant");
+            cell.colSpan = 4;
+            row.append(cell);
+            host.append(row);
         }
-        const max = Math.max(1, ...ranked.map((c) => c.events));
-        ranked.forEach((club, i) => {
-            const li = node("li", null, "flex flex-col gap-gutter-xs");
-            const head = node("div", null, "flex items-center justify-between");
-            head.append(
-                node("span", (i + 1) + ". " + club.club, "font-label text-label-md text-light-on-surface"),
-                node("span", String(club.events), "font-label text-label-sm text-navy-brand tabular-nums"));
-            const track = node("div", null, "h-2 rounded-full bg-light-surface-subtle w-full");
-            const fill = node("div", null, "h-2 rounded-full bg-navy-brand");
-            fill.style.width = Math.round(club.events * 100 / max) + "%";
-            track.appendChild(fill);
-            li.append(head, track);
-            host.appendChild(li);
+        ranked.forEach((club, index) => {
+            const row = node("tr", null, "admin-data-row");
+            row.append(node("td", index + 1),
+                node("td", club.club, "font-label text-label-md"),
+                node("td", club.events),
+                node("td", club.registrations, "text-right"));
+            host.append(row);
         });
     }
 
@@ -219,7 +226,32 @@
 
     async function load() {
         try {
-            clubs = await api.adminClubs();
+            const [records, admins, events] = await Promise.all([
+                api.adminClubs(), api.adminUsers({ role: "CLUB_ADMIN" }),
+                api.adminEvents({ status: "APPROVED", when: "upcoming" })
+            ]);
+            clubs = records;
+            assignedAdmins = new Map();
+            for (const admin of admins) {
+                const names = assignedAdmins.get(admin.club) || [];
+                names.push(admin.name + " (" + admin.id + ")");
+                assignedAdmins.set(admin.club, names);
+            }
+            const activeClubs = new Set(events.map((event) => event.club));
+            const counts = {
+                clubs: clubs.length,
+                admins: admins.length,
+                upcoming: clubs.filter((club) => activeClubs.has(club.club)).length,
+                events: clubs.reduce((total, club) => total + club.events, 0)
+            };
+            for (const metric of document.querySelectorAll("[data-club-count]")) {
+                metric.textContent = counts[metric.dataset.clubCount].toLocaleString();
+            }
+            const current = facultyFilter.value;
+            const faculties = [...new Set(clubs.map((club) => club.faculty).filter(Boolean))].sort();
+            facultyFilter.replaceChildren(new Option("All faculties", "all"),
+                ...faculties.map((faculty) => new Option(faculty, faculty)));
+            facultyFilter.value = faculties.includes(current) ? current : "all";
         } catch (err) {
             toast(friendly(err), "error");
             return;
@@ -229,7 +261,16 @@
     }
 
     onPageReady(() => {
-        document.getElementById("club-search").addEventListener("input", filterRows);
+        const search = document.getElementById("club-search");
+        search.addEventListener("input", filterRows);
+        facultyFilter.addEventListener("change", filterRows);
+        sort.addEventListener("change", filterRows);
+        document.getElementById("reset-club-filters").addEventListener("click", () => {
+            search.value = "";
+            facultyFilter.value = "all";
+            sort.value = "events";
+            filterRows();
+        });
         document.getElementById("add-club-btn").addEventListener("click", openCreate);
         load();
     });

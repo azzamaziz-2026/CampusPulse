@@ -9,69 +9,164 @@
     <link rel="stylesheet" href="/css/admin.css">
     <link rel="icon" href="/assets/icons/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/css/theme.css">
+<link rel="stylesheet" href="/css/shared-header.css">
 </head>
 <body class="bg-light-surface text-light-on-surface font-body antialiased" data-page="logs">
 <div id="app">
-    <main class="flex-1 p-gutter-lg sm:p-page-pad flex flex-col gap-gutter-xl max-w-6xl w-full mx-auto">
-
-        <div class="flex flex-wrap items-center justify-between gap-gutter-md">
-            <p class="font-body text-body-md text-light-on-surface-variant" data-i18n="log.subtitle">Persistent, append-only audit trail of every administrative action.</p>
-            <a id="export-csv" href="/api/admin/audit/export" class="rounded-lg bg-light-surface-subtle text-navy-brand px-4 py-2 font-label text-label-md hover:bg-light-outline-variant transition-colors inline-flex items-center gap-gutter-sm">
-                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">download</span>
-                <span data-i18n="log.export">Export Log CSV</span>
-            </a>
-        </div>
-
-        <!-- Filters -->
-        <section aria-label="Search and filter audit entries" class="rounded-xl bg-light-surface-card border border-light-outline-variant p-gutter-lg shadow-card grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-md items-end">
-            <label class="lg:col-span-2 flex flex-col gap-gutter-xs">
-                <span class="font-label text-label-sm text-light-on-surface-variant" data-i18n="log.search">Search</span>
-                <input type="search" id="audit-search" placeholder="Log ID, actor, target…" class="w-full">
-            </label>
-            <label class="flex flex-col gap-gutter-xs">
-                <span class="font-label text-label-sm text-light-on-surface-variant" data-i18n="log.category">Category</span>
-                <select id="filter-category" class="w-full">
-                    <option value="ALL">All</option>
-                    <option value="MODERATION">Moderation</option>
-                    <option value="USERS">Users &amp; Roles</option>
-                    <option value="CLUBS">Clubs</option>
-                    <option value="SECURITY">Security</option>
-                </select>
-            </label>
-            <button type="button" id="reset-filters" class="rounded-lg border border-light-outline-variant bg-light-surface-subtle px-3 py-2 font-label text-label-sm text-navy-brand hover:bg-light-outline-variant" data-i18n="action.resetFilters">Reset Filters</button>
+      <main class="flex-1 p-gutter-lg sm:p-page-pad flex flex-col gap-gutter-xl max-w-[1320px] w-full mx-auto">
+        <!-- Page Header -->
+        <section aria-label="Page title" class="flex flex-wrap items-center justify-between gap-gutter-md">
+          <h1 data-admin-page-heading data-i18n="nav.logs" class="font-headline text-headline-lg text-light-on-surface">System Audit Log</h1>
         </section>
 
-        <!-- Table -->
-        <section aria-label="Audit log table" class="rounded-xl bg-light-surface-card border border-light-outline-variant p-card-pad shadow-card overflow-x-auto">
-            <table class="admin-table w-full">
-                <thead>
-                    <tr>
-                        <th data-i18n="log.id">Log ID</th>
-                        <th data-i18n="log.timestamp">Timestamp</th>
-                        <th data-i18n="log.actor">Actor</th>
-                        <th data-i18n="log.action">Action</th>
-                        <th data-i18n="log.target">Target</th>
-                        <th data-i18n="log.category">Category</th>
-                        <th data-i18n="log.outcome">Outcome</th>
-                        <th class="text-right" data-i18n="table.action">Action</th>
-                    </tr>
-                </thead>
-                <tbody id="audit-tbody"></tbody>
-            </table>
+
+        <!-- 1. Summary KPI Row -->
+        <section aria-label="Audit log summary" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-lg items-stretch tabular-nums">
+          <article class="h-full rounded-xl bg-light-surface-card border border-light-outline-variant p-card-pad shadow-[0_4px_16px_rgba(24,49,120,0.04)] flex flex-col justify-between gap-1">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">Total Log Entries</span>
+            <p data-design-text-token="headline-lg" class="font-headline text-headline-lg text-navy-brand mt-1" data-log-metric="total">—</p>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">last 30 days</span>
+          </article>
+
+          <article class="h-full rounded-xl bg-light-surface-card border border-light-outline-variant p-card-pad shadow-[0_4px_16px_rgba(24,49,120,0.04)] flex flex-col justify-between gap-1">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">Moderation Decisions</span>
+            <p data-design-text-token="headline-lg" class="font-headline text-headline-lg text-navy-brand mt-1" data-log-metric="moderation">—</p>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">approvals &amp; rejections</span>
+          </article>
+
+          <article class="h-full rounded-xl bg-light-surface-card border border-light-outline-variant p-card-pad shadow-[0_4px_16px_rgba(24,49,120,0.04)] flex flex-col justify-between gap-1">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">Role &amp; Club Updates</span>
+            <p data-design-text-token="headline-lg" class="font-headline text-headline-lg text-navy-brand mt-1" data-log-metric="governance">—</p>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">access &amp; governance</span>
+          </article>
+
+          <article class="h-full rounded-xl bg-light-surface-card border border-light-outline-variant p-card-pad shadow-[0_4px_16px_rgba(24,49,120,0.04)] flex flex-col justify-between gap-1">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">Security Events</span>
+            <p data-design-text-token="headline-lg" class="font-headline text-headline-lg text-hibiscus-red mt-1" data-log-metric="security">—</p>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">SSO &amp; policy changes</span>
+          </article>
         </section>
 
-        <!-- Pagination -->
-        <div class="flex items-center justify-between gap-gutter-md">
-            <p id="page-info" class="font-label text-label-sm text-light-on-surface-variant"></p>
-            <div class="flex items-center gap-gutter-sm">
-                <button type="button" id="prev-page" class="rounded-lg border border-light-outline-variant bg-light-surface-card px-4 py-2 font-label text-label-md text-light-on-surface hover:bg-light-surface-subtle disabled:opacity-50">Previous</button>
-                <button type="button" id="next-page" class="rounded-lg border border-light-outline-variant bg-light-surface-card px-4 py-2 font-label text-label-md text-light-on-surface hover:bg-light-surface-subtle disabled:opacity-50">Next</button>
+        <!-- 2. Audit Log Table Card -->
+        <section aria-label="System audit log entries" class="rounded-xl bg-light-surface-card border border-light-outline-variant p-card-pad shadow-[0_4px_16px_rgba(24,49,120,0.04)] flex flex-col gap-gutter-lg">
+
+          <!-- Header & Export Action -->
+          <div class="flex flex-wrap items-center justify-between gap-gutter-md">
+            <div>
+              <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface">Activity &amp; Audit Trail</h2>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant mt-0.5">Immutable record of event moderation, user role assignments, club approvals, and security changes.</p>
             </div>
-        </div>
-    </main>
+            <a href="/api/admin/audit/export" id="export-log-btn" class="inline-flex items-center gap-1.5 rounded-lg bg-navy-brand text-on-navy px-4 py-2 font-label text-label-sm hover:bg-navy-hover transition-colors duration-state-change ease-state-change shrink-0">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">download</span>
+              <span data-i18n="log.export">Export Log CSV</span>
+            </a>
+          </div>
+
+          <!-- Filters & Search Toolbar -->
+          <div class="log-toolbar flex flex-col lg:flex-row lg:items-center justify-between gap-gutter-md pt-gutter-sm border-t">
+            <!-- Category Filter Pills -->
+            <div class="flex flex-wrap items-center gap-gutter-sm" role="group" aria-label="Filter by log category">
+              <button type="button" data-category="all" aria-pressed="true" class="log-cat-btn rounded-full bg-navy-brand text-on-navy px-3.5 py-1.5 font-label text-label-sm transition-colors duration-state-change ease-state-change">All</button>
+              <button type="button" data-category="moderation" aria-pressed="false" class="log-cat-btn rounded-full bg-light-surface-subtle text-light-on-surface-variant hover:bg-light-outline-variant/60 px-3.5 py-1.5 font-label text-label-sm transition-colors duration-state-change ease-state-change">Moderation</button>
+              <button type="button" data-category="users" aria-pressed="false" class="log-cat-btn rounded-full bg-light-surface-subtle text-light-on-surface-variant hover:bg-light-outline-variant/60 px-3.5 py-1.5 font-label text-label-sm transition-colors duration-state-change ease-state-change">Users &amp; Roles</button>
+              <button type="button" data-category="clubs" aria-pressed="false" class="log-cat-btn rounded-full bg-light-surface-subtle text-light-on-surface-variant hover:bg-light-outline-variant/60 px-3.5 py-1.5 font-label text-label-sm transition-colors duration-state-change ease-state-change">Clubs</button>
+              <button type="button" data-category="security" aria-pressed="false" class="log-cat-btn rounded-full bg-light-surface-subtle text-light-on-surface-variant hover:bg-light-outline-variant/60 px-3.5 py-1.5 font-label text-label-sm transition-colors duration-state-change ease-state-change">Security</button>
+            </div>
+
+            <!-- Search Input -->
+            <div class="log-search-wrap relative w-full">
+              <span class="material-symbols-outlined text-[18px] text-light-on-surface-variant absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true">search</span>
+              <input type="search" id="log-search" aria-label="Search" placeholder="Search log ID, actor, or target..." class="w-full rounded-lg border border-light-outline-variant bg-light-surface pl-9 pr-3 py-2 font-body text-body-sm text-light-on-surface placeholder:text-light-on-surface-variant focus:border-navy-brand focus:ring-navy-brand">
+            </div>
+          </div>
+
+          <!-- Log Table -->
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse font-body text-body-sm tabular-nums">
+              <thead>
+                <tr class="border-b border-light-outline-variant text-light-on-surface-variant font-label text-label-sm">
+                  <th class="py-3 pr-4 font-semibold" data-i18n="log.timestamp">Timestamp</th>
+                  <th class="py-3 pr-4 font-semibold" data-i18n="log.id">Log ID</th>
+                  <th class="py-3 pr-4 font-semibold" data-i18n="log.actor">Actor</th>
+                  <th class="py-3 pr-4 font-semibold" data-i18n="log.actionCol">Action</th>
+                  <th class="py-3 pr-4 font-semibold">Target &amp; Summary</th>
+                  <th class="py-3 pr-4 font-semibold" data-i18n="log.category">Category</th>
+                  <th class="py-3 text-right font-semibold">Details</th>
+                </tr>
+              </thead>
+              <tbody id="log-table-body" class="divide-y"></tbody>
+            </table>
+          </div>
+
+          <!-- Empty State (hidden unless filter has 0 matches) -->
+          <div id="log-empty-state" hidden class="py-gutter-xl text-center font-body text-body-sm text-light-on-surface-variant">
+            No audit log entries match the current filter.
+          </div>
+
+          <!-- Footer / Pagination Summary -->
+          <div class="log-footer flex flex-wrap items-center justify-between gap-gutter-md pt-gutter-sm border-t font-body text-body-sm text-light-on-surface-variant tabular-nums">
+            <span id="log-count-label"></span>
+            <div class="flex items-center gap-gutter-sm">
+              <button type="button" id="prev-page" disabled class="rounded-lg border border-light-outline-variant bg-light-surface-subtle px-3 py-1.5 font-label text-label-sm text-light-on-surface-variant disabled:opacity-50">Previous</button>
+              <button type="button" id="next-page" disabled class="rounded-lg border border-light-outline-variant bg-light-surface-card px-3 py-1.5 font-label text-label-sm text-light-on-surface hover:bg-light-surface-subtle">Next</button>
+            </div>
+          </div>
+
+        </section>
+
+      </main>
 </div>
 
+  <!-- Log Entry Detail Modal -->
+  <dialog id="log-detail-modal" aria-labelledby="log-detail-title">
+    <div class="w-full max-w-[520px] rounded-xl bg-light-surface-card border border-light-outline-variant p-card-pad shadow-[0_20px_50px_rgba(16,33,84,0.24)] flex flex-col gap-gutter-lg">
+      <div class="flex items-center justify-between gap-gutter-md pb-gutter-sm border-b border-light-outline-variant">
+        <div class="flex items-center gap-2.5">
+          <span class="w-9 h-9 rounded-lg bg-navy-brand/10 text-navy-brand inline-flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">receipt_long</span>
+          </span>
+          <div>
+            <h2 id="log-detail-title" class="font-headline text-headline-md text-light-on-surface">Audit Entry Details</h2>
+            <p id="detail-log-id" class="font-label text-label-sm text-light-on-surface-variant tabular-nums"></p>
+          </div>
+        </div>
+        <button type="button" id="log-detail-close" aria-label="Close modal" class="w-8 h-8 rounded-full inline-flex items-center justify-center text-light-on-surface-variant hover:bg-light-surface-subtle">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">close</span>
+        </button>
+      </div>
+
+      <div class="rounded-lg bg-light-surface-subtle p-gutter-md flex flex-col gap-2.5 font-body text-body-sm tabular-nums">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-light-on-surface-variant">Timestamp</span>
+          <strong id="detail-timestamp" class="text-light-on-surface"></strong>
+        </div>
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-light-on-surface-variant">Actor</span>
+          <strong id="detail-actor" class="text-light-on-surface"></strong>
+        </div>
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-light-on-surface-variant">Target</span>
+          <strong id="detail-target" class="text-light-on-surface"></strong>
+        </div>
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-light-on-surface-variant">Outcome</span>
+          <strong id="detail-outcome" class="text-light-on-surface"></strong>
+        </div>
+      </div>
+
+      <div class="flex flex-col gap-1 font-body text-body-sm">
+        <span class="font-label text-label-sm text-light-on-surface-variant">Audit Note</span>
+        <p id="detail-note" class="text-light-on-surface text-pretty"></p>
+      </div>
+
+      <div class="flex items-center justify-end pt-gutter-sm border-t border-light-outline-variant">
+        <button type="button" id="log-detail-done" class="rounded-lg bg-navy-brand text-on-navy px-4 py-2 font-label text-label-sm hover:bg-navy-hover">Close</button>
+      </div>
+    </div>
+  </dialog>
+
 <script src="/js/api.js"></script>
+<script src="/js/shared-header.js"></script>
 <script src="/js/admin.js"></script>
 <script src="/js/admin-logs.js"></script>
 </body>

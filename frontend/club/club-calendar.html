@@ -9,7 +9,9 @@
 
 
 <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
-<link href="/css/fonts.css" rel="stylesheet"/><link href="/css/club-v1-tailwind.css" rel="stylesheet"/><link href="/css/club-v1.css" rel="stylesheet"/><link href="/assets/icons/favicon.svg" rel="icon"/><script defer="True" src="/js/api.js"></script><script defer="True" src="/js/club-v1.js"></script><script defer="True" src="/js/club-events.js"></script><script defer="True" src="/js/club-tools.js"></script><link rel="stylesheet" href="/css/theme.css">
+<link href="/css/fonts.css" rel="stylesheet"/><link href="/css/club-v1-tailwind.css" rel="stylesheet"/><link href="/css/club-v1.css" rel="stylesheet"/><link href="/assets/icons/favicon.svg" rel="icon"/><script defer="True" src="/js/api.js"></script><script defer src="/js/shared-header.js"></script>
+<script defer="True" src="/js/club-v1.js"></script><script defer="True" src="/js/club-events.js"></script><script defer="True" src="/js/club-tools.js"></script><link rel="stylesheet" href="/css/theme.css">
+<link rel="stylesheet" href="/css/shared-header.css">
 </head>
 <body class="bg-light-surface text-light-on-surface font-body antialiased" data-page="club-calendar">
 <div class="min-h-[1024px] w-full flex flex-col lg:flex-row" data-stitch-vh="min-h-[1024px]===min-h-screen" hidden="">
@@ -49,98 +51,134 @@
 <div class="inline-flex items-center gap-gutter-sm rounded-full bg-light-surface-subtle border border-light-outline-variant pl-1.5 pr-3 py-1"><span class="w-7 h-7 rounded-full bg-navy-brand text-on-navy inline-flex items-center justify-center font-label text-label-sm">NA</span><span class="font-label text-label-md">Nurul Aina</span></div>
 </div>
 </header>
-<main class="flex-1 p-gutter-lg sm:p-page-pad flex flex-col gap-gutter-xl max-w-6xl w-full mx-auto">
+<main class="flex-1 p-gutter-lg sm:p-page-pad flex flex-col gap-gutter-xl max-w-[1320px] w-full mx-auto" id="club-calendar-page">
 <div class="flex flex-wrap items-center justify-between gap-gutter-md">
-<p class="font-body text-body-md text-light-on-surface-variant">Keep track of your club's upcoming events and schedules.</p>
+<div>
+<h1 class="font-headline text-headline-lg text-light-on-surface" data-club-page-heading="" data-design-text-token="headline-lg">Club Calendar</h1>
+</div>
 <div class="flex flex-wrap items-center gap-gutter-md">
-<select aria-label="Filter by category" class="rounded-lg border border-light-outline-variant bg-light-surface-card px-3 py-1.5 font-body text-body-sm">
+<button class="rounded-lg border border-light-outline-variant bg-light-surface-subtle px-3 py-1.5 font-label text-label-sm text-navy-brand hover:bg-light-surface-subtle" type="button">Export .ics</button>
+<select aria-label="Filter by category" class="cursor-pointer rounded-lg border border-light-outline-variant bg-light-surface-card pl-3.5 pr-9 py-1.5 min-w-[172px] font-body text-body-sm">
 <option>All Categories</option>
 <option>Workshop</option>
 <option>Competition</option>
 </select>
 <div class="flex items-center gap-2">
-<button aria-label="Previous Month" class="w-8 h-8 rounded-lg border border-light-outline-variant bg-light-surface-card inline-flex items-center justify-center hover:bg-light-surface-subtle" type="button"><span aria-hidden="true" class="material-symbols-outlined text-[18px]">chevron_left</span></button>
+<button aria-label="Previous Month" class="w-8 h-8 rounded-lg border border-light-outline-variant bg-light-surface-subtle inline-flex items-center justify-center hover:bg-light-surface-subtle" type="button"><span aria-hidden="true" class="material-symbols-outlined text-[18px]">chevron_left</span></button>
 <span class="font-headline text-headline-md text-light-on-surface px-2">December 2026</span>
-<button aria-label="Next Month" class="w-8 h-8 rounded-lg border border-light-outline-variant bg-light-surface-card inline-flex items-center justify-center hover:bg-light-surface-subtle" type="button"><span aria-hidden="true" class="material-symbols-outlined text-[18px]">chevron_right</span></button>
+<button aria-label="Next Month" class="w-8 h-8 rounded-lg border border-light-outline-variant bg-light-surface-subtle inline-flex items-center justify-center hover:bg-light-surface-subtle" type="button"><span aria-hidden="true" class="material-symbols-outlined text-[18px]">chevron_right</span></button>
 </div>
 </div>
 </div>
 <!-- C. Main Calendar + D. Daily Agenda Panel -->
-<div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start">
-<section aria-label="Monthly calendar" class="lg:col-span-8 rounded-xl bg-light-surface-card border border-light-outline-variant p-card-pad shadow-[0_4px_16px_rgba(24,49,120,0.04)]">
-<div class="grid grid-cols-7 text-center font-label text-label-sm text-light-on-surface-variant pb-gutter-sm border-b border-light-outline-variant">
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-stretch">
+<section aria-label="Monthly calendar" class="lg:col-span-8 rounded-xl bg-light-surface-card border border-light-outline-variant p-card-pad shadow-[0_2px_10px_rgba(16,33,84,0.04)]">
+<div class="grid grid-cols-7 text-center font-label text-label-sm text-light-on-surface-variant pb-gutter-sm border-b border-light-outline-variant/60">
 <span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span>
 </div>
-<div class="grid grid-cols-7 gap-1 pt-gutter-sm font-body text-body-sm tabular-nums">
-<div class="h-20 rounded-lg p-1.5 text-light-on-surface-variant">30</div>
-<div class="h-20 rounded-lg p-1.5">1</div>
-<div class="h-20 rounded-lg p-1.5">2</div>
-<div class="h-20 rounded-lg p-1.5 bg-gold-soft/50 border border-gold-accent font-label">3 <span class="block text-[10px] text-on-gold">Today</span></div>
-<div class="h-20 rounded-lg p-1.5 bg-light-surface-subtle border border-navy-brand">4 <span class="mt-1 block rounded bg-purple-100 text-purple-800 px-1 py-0.5 text-[10px] truncate">Coding Night</span></div>
-<div class="h-20 rounded-lg p-1.5">5</div>
-<div class="h-20 rounded-lg p-1.5">6</div>
-<div class="h-20 rounded-lg p-1.5">7</div>
-<div class="h-20 rounded-lg p-1.5 bg-light-surface-subtle">8 <span class="mt-1 block rounded bg-orange-100 text-orange-800 px-1 py-0.5 text-[10px] truncate">Hackathon</span></div>
-<div class="h-20 rounded-lg p-1.5">9</div>
-<div class="h-20 rounded-lg p-1.5">10</div>
-<div class="h-20 rounded-lg p-1.5">11</div>
-<div class="h-20 rounded-lg p-1.5">12</div>
-<div class="h-20 rounded-lg p-1.5">13</div>
-<div class="h-20 rounded-lg p-1.5">14</div>
-<div class="h-20 rounded-lg p-1.5 bg-light-surface-subtle">15 <span class="mt-1 block rounded bg-purple-100 text-purple-800 px-1 py-0.5 text-[10px] truncate">Python AI</span></div>
-<div class="h-20 rounded-lg p-1.5">16</div>
-<div class="h-20 rounded-lg p-1.5">17</div>
-<div class="h-20 rounded-lg p-1.5 bg-light-surface-subtle">18 <span class="mt-1 block rounded bg-purple-100 text-purple-800 px-1 py-0.5 text-[10px] truncate">Java Wkshp</span></div>
-<div class="h-20 rounded-lg p-1.5">19</div>
-<div class="h-20 rounded-lg p-1.5">20</div>
-<div class="h-20 rounded-lg p-1.5">21</div>
-<div class="h-20 rounded-lg p-1.5">22</div>
-<div class="h-20 rounded-lg p-1.5">23</div>
-<div class="h-20 rounded-lg p-1.5">24</div>
-<div class="h-20 rounded-lg p-1.5">25</div>
-<div class="h-20 rounded-lg p-1.5">26</div>
-<div class="h-20 rounded-lg p-1.5">27</div>
+<div class="calendar-date-grid grid grid-cols-7 gap-1 pt-gutter-sm font-body text-body-sm tabular-nums">
+<div class="h-20 rounded-lg p-1.5 text-light-on-surface-variant"></div>
+<div class="h-20 rounded-lg p-1.5"></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 </div>
 </section>
-<!-- D. Daily Agenda Panel -->
-<aside aria-label="Daily agenda" class="lg:col-span-4 rounded-xl bg-light-surface-card border border-light-outline-variant p-card-pad shadow-[0_4px_16px_rgba(24,49,120,0.04)] flex flex-col gap-gutter-md">
+<!-- D. Right Column: Total Upcoming Events + Daily Agenda Panel -->
+<div class="lg:col-span-4 flex flex-col gap-gutter-xl">
+<section aria-label="Total upcoming events" class="rounded-xl bg-light-surface-card border border-light-outline-variant p-card-pad shadow-[0_2px_10px_rgba(16,33,84,0.04)] flex items-center justify-between gap-gutter-md">
+<div class="flex flex-col gap-1">
+<span class="font-label text-label-sm text-light-on-surface-variant">Total Upcoming Events</span>
+<div class="flex items-baseline gap-2.5">
+<span class="font-headline text-[34px] leading-none font-bold text-navy-brand tabular-nums" data-calendar-count=""></span>
+<span class="rounded-full bg-success-bg text-success-green px-2.5 py-0.5 font-label text-label-sm">Published</span>
+</div>
+<p class="font-body text-body-sm text-light-on-surface-variant"></p>
+</div>
+<button aria-label="Highlight upcoming event dates" class="w-12 h-12 rounded-xl bg-navy-brand/10 border border-navy-brand/15 text-navy-brand inline-flex items-center justify-center shrink-0 cursor-pointer hover:bg-navy-brand/15" id="highlight-event-dates-btn" title="Highlight event dates" type="button">
+<span aria-hidden="true" class="material-symbols-outlined text-[24px]">event_upcoming</span>
+</button>
+</section>
+<aside aria-label="Daily agenda" class="flex-1 rounded-xl bg-light-surface-card border border-light-outline-variant p-card-pad shadow-[0_2px_10px_rgba(16,33,84,0.04)] flex flex-col gap-gutter-md">
 <div>
 <span class="font-label text-label-sm text-light-on-surface-variant">Selected Date</span>
-<h2 class="font-headline text-headline-md text-light-on-surface">Friday, Dec 04, 2026</h2>
-<p class="font-body text-body-sm text-light-on-surface-variant">1 PEKOM event scheduled</p>
+<h2 class="font-headline text-headline-md text-light-on-surface"></h2>
+<p class="font-body text-body-sm text-light-on-surface-variant"></p>
 </div>
-<div class="rounded-lg bg-light-surface-subtle p-gutter-md flex flex-col gap-gutter-xs">
-<span class="w-fit rounded-full bg-purple-50 text-purple-700 px-2.5 py-0.5 font-label text-label-sm">Workshop</span>
-<h3 class="font-label text-label-md text-light-on-surface">Coding Night 2.0</h3>
-<p class="font-body text-body-sm text-light-on-surface-variant">8:00 PM · DK1, FSKTM</p>
-<p class="font-label text-label-sm text-navy-brand tabular-nums">54 / 60 registered</p>
-<div class="flex gap-2 mt-2">
-<a class="rounded-lg bg-navy-brand text-on-navy px-3 py-1.5 font-label text-label-sm" href="#details">View Details</a>
-<a class="rounded-lg border border-light-outline-variant bg-light-surface-card px-3 py-1.5 font-label text-label-sm text-navy-brand" href="/club/registrations.html">Registrations</a>
+<div class="group rounded-xl bg-light-surface-subtle border border-light-outline-variant p-gutter-md flex flex-col gap-2 cursor-pointer transition-colors hover:border-navy-brand" data-upcoming-row="">
+<div class="flex items-center justify-between gap-2">
+<div class="flex items-center gap-2 min-w-0">
+<span class="rounded-full bg-purple-50 text-purple-700 px-2.5 py-0.5 font-label text-label-sm shrink-0">Workshop</span>
+<h3 class="font-label text-label-md text-light-on-surface truncate"></h3>
+</div>
+<span aria-hidden="true" class="material-symbols-outlined text-[18px] text-light-on-surface-variant transition-transform duration-200 group-hover:rotate-180 shrink-0">expand_more</span>
+</div>
+<div class="max-h-0 opacity-0 overflow-hidden transition-all duration-200 group-hover:max-h-56 group-hover:opacity-100 group-focus-within:max-h-56 group-focus-within:opacity-100 flex flex-col gap-2.5 pt-0 group-hover:pt-2 group-hover:border-t group-hover:border-light-outline-variant">
+<dl class="grid grid-cols-[64px_1fr] gap-y-1 font-body text-body-sm">
+<dt class="font-label text-light-on-surface-variant">Date:</dt><dd class="text-light-on-surface"></dd>
+<dt class="font-label text-light-on-surface-variant">Time:</dt><dd class="text-light-on-surface"></dd>
+<dt class="font-label text-light-on-surface-variant">Place:</dt><dd class="text-light-on-surface"></dd>
+</dl>
+<p class="font-label text-label-sm text-navy-brand tabular-nums"></p>
+<div class="flex gap-2">
+<a class="rounded-lg bg-navy-brand text-on-navy px-3 py-1.5 font-label text-label-sm">View Details</a>
+<a class="rounded-lg border border-light-outline-variant bg-light-surface-card px-3 py-1.5 font-label text-label-sm text-navy-brand">Registrations</a>
+</div>
 </div>
 </div>
 </aside>
 </div>
+</div>
 <!-- E. Upcoming Events Chronological List -->
-<section aria-label="Upcoming club events" class="rounded-xl bg-light-surface-card border border-light-outline-variant p-card-pad shadow-[0_4px_16px_rgba(24,49,120,0.04)] flex flex-col gap-gutter-md">
+<section aria-label="Upcoming club events" class="rounded-xl bg-light-surface-card border border-light-outline-variant p-card-pad shadow-[0_2px_10px_rgba(16,33,84,0.04)] flex flex-col gap-gutter-md">
 <h2 class="font-headline text-headline-md text-light-on-surface">Upcoming Events This Month</h2>
-<div class="flex flex-col divide-y divide-light-outline-variant font-body text-body-sm">
-<div class="py-2.5 first:pt-0 flex flex-wrap items-center justify-between gap-2">
-<div><strong>Dec 04 · Coding Night 2.0</strong> <span class="text-light-on-surface-variant">· 8:00 PM · DK1, FSKTM · 54 / 60 registered</span></div>
-<a class="font-label text-label-sm text-navy-brand hover:underline" href="#details">View Details</a>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-gutter-md font-body text-body-sm">
+<div class="group rounded-xl border border-light-outline-variant bg-light-surface-subtle/60 p-gutter-md cursor-pointer transition-colors hover:border-navy-brand" data-upcoming-row="">
+<div class="flex items-center justify-between gap-2">
+<div class="flex items-center gap-2">
+<span class="rounded-full bg-purple-50 text-purple-700 px-2.5 py-0.5 font-label text-[11px]">Dec 04</span>
+<strong class="font-label text-label-md text-light-on-surface"></strong>
 </div>
-<div class="py-2.5 flex flex-wrap items-center justify-between gap-2">
-<div><strong>Dec 08 · UM Hackathon 2026</strong> <span class="text-light-on-surface-variant">· 9:00 AM · FSKTM DK 1 · 120 / 150 registered</span></div>
-<a class="font-label text-label-sm text-navy-brand hover:underline" href="#details">View Details</a>
+<span aria-hidden="true" class="material-symbols-outlined text-[18px] text-light-on-surface-variant transition-transform duration-200 group-hover:rotate-180">expand_more</span>
 </div>
-<div class="py-2.5 flex flex-wrap items-center justify-between gap-2">
-<div><strong>Dec 15 · Python AI Bootcamp</strong> <span class="text-light-on-surface-variant">· 2:00 PM · Makmal 3, FSKTM · 42 / 50 registered</span></div>
-<a class="font-label text-label-sm text-navy-brand hover:underline" href="#details">View Details</a>
+<div class="max-h-0 opacity-0 overflow-hidden transition-all duration-200 group-hover:max-h-48 group-hover:opacity-100 group-focus-within:max-h-48 group-focus-within:opacity-100 flex flex-col gap-2 pt-0 group-hover:pt-2.5 group-hover:mt-2 group-hover:border-t group-hover:border-light-outline-variant">
+<dl class="grid grid-cols-[64px_1fr] gap-y-1 text-body-sm">
+<dt class="font-label text-light-on-surface-variant">Date:</dt><dd></dd>
+<dt class="font-label text-light-on-surface-variant">Time:</dt><dd></dd>
+<dt class="font-label text-light-on-surface-variant">Place:</dt><dd></dd>
+</dl>
+<div class="flex items-center justify-between">
+<span class="font-label text-label-sm text-navy-brand tabular-nums">54 / 60 registered</span>
+<a class="rounded-lg bg-navy-brand text-on-navy px-3 py-1 font-label text-label-sm">View Details</a>
 </div>
-<div class="py-2.5 last:pb-0 flex flex-wrap items-center justify-between gap-2">
-<div><strong>Dec 18 · Java Workshop</strong> <span class="text-light-on-surface-variant">· 8:00 PM · DK2, FSKTM · 38 / 60 registered</span></div>
-<a class="font-label text-label-sm text-navy-brand hover:underline" href="#details">View Details</a>
 </div>
+</div>
+
+
+
 </div>
 </section>
 </main>

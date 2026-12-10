@@ -7,11 +7,19 @@
 "use strict";
 
 (() => {
-    const { t, node, icon, toast, friendly, run, confirmModal, reasonModal, modal, onPageReady } = window.AdminUI;
+    const { t, node, icon, toast, friendly, run, onPageReady } = window.AdminUI;
     const api = window.CampusPulseApi;
 
     const CATEGORIES = ["Academic Talk", "Workshop", "Competition", "Sports", "Club Activity", "Career", "Volunteering", "Community / Social"];
+    const byId = (id) => document.getElementById(id);
+    const review = byId("review-modal");
+    const approve = byId("approve-modal");
+    const reject = byId("reject-modal");
+    const reason = byId("reject-reason");
+    const types = { FREE: "Free", PAID: "Paid", COMPETITION: "Competition" };
     let events = [];
+    let selected;
+    let toastTimer;
     let currentTab = "pending";
 
     function fmtDate(value) {
@@ -70,6 +78,8 @@
         if (q && (ev.title + " " + ev.id + " " + (ev.submittedBy || "")).toLowerCase().indexOf(q) < 0) return false;
         const cat = document.getElementById("filter-cat").value;
         if (cat !== "all" && ev.category !== cat) return false;
+        const faculty = byId("filter-faculty").value;
+        if (faculty !== "all" && ev.faculty !== faculty) return false;
         const type = document.getElementById("filter-type").value;
         if (type !== "all" && ev.type !== type) return false;
         return true;
@@ -91,12 +101,12 @@
     }
 
     function drawRow(ev, tbody) {
-        const tr = node("tr");
+        const tr = node("tr", null, "admin-data-row");
         tr.appendChild(node("td", ev.id, "text-light-on-surface-variant tabular-nums"));
         tr.appendChild(node("td", ev.title, "font-label text-label-md text-light-on-surface"));
-        tr.appendChild(node("td", ev.submittedBy || ev.submitterId, "text-light-on-surface-variant"));
+        tr.appendChild(node("td", [ev.submittedBy || ev.submitterId, ev.faculty].filter(Boolean).join(" · "), "text-light-on-surface-variant"));
         tr.appendChild(node("td", ev.category));
-        tr.appendChild(node("td", ev.type));
+        tr.appendChild(node("td", types[ev.type] || ev.type));
         tr.appendChild(node("td", fmtDate(ev.date), "tabular-nums"));
         tr.appendChild(node("td", String(ev.capacity), "tabular-nums"));
         const statusCell = node("td");
@@ -109,13 +119,13 @@
         view.addEventListener("click", () => openReview(ev));
         group.appendChild(view);
         if (ev.status === "PENDING") {
-            const approve = node("button", t("action.approve"), "rounded-lg bg-success-bg text-success-green px-2.5 py-1 font-label text-label-sm hover:opacity-90");
-            approve.type = "button";
-            approve.addEventListener("click", () => approveEvent(ev, approve));
-            const reject = node("button", t("action.reject"), "rounded-lg bg-hibiscus-bg text-hibiscus-red px-2.5 py-1 font-label text-label-sm hover:opacity-90");
-            reject.type = "button";
-            reject.addEventListener("click", () => rejectEvent(ev, reject));
-            group.append(approve, reject);
+            const approveButton = node("button", t("action.approve"), "rounded-lg bg-success-bg text-success-green px-2.5 py-1 font-label text-label-sm hover:opacity-90");
+            approveButton.type = "button";
+            approveButton.addEventListener("click", () => openDecision(ev, approve));
+            const rejectButton = node("button", t("action.reject"), "rounded-lg bg-hibiscus-bg text-hibiscus-red px-2.5 py-1 font-label text-label-sm hover:opacity-90");
+            rejectButton.type = "button";
+            rejectButton.addEventListener("click", () => openDecision(ev, reject));
+            group.append(approveButton, rejectButton);
         }
         actions.appendChild(group);
         tr.appendChild(actions);
@@ -123,49 +133,58 @@
     }
 
     function openReview(ev) {
-        const m = modal(ev.title, { size: "lg" });
-        const badge = statusBadge(ev.status);
-        m.box.querySelector("h3").after(node("div", null, "pb-gutter-md"));
-        const info = node("div", null, "grid grid-cols-1 sm:grid-cols-2 gap-gutter-lg font-body text-body-sm");
-        const general = node("div", null, "flex flex-col gap-gutter-xs");
-        general.appendChild(node("h3", "General Information", "font-label text-label-md text-navy-brand"));
-        general.append(
-            node("p", null, null),
-            node("p", "Event Type: Independent Student Event"),
-            node("p", "Lead Organizer: " + (ev.submittedBy || ev.submitterId)),
-            node("p", "Category: " + ev.category + " · Type: " + ev.type),
-            node("p", ev.description || "", "text-light-on-surface-variant"));
-        const details = node("div", null, "flex flex-col gap-gutter-xs");
-        details.appendChild(node("h3", "Date, Location & Registration", "font-label text-label-md text-navy-brand"));
-        details.append(
-            node("p", "Date & Time: " + fmtDate(ev.date) + " · " + (ev.time || ""), "tabular-nums"),
-            node("p", "Venue: " + (ev.venue || "")),
-            node("p", "Deadline: " + fmtDate(ev.deadline), "tabular-nums"),
-            node("p", "Capacity: " + ev.capacity + " · Fee: " + (ev.feeDisplay || ""), "tabular-nums"),
-            node("p", "Submitted: " + (ev.submittedOn || "—"), "tabular-nums"));
-        if (ev.moderationReason) {
-            details.appendChild(node("p", "Reason: " + ev.moderationReason, "text-hibiscus-red"));
+        selected = ev;
+        byId("review-title").textContent = ev.title;
+        const fields = {
+            reference: ev.id + (ev.submittedOn && ev.submittedOn !== "-" ? " · Submitted " + fmtDate(ev.submittedOn.slice(0, 10)) : ""),
+            organizer: [ev.submittedBy || ev.submitterId, ev.faculty].filter(Boolean).join(" · "),
+            category: ev.category,
+            type: types[ev.type] || ev.type,
+            description: ev.description,
+            date: [fmtDate(ev.date), ev.time].filter(Boolean).join(" · "),
+            venue: ev.venue,
+            deadline: fmtDate(ev.deadline),
+            capacity: ev.capacity,
+            fee: ev.feeDisplay,
+            remaining: ev.remainingSeats,
+            reason: ev.moderationReason === "-" ? "" : ev.moderationReason
+        };
+        for (const [key, value] of Object.entries(fields)) {
+            const field = review.querySelector('[data-review="' + key + '"]');
+            field.textContent = value ?? "";
+            if (key === "reason") field.hidden = !value;
         }
-        info.append(general, details);
-        m.body.appendChild(info);
-        m.body.appendChild(badge);
-        if (ev.status === "PENDING") {
-            const actions = node("div", null, "flex items-center justify-end gap-gutter-md pt-gutter-md border-t border-light-outline-variant");
-            const reject = node("button", "Reject Request", "rounded-lg bg-hibiscus-bg text-hibiscus-red px-4 py-2 font-label text-label-md hover:opacity-90");
-            reject.type = "button";
-            reject.addEventListener("click", async () => {
-                m.dismiss();
-                await rejectEvent(ev, null);
-            });
-            const approve = node("button", "Approve Request", "rounded-lg bg-success-green text-on-navy px-4 py-2 font-label text-label-md hover:opacity-90");
-            approve.type = "button";
-            approve.addEventListener("click", async () => {
-                m.dismiss();
-                await approveEvent(ev, null);
-            });
-            actions.append(reject, approve);
-            m.body.appendChild(actions);
+        const status = review.querySelector('[data-review="status"]');
+        status.replaceChildren(statusBadge(ev.status));
+        status.className = "";
+        byId("review-actions").hidden = ev.status !== "PENDING";
+        review.showModal();
+    }
+
+    function openDecision(ev, dialog) {
+        selected = ev;
+        if (dialog === reject) reason.value = "";
+        if (review.open) review.close();
+        dialog.showModal();
+    }
+
+    function submitDecision(dialog, status, button) {
+        const comment = reason.value.trim();
+        if (status === "REJECTED" && !comment) {
+            reason.value = "";
+            reason.reportValidity();
+            return;
         }
+        const eventId = selected.id;
+        run(async () => {
+            await api.put("/api/admin/events/" + encodeURIComponent(eventId),
+                status === "REJECTED" ? { status, reason: comment } : { status });
+            dialog.close();
+            showToast(status === "APPROVED"
+                ? "Student request approved and published to the student feed."
+                : "Request rejected and feedback sent to student organizer.");
+            await load();
+        }, button);
     }
 
     function showToast(message) {
@@ -173,41 +192,26 @@
         document.getElementById("status-toast-msg").textContent = message;
         toastEl.classList.remove("hidden");
         toastEl.classList.add("flex");
-        setTimeout(() => { toastEl.classList.add("hidden"); toastEl.classList.remove("flex"); }, 5000);
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => { toastEl.classList.add("hidden"); toastEl.classList.remove("flex"); }, 5000);
     }
 
-    async function approveEvent(ev, button) {
-        const ok = await confirmModal("Approve Request?",
-            "Once approved, this independent student event will immediately become visible in the CampusPulse Event Feed.",
-            "Confirm");
-        if (!ok) return;
-        await run(async () => {
-            await api.put("/api/admin/events/" + encodeURIComponent(ev.id), { status: "APPROVED" });
-            showToast("Student request approved and published to the student feed.");
-            load();
-        }, button);
-    }
-
-    async function rejectEvent(ev, button) {
-        const reason = await reasonModal("Reject Request",
-            "Provide a clear reason so the student organizer can revise and resubmit.",
-            "Confirm Rejection",
-            "e.g. Missing venue booking confirmation from HEPA…");
-        if (reason == null) return;
-        await run(async () => {
-            await api.put("/api/admin/events/" + encodeURIComponent(ev.id), { status: "REJECTED", reason });
-            showToast("Request rejected and feedback sent to student organizer.");
-            load();
-        }, button);
-    }
-
-    async function load() {
+    async function load(openRequested = false) {
         try {
-            events = await api.adminPending().then(async (pending) => {
-                // the full moderation history of student requests
-                const all = await api.adminEvents({});
-                return all.filter((ev) => ev.submitterId && ev.submitterId !== "-" && ev.club === "INDEPENDENT");
-            });
+            const [all, students] = await Promise.all([api.adminEvents({}), api.adminUsers({ role: "STUDENT" })]);
+            const byStudent = new Map(students.map((student) => [student.id, student]));
+            events = all.filter((ev) => ev.submitterId && ev.submitterId !== "-" && ev.club === "INDEPENDENT");
+            for (const event of events) {
+                const student = byStudent.get(event.submitterId);
+                event.faculty = student?.faculty || "";
+                event.submittedBy = student?.name || event.submitterId;
+            }
+            const faculty = byId("filter-faculty");
+            const currentFaculty = faculty.value;
+            const available = [...new Set(events.map((event) => event.faculty).filter(Boolean))].sort();
+            faculty.replaceChildren(new Option("All faculties", "all"),
+                ...available.map((name) => new Option(name, name)));
+            faculty.value = available.includes(currentFaculty) ? currentFaculty : "all";
         } catch (err) {
             toast(friendly(err), "error");
             return;
@@ -219,7 +223,7 @@
         filterRows();
         // deep-link ?id=E012 opens the review modal directly
         const wanted = new URLSearchParams(location.search).get("id");
-        if (wanted) {
+        if (openRequested && wanted) {
             const ev = events.find((e) => e.id === wanted);
             if (ev) openReview(ev);
         }
@@ -233,13 +237,30 @@
         }
         document.getElementById("approval-search").addEventListener("input", filterRows);
         document.getElementById("filter-cat").addEventListener("change", filterRows);
-        document.getElementById("filter-type").addEventListener("change", filterRows);
+        byId("filter-type").add(new Option("Free", "FREE"));
+        byId("filter-type").add(new Option("Paid", "PAID"));
+        byId("filter-type").add(new Option("Competition", "COMPETITION"));
+        byId("filter-type").addEventListener("change", filterRows);
+        byId("filter-faculty").addEventListener("change", filterRows);
         document.getElementById("reset-filters").addEventListener("click", () => {
             document.getElementById("approval-search").value = "";
             document.getElementById("filter-cat").value = "all";
-            document.getElementById("filter-type").value = "all";
+            byId("filter-type").value = "all";
+            byId("filter-faculty").value = "all";
             filterRows();
         });
-        load();
+        byId("close-review").onclick = () => review.close();
+        byId("cancel-approve").onclick = () => approve.close();
+        byId("cancel-reject").onclick = () => reject.close();
+        byId("review-approve-btn").onclick = () => openDecision(selected, approve);
+        byId("review-reject-btn").onclick = () => openDecision(selected, reject);
+        byId("confirm-approve").onclick = (event) => submitDecision(approve, "APPROVED", event.currentTarget);
+        byId("confirm-reject").onclick = (event) => submitDecision(reject, "REJECTED", event.currentTarget);
+        for (const dialog of [review, approve, reject]) {
+            dialog.addEventListener("click", (event) => {
+                if (event.target === dialog) dialog.close();
+            });
+        }
+        load(true);
     });
 })();

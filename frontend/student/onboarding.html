@@ -4,51 +4,25 @@
 <script src="/js/theme.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>CampusPulse ? Quick Setup</title>
+<title>CampusPulse — Quick Setup</title>
 <link rel="stylesheet" href="/css/fonts.css">
 <link rel="stylesheet" href="/css/student-onboarding-tailwind.css">
 <link rel="stylesheet" href="/css/student-onboarding.css">
 <link rel="icon" href="/assets/icons/favicon.svg">
 <script defer src="/js/api.js"></script>
+<script defer src="/js/shared-header.js"></script>
 <script defer src="/js/student-academics.js"></script>
 <script defer src="/js/student-onboarding-dropdown.js"></script>
 <script defer src="/js/student-onboarding.js"></script>
 <link rel="stylesheet" href="/css/theme.css">
+<link rel="stylesheet" href="/css/shared-header.css">
 </head>
-<body id="quick-setup" class="min-h-screen bg-gradient-to-br from-[#EAF0FB] via-[#F7F9FD] to-[#FDF8E8] text-light-on-surface font-body antialiased flex flex-col items-center justify-center px-gutter-lg py-page-pad">
-<div class="workspace-backdrop" aria-hidden="true">
-    <div class="workspace-mist"></div>
-    <div class="workspace-mist"></div>
-    <div class="workspace-mist"></div>
-    <div class="workspace-mist"></div>
-    <div class="workspace-mist"></div>
-    <div class="workspace-mist"></div>
-</div>
+<body id="quick-setup" class="bg-light-surface text-light-on-surface font-body antialiased flex flex-col items-center justify-center px-gutter-lg py-page-pad">
 <div class="w-full max-w-[760px] flex flex-col gap-gutter-xl" data-step="about" hidden="">
 <!-- Top Utility Bar -->
-<header class="flex items-center justify-between gap-gutter-md">
-<div class="flex flex-wrap items-center gap-gutter-sm">
-<div class="inline-flex items-center gap-2 rounded-full bg-navy-brand/10 text-navy-brand px-3.5 py-1.5 font-label text-label-sm">
-<span aria-hidden="true" class="material-symbols-outlined text-[16px] text-navy-brand">school</span>
-<span>CampusPulse Â· Quick Setup Â· Step 1 of 3</span>
-</div>
-<button class="rounded-full bg-light-surface-card border border-light-outline-variant px-3 py-1.5 font-label text-label-sm text-light-on-surface-variant hover:bg-light-surface-subtle hover:text-light-on-surface" data-skip-setup="" type="button">Skip setup?</button>
-</div>
-<div class="flex items-center gap-gutter-md">
-<div aria-label="Step 1 of 3" class="flex items-center gap-1.5">
-<span class="w-6 h-2 rounded-full bg-navy-brand"></span>
-<span class="w-2 h-2 rounded-full bg-light-outline-variant"></span>
-<span class="w-2 h-2 rounded-full bg-light-outline-variant"></span>
-</div>
-<button aria-label="Toggle dark mode" class="w-9 h-9 rounded-full bg-light-surface-card border border-light-outline-variant inline-flex items-center justify-center text-light-on-surface hover:bg-light-surface-subtle" data-theme-toggle="" type="button">
-<span aria-hidden="true" class="material-symbols-outlined text-[18px]">bedtime</span>
-</button>
-</div>
-</header>
 <!-- Page Title Above Card -->
 <div class="flex flex-col gap-1">
-<h1 class="font-headline text-headline-lg text-light-on-surface" data-design-text-token="headline-lg" tabindex="-1">Let's get to know you!</h1>
-<p class="font-body text-body-md text-light-on-surface-variant">About You Â· Tell us about your academic background to personalise your CampusPulse feed.</p>
+<h1 data-stage-title class="font-headline text-headline-lg text-light-on-surface" data-design-text-token="headline-lg" tabindex="-1">Let's get to know you!</h1>
 </div>
 <!-- Main Quiz Card -->
 <main class="rounded-xl bg-light-surface-card border border-light-outline-variant p-page-pad shadow-[0_12px_36px_rgba(24,49,120,0.07)] flex flex-col gap-gutter-xl">
@@ -149,29 +123,9 @@
 </div>
 <div class="w-full max-w-[760px] flex flex-col gap-gutter-xl" data-step="errors" hidden="">
 <!-- Top Utility Bar -->
-<header class="flex items-center justify-between gap-gutter-md">
-<div class="flex flex-wrap items-center gap-gutter-sm">
-<div class="inline-flex items-center gap-2 rounded-full bg-navy-brand/10 text-navy-brand px-3.5 py-1.5 font-label text-label-sm">
-<span aria-hidden="true" class="material-symbols-outlined text-[16px]">school</span>
-<span>CampusPulse Â· Quick Setup Â· Step 1 of 3</span>
-</div>
-<button class="rounded-full bg-light-surface-card border border-light-outline-variant px-3 py-1.5 font-label text-label-sm text-light-on-surface-variant hover:bg-light-surface-subtle hover:text-light-on-surface" data-skip-setup="" type="button">Skip setup?</button>
-</div>
-<div class="flex items-center gap-gutter-md">
-<div class="flex items-center gap-1.5">
-<span class="w-6 h-2 rounded-full bg-navy-brand"></span>
-<span class="w-2 h-2 rounded-full bg-light-outline-variant"></span>
-<span class="w-2 h-2 rounded-full bg-light-outline-variant"></span>
-</div>
-<button aria-label="Toggle dark mode" class="w-9 h-9 rounded-full bg-light-surface-card border border-light-outline-variant inline-flex items-center justify-center text-light-on-surface" data-theme-toggle="" type="button">
-<span aria-hidden="true" class="material-symbols-outlined text-[18px]">bedtime</span>
-</button>
-</div>
-</header>
 <!-- Page Title Above Card -->
 <div class="flex flex-col gap-1">
-<h1 class="font-headline text-headline-lg text-light-on-surface" data-design-text-token="headline-lg" tabindex="-1">Let's get to know you!</h1>
-<p class="font-body text-body-md text-light-on-surface-variant">About You Â· Please complete all required fields to continue.</p>
+<h1 data-stage-title class="font-headline text-headline-lg text-light-on-surface" data-design-text-token="headline-lg" tabindex="-1">Let's get to know you!</h1>
 </div>
 <!-- Main Quiz Card -->
 <main class="rounded-xl bg-light-surface-card border border-light-outline-variant p-page-pad shadow-[0_12px_36px_rgba(24,49,120,0.07)] flex flex-col gap-gutter-lg">
@@ -268,29 +222,9 @@
 </div>
 <div class="w-full max-w-[760px] flex flex-col gap-gutter-xl" data-step="experience" hidden="">
 <!-- Top Utility Bar -->
-<header class="flex items-center justify-between gap-gutter-md">
-<div class="flex flex-wrap items-center gap-gutter-sm">
-<div class="inline-flex items-center gap-2 rounded-full bg-navy-brand/10 text-navy-brand px-3.5 py-1.5 font-label text-label-sm">
-<span aria-hidden="true" class="material-symbols-outlined text-[16px]">school</span>
-<span>CampusPulse Â· Quick Setup Â· Step 2 of 3</span>
-</div>
-<button class="rounded-full bg-light-surface-card border border-light-outline-variant px-3 py-1.5 font-label text-label-sm text-light-on-surface-variant hover:bg-light-surface-subtle hover:text-light-on-surface" data-skip-setup="" type="button">Skip setup?</button>
-</div>
-<div class="flex items-center gap-gutter-md">
-<div aria-label="Step 2 of 3" class="flex items-center gap-1.5">
-<span class="w-2 h-2 rounded-full bg-success-green"></span>
-<span class="w-6 h-2 rounded-full bg-navy-brand"></span>
-<span class="w-2 h-2 rounded-full bg-light-outline-variant"></span>
-</div>
-<button aria-label="Toggle dark mode" class="w-9 h-9 rounded-full bg-light-surface-card border border-light-outline-variant inline-flex items-center justify-center text-light-on-surface hover:bg-light-surface-subtle" data-theme-toggle="" type="button">
-<span aria-hidden="true" class="material-symbols-outlined text-[18px]">bedtime</span>
-</button>
-</div>
-</header>
 <!-- Page Title Above Card -->
 <div class="flex flex-col gap-1">
-<h1 class="font-headline text-headline-lg text-light-on-surface" data-design-text-token="headline-lg" tabindex="-1">Have we met before?</h1>
-<p class="font-body text-body-md text-light-on-surface-variant">App Experience Â· Let us know how familiar you are with CampusPulse.</p>
+<h1 data-stage-title class="font-headline text-headline-lg text-light-on-surface" data-design-text-token="headline-lg" tabindex="-1">Have we met before?</h1>
 </div>
 <!-- Main Quiz Card -->
 <main class="rounded-xl bg-light-surface-card border border-light-outline-variant p-page-pad shadow-[0_12px_36px_rgba(24,49,120,0.07)] flex flex-col gap-gutter-xl">
@@ -337,30 +271,10 @@
 </div>
 <div class="w-full max-w-[820px] flex flex-col gap-gutter-lg" data-step="interests" hidden="">
 <!-- Top Utility Bar -->
-<header class="flex items-center justify-between gap-gutter-md">
-<div class="flex flex-wrap items-center gap-gutter-sm">
-<div class="inline-flex items-center gap-2 rounded-full bg-navy-brand/10 text-navy-brand px-3.5 py-1.5 font-label text-label-sm">
-<span aria-hidden="true" class="material-symbols-outlined text-[16px]">school</span>
-<span>CampusPulse Â· Quick Setup Â· Step 3 of 3</span>
-</div>
-<button class="rounded-full bg-light-surface-card border border-light-outline-variant px-3 py-1.5 font-label text-label-sm text-light-on-surface-variant hover:bg-light-surface-subtle hover:text-light-on-surface" data-skip-setup="" type="button">Skip setup?</button>
-</div>
-<div class="flex items-center gap-gutter-md">
-<div aria-label="Step 3 of 3" class="flex items-center gap-1.5">
-<span class="w-2 h-2 rounded-full bg-success-green"></span>
-<span class="w-2 h-2 rounded-full bg-success-green"></span>
-<span class="w-6 h-2 rounded-full bg-navy-brand"></span>
-</div>
-<button aria-label="Toggle dark mode" class="w-9 h-9 rounded-full bg-light-surface-card border border-light-outline-variant inline-flex items-center justify-center text-light-on-surface hover:bg-light-surface-subtle" data-theme-toggle="" type="button">
-<span aria-hidden="true" class="material-symbols-outlined text-[18px]">bedtime</span>
-</button>
-</div>
-</header>
 <!-- Page Title Above Card -->
 <div class="flex flex-wrap items-end justify-between gap-gutter-md">
 <div class="flex flex-col gap-0.5">
-<h1 class="font-headline text-headline-lg text-light-on-surface" data-design-text-token="headline-lg" tabindex="-1">What are you interested in?</h1>
-<p class="font-body text-body-md text-light-on-surface-variant">Your Interests Â· Select as many campus event categories as you like.</p>
+<h1 data-stage-title class="font-headline text-headline-lg text-light-on-surface" data-design-text-token="headline-lg" tabindex="-1">What are you interested in?</h1>
 </div>
 <div class="flex items-center gap-2">
 <span class="rounded-full bg-light-surface-card border border-light-outline-variant px-3 py-1 font-label text-label-sm text-navy-brand tabular-nums" id="interest-count">3 interests selected</span>
@@ -471,38 +385,23 @@
 </div>
 <div class="w-full max-w-[760px] flex flex-col gap-gutter-xl" data-step="complete" hidden="">
 <!-- Top Utility Bar -->
-<header class="flex items-center justify-between gap-gutter-md">
-<div class="inline-flex items-center gap-2 rounded-full bg-success-bg text-success-green px-3.5 py-1.5 font-label text-label-sm">
-<span aria-hidden="true" class="material-symbols-outlined text-[16px]">check_circle</span>
-<span>CampusPulse Â· Quick Setup Complete</span>
-</div>
-<div class="flex items-center gap-gutter-md">
-<div class="flex items-center gap-1.5">
-<span class="w-2 h-2 rounded-full bg-success-green"></span>
-<span class="w-2 h-2 rounded-full bg-success-green"></span>
-<span class="w-6 h-2 rounded-full bg-success-green"></span>
-</div>
-<button aria-label="Toggle dark mode" class="w-9 h-9 rounded-full bg-light-surface-card border border-light-outline-variant inline-flex items-center justify-center text-light-on-surface" data-theme-toggle="" type="button">
-<span aria-hidden="true" class="material-symbols-outlined text-[18px]">bedtime</span>
-</button>
-</div>
-</header>
 <!-- Page Title Above Card -->
 <div class="flex flex-col gap-1">
-<h1 class="font-headline text-headline-lg text-light-on-surface" data-design-text-token="headline-lg" tabindex="-1">You're all set!</h1>
+<h1 data-stage-title class="font-headline text-headline-lg text-light-on-surface" data-design-text-token="headline-lg" tabindex="-1">You're all set!</h1>
 <p class="font-body text-body-md text-light-on-surface-variant">Your CampusPulse experience is ready. Start discovering events and making the most of campus life.</p>
 </div>
 <!-- Main Completion Card -->
 <main class="rounded-xl bg-light-surface-card border border-light-outline-variant p-page-pad shadow-[0_12px_36px_rgba(24,49,120,0.07)] flex flex-col gap-gutter-xl">
 <div class="flex flex-col items-center text-center gap-gutter-md py-gutter-sm">
-<div class="w-24 h-24 rounded-full bg-gold-soft/70 border border-gold-accent/60 flex items-center justify-center">
+<div class="w-24 h-24 rounded-full bg-gold-soft/70 border border-gold-accent/60 flex items-center justify-center completion-badge check-badge-pop">
+<span class="check-ring-pulse" aria-hidden="true"></span>
 <svg aria-hidden="true" class="w-20 h-20" fill="none" viewbox="0 0 96 96">
-<circle cx="18" cy="24" fill="#F2C51B" r="3.5"></circle>
-<circle cx="78" cy="22" fill="#183178" r="3.5"></circle>
-<rect fill="#147A4B" height="6" rx="1.5" transform="rotate(20 16 64)" width="6" x="16" y="64"></rect>
-<rect fill="#B8141C" height="6" rx="1.5" transform="rotate(-15 74 62)" width="6" x="74" y="62"></rect>
+<circle class="confetti-pop" cx="18" cy="24" fill="#F2C51B" r="3.5"></circle>
+<circle class="confetti-pop" cx="78" cy="22" fill="#183178" r="3.5"></circle>
+<rect class="confetti-pop" fill="#147A4B" height="6" rx="1.5" transform="rotate(20 16 64)" width="6" x="16" y="64"></rect>
+<rect class="confetti-pop" fill="#B8141C" height="6" rx="1.5" transform="rotate(-15 74 62)" width="6" x="74" y="62"></rect>
 <circle cx="48" cy="48" fill="#147A4B" r="24"></circle>
-<path d="M37 48L44 55L59 40" stroke="#FFFFFF" stroke-linecap="round" stroke-linejoin="round" stroke-width="4.5"></path>
+<path class="check-path-draw" d="M37 48L44 55L59 40" stroke="#FFFFFF" stroke-linecap="round" stroke-linejoin="round" stroke-width="4.5"></path>
 </svg>
 </div><p class="font-body text-body-sm text-light-on-surface-variant" data-student-summary=""></p>
 <div class="flex flex-col gap-2">

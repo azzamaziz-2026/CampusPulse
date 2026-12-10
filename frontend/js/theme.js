@@ -1,15 +1,23 @@
 ﻿/* Loaded in the head so the document has its theme before the first paint. */
 const CampusPulseTheme = (() => {
     const root = document.documentElement;
-    const guestKey = "campuspulse-guest-theme";
+    const guestKey = "campuspulse-entry-appearance";
     const normalize = (theme) => theme === "dark" ? "dark" : "light";
 
-    function guestTheme() {
-        try { return localStorage.getItem(guestKey); }
-        catch { return null; }
+    function readEntryAppearance() {
+        try {
+            const values = JSON.parse(sessionStorage.getItem(guestKey)) || {};
+            const appearance = {};
+            if (values.theme === "light" || values.theme === "dark") appearance.theme = values.theme;
+            if (values.language === "en" || values.language === "ms") appearance.language = values.language;
+            return appearance;
+        } catch {
+            return {};
+        }
     }
 
-    let saved = normalize(root.dataset.accountTheme || guestTheme());
+    let entry = readEntryAppearance();
+    let saved = normalize(root.dataset.accountTheme || entry.theme);
     let current;
     let pending = 0;
     let queue = Promise.resolve();
@@ -28,10 +36,17 @@ const CampusPulseTheme = (() => {
         }
     }
 
-    function chooseGuest(theme) {
-        restore(theme);
-        try { localStorage.setItem(guestKey, normalize(theme)); }
+    function chooseEntry(appearance) {
+        entry = { ...entry, ...appearance };
+        if (appearance.theme) restore(appearance.theme);
+        try { sessionStorage.setItem(guestKey, JSON.stringify(entry)); }
         catch { /* The current tab still updates when storage is unavailable. */ }
+    }
+
+    function clearEntry() {
+        entry = {};
+        try { sessionStorage.removeItem(guestKey); }
+        catch { /* The in-memory entry choices have already been discarded. */ }
     }
 
     function save(theme, write) {
@@ -51,8 +66,26 @@ const CampusPulseTheme = (() => {
         return result;
     }
 
+    /** The six mist layers and sheen shared by the workspace references. */
+    function createBackdrop() {
+        const backdrop = document.createElement("div");
+        backdrop.id = "cp-ambient-backdrop";
+        backdrop.setAttribute("aria-hidden", "true");
+        for (const drift of [4, 2, 1, 3, 2, 3]) {
+            const mist = document.createElement("div");
+            mist.className = "cp-ambient-mist animate-mist-" + drift;
+            backdrop.append(mist);
+        }
+        const sheen = document.createElement("div");
+        sheen.id = "cp-ambient-sheen";
+        backdrop.append(sheen);
+        return backdrop;
+    }
+
     apply(saved);
+    root.lang = root.dataset.accountLanguage || entry.language || "en";
     return { get current() { return current; },
-        opposite: () => current === "dark" ? "light" : "dark",
-        whenSaved: () => queue, restore, chooseGuest, save };
+        entryAppearance: () => ({ ...entry }), chooseEntry, clearEntry,
+        createBackdrop, opposite: () => current === "dark" ? "light" : "dark",
+        whenSaved: () => queue, restore, save };
 })();

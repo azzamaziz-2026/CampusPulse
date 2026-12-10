@@ -279,10 +279,12 @@ public class CampusPulseServer {
         exchange.getResponseHeaders().set("Content-Type", contentType);
         if (contentType.startsWith("text/html")) {
             exchange.getResponseHeaders().set("Cache-Control", "private, no-store");
-            String theme = router.getPageTheme(exchange);
-            if (!theme.isEmpty()) {
+            String[] appearance = router.getPageAppearance(exchange);
+            if (appearance.length > 0) {
                 String page = new String(bytes, java.nio.charset.StandardCharsets.UTF_8);
-                page = page.replaceFirst("<html(?=\\s|>)", "<html data-account-theme=\"" + theme + "\"");
+                page = page.replaceFirst("<html(?=\\s|>)", "<html data-account-theme=\"" + appearance[0]
+                        + "\" data-account-language=\"" + appearance[1]
+                        + "\" data-account-backdrop=\"" + appearance[2] + "\"");
                 bytes = page.getBytes(java.nio.charset.StandardCharsets.UTF_8);
             }
         } else {

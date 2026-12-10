@@ -1,156 +1,146 @@
-/**
- * System Audit Log page logic (frontend/js/admin-logs.js).
- * Reads the persisted, append-only audit trail from the Java
- * backend. Pagination and filtering run server-side; the CSV
- * export downloads the entries matching the CURRENT filters.
- */
+﻿/* Live audit records, filtering and export for the reference log layout. */
 "use strict";
 
 (() => {
-    const { t, node, toast, friendly, run, modal, onPageReady } = window.AdminUI;
+    const { t, node, toast, friendly, onPageReady } = window.AdminUI;
     const api = window.CampusPulseApi;
-
     let page = 1;
     let totalPages = 1;
-    let total = 0;
-    let reloadTimer = null;
+    let requestId = 0;
+    let reloadTimer;
 
-    function fmtTimestamp(value) {
-        if (!value) return "";
-        try {
-            const d = new Date(value);
-            return d.toLocaleString("en-MY", { dateStyle: "medium", timeStyle: "short" });
-        } catch (e) {
-            return value;
-        }
+    const byId = (id) => document.getElementById(id);
+    const dialog = byId("log-detail-modal");
+    const search = byId("log-search");
+    const exportLink = byId("export-log-btn");
+    const previous = byId("prev-page");
+    const next = byId("next-page");
+    const categories = [...document.querySelectorAll(".log-cat-btn")];
+    const categoryNames = {
+        MODERATION: "Moderation",
+        USERS: "Users & Roles",
+        CLUBS: "Clubs",
+        SECURITY: "Security",
+        PROFILE: "Profile"
+    };
+
+    function formatTimestamp(value) {
+        const date = new Date(value);
+        if (Number.isNaN(date.getTime())) return value || "";
+        return date.toLocaleDateString("en-MY", { month: "short", day: "2-digit", year: "numeric" })
+            + " · " + date.toLocaleTimeString("en-MY", { hour: "2-digit", minute: "2-digit", hour12: false });
     }
 
-    function categoryBadge(category) {
-        const map = {
-            MODERATION: "badge-pending", USERS: "badge-role-club",
-            CLUBS: "badge-role-student", SECURITY: "badge-rejected", PROFILE: "badge-neutral"
-        };
-        return node("span", category, "badge " + (map[category] || "badge-neutral"));
+    function actor(entry) {
+        return entry.actorName + " (" + entry.actorId + ")";
     }
 
-    function drawRows(data) {
-        total = data.total;
-        totalPages = data.totalPages;
-        page = data.page;
-        const tbody = document.getElementById("audit-tbody");
-        tbody.replaceChildren();
-        if (!data.entries.length) {
-            const tr = node("tr");
-            const td = node("td", t("empty.none"), "py-3 text-light-on-surface-variant");
-            td.colSpan = 8;
-            tr.appendChild(td);
-            tbody.appendChild(tr);
-        } else {
-            for (const entry of data.entries) drawRow(entry, tbody);
-        }
-        document.getElementById("page-info").textContent =
-            (t("log.showing") || "Showing") + " " + data.entries.length + " / " + total
-            + " · " + (t("log.page") || "Page") + " " + page + " / " + totalPages;
-        document.getElementById("prev-page").disabled = page <= 1;
-        document.getElementById("next-page").disabled = page >= totalPages;
+    function target(entry) {
+        return entry.targetType + " " + entry.targetId;
     }
 
-    function drawRow(entry, tbody) {
-        const tr = node("tr");
-        tr.appendChild(node("td", entry.logId, "text-light-on-surface-variant tabular-nums"));
-        tr.appendChild(node("td", fmtTimestamp(entry.timestamp), "tabular-nums"));
-        tr.appendChild(node("td", entry.actorName + " (" + entry.actorId + ")", "text-light-on-surface-variant"));
-        tr.appendChild(node("td", entry.action, "font-label text-label-sm"));
-        tr.appendChild(node("td", entry.targetType + " " + entry.targetId, "text-light-on-surface-variant"));
-        const cat = node("td");
-        cat.appendChild(categoryBadge(entry.category));
-        tr.appendChild(cat);
-        tr.appendChild(node("td", entry.outcome, entry.outcome === "SUCCESS" ? "text-success-green" : "text-hibiscus-red"));
-        const actions = node("td", null, "text-right");
-        const inspect = node("button", t("action.inspect"), "rounded-lg border border-light-outline-variant bg-light-surface-card px-2.5 py-1 font-label text-label-sm text-navy-brand hover:bg-light-surface-subtle");
+    function openDetails(entry) {
+        byId("detail-log-id").textContent = entry.logId;
+        byId("detail-timestamp").textContent = formatTimestamp(entry.timestamp);
+        byId("detail-actor").textContent = actor(entry);
+        byId("detail-target").textContent = target(entry);
+        byId("detail-outcome").textContent = entry.outcome;
+        byId("detail-note").textContent = [entry.description, entry.reason].filter(Boolean).join(" · ") || "—";
+        dialog.showModal();
+    }
+
+    function renderRow(entry) {
+        const row = node("tr", null, "log-row transition-colors");
+        const cell = "py-3.5 pr-4 whitespace-nowrap";
+        row.append(
+            node("td", formatTimestamp(entry.timestamp), cell + " text-light-on-surface-variant"),
+            node("td", entry.logId, cell + " font-label text-label-sm"),
+            node("td", actor(entry), cell)
+        );
+        const action = node("td", null, cell);
+        const label = entry.action.toLowerCase().replaceAll("_", " ");
+        action.append(node("span", label, "log-action rounded-full px-2.5 py-0.5 font-label text-label-sm "
+            + (entry.outcome === "SUCCESS" ? "bg-success-bg text-success-green" : "bg-hibiscus-bg text-hibiscus-red")));
+        const summary = node("td", null, "py-3.5 pr-4");
+        summary.append(node("div", target(entry), "font-label text-label-md"));
+        if (entry.description) summary.append(node("div", entry.description, "text-light-on-surface-variant"));
+        const details = node("td", null, "py-3.5 text-right whitespace-nowrap");
+        const inspect = node("button", t("action.inspect"), "font-label text-label-sm text-navy-brand hover:underline");
         inspect.type = "button";
-        inspect.addEventListener("click", () => openInspect(entry));
-        actions.appendChild(inspect);
-        tr.appendChild(actions);
-        tbody.appendChild(tr);
+        inspect.addEventListener("click", () => openDetails(entry));
+        details.append(inspect);
+        row.append(action, summary,
+            node("td", categoryNames[entry.category] || entry.category, cell + " text-light-on-surface-variant"),
+            details);
+        return row;
     }
 
-    function openInspect(entry) {
-        const m = modal(entry.logId + " — " + entry.action, { size: "lg" });
-        const info = node("div", null, "grid grid-cols-1 sm:grid-cols-2 gap-gutter-lg font-body text-body-sm");
-        const rows = [
-            ["Log ID", entry.logId],
-            ["Timestamp", fmtTimestamp(entry.timestamp)],
-            ["Actor", entry.actorName + " (" + entry.actorId + ")"],
-            ["Actor Role", entry.actorRole],
-            ["Action", entry.action],
-            ["Target", entry.targetType + " " + entry.targetId],
-            ["Category", entry.category],
-            ["Outcome", entry.outcome]
-        ];
-        for (const [label, value] of rows) {
-            const div = node("div", null, "flex flex-col gap-gutter-xs");
-            div.appendChild(node("span", label, "font-label text-label-sm text-light-on-surface-variant"));
-            div.appendChild(node("span", value, "font-body text-body-md text-light-on-surface"));
-            info.appendChild(div);
+    function render(data) {
+        page = data.page;
+        totalPages = data.totalPages;
+        const number = new Intl.NumberFormat(document.documentElement.lang);
+        for (const metric of document.querySelectorAll("[data-log-metric]")) {
+            metric.textContent = number.format(data.summary[metric.dataset.logMetric]);
         }
-        m.body.appendChild(info);
-        if (entry.description) {
-            m.body.appendChild(node("p", entry.description, "font-body text-body-sm text-light-on-surface-variant"));
-        }
-        if (entry.reason) {
-            m.body.appendChild(node("p", "Reason: " + entry.reason, "font-body text-body-sm text-hibiscus-red"));
-        }
+        byId("log-table-body").replaceChildren(...data.entries.map(renderRow));
+        byId("log-empty-state").hidden = data.entries.length > 0;
+        byId("log-count-label").textContent = t("log.showing") + " "
+            + number.format(data.entries.length) + " / " + number.format(data.total);
+        previous.disabled = page <= 1;
+        next.disabled = page >= totalPages;
     }
 
-    function currentQuery() {
+    function query() {
         const params = new URLSearchParams();
-        const q = document.getElementById("audit-search").value.trim();
-        if (q) params.set("q", q);
-        const cat = document.getElementById("filter-category").value;
-        if (cat && cat !== "ALL") params.set("category", cat);
-        params.set("page", String(page));
+        const category = categories.find((button) => button.getAttribute("aria-pressed") === "true");
+        if (category.dataset.category !== "all") params.set("category", category.dataset.category.toUpperCase());
+        if (search.value.trim()) params.set("q", search.value.trim());
         return params;
     }
 
-    function syncExportLink() {
-        // the CSV export downloads entries matching the CURRENT filters
-        const params = currentQuery();
-        params.delete("page");
-        const link = document.getElementById("export-csv");
-        link.href = "/api/admin/audit/export" + (params.toString() ? "?" + params.toString() : "");
-    }
-
-    async function load() {
-        try {
-            const data = await api.get("/api/admin/audit?" + currentQuery().toString());
-            drawRows(data);
-            syncExportLink();
-        } catch (err) {
-            toast(friendly(err), "error");
-        }
-    }
-
-    function scheduleReload() {
+    function reload(delay = 0) {
         clearTimeout(reloadTimer);
-        reloadTimer = setTimeout(() => { page = 1; load(); }, 300);
+        const id = ++requestId;
+        const params = query();
+        exportLink.href = "/api/admin/audit/export" + (params.size ? "?" + params : "");
+        params.set("page", page);
+        reloadTimer = setTimeout(async () => {
+            try {
+                const data = await api.get("/api/admin/audit?" + params);
+                if (requestId === id) render(data);
+            } catch (error) {
+                if (requestId === id) toast(friendly(error), "error");
+            }
+        }, delay);
     }
 
     onPageReady(() => {
-        document.getElementById("audit-search").addEventListener("input", () => { page = 1; scheduleReload(); });
-        document.getElementById("filter-category").addEventListener("change", () => { page = 1; load(); });
-        document.getElementById("reset-filters").addEventListener("click", () => {
-            document.getElementById("audit-search").value = "";
-            document.getElementById("filter-category").value = "ALL";
+        for (const category of categories) {
+            category.addEventListener("click", () => {
+                for (const button of categories) button.setAttribute("aria-pressed", String(button === category));
+                page = 1;
+                reload();
+            });
+        }
+        search.addEventListener("input", () => {
             page = 1;
-            load();
+            reload(300);
         });
-        document.getElementById("prev-page").addEventListener("click", () => {
-            if (page > 1) { page--; load(); }
+        previous.addEventListener("click", () => {
+            if (page <= 1) return;
+            page--;
+            reload();
         });
-        document.getElementById("next-page").addEventListener("click", () => {
-            if (page < totalPages) { page++; load(); }
+        next.addEventListener("click", () => {
+            if (page >= totalPages) return;
+            page++;
+            reload();
         });
-        load();
+        byId("log-detail-close").addEventListener("click", () => dialog.close());
+        byId("log-detail-done").addEventListener("click", () => dialog.close());
+        dialog.addEventListener("click", (event) => {
+            if (event.target === dialog) dialog.close();
+        });
+        reload();
     });
 })();

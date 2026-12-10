@@ -56,39 +56,15 @@
         let tab = 0;
         const current = (row) => row.eventDate >= today();
 
-        const controls = el("div", "flex flex-wrap items-center justify-between gap-gutter-md");
-        const tabBox = el("div", "inline-flex rounded-lg bg-light-surface-card border border-light-outline-variant"
-            + " shadow-[0_2px_10px_rgba(16,33,84,0.04)] p-1 gap-1");
-        tabBox.setAttribute("role", "tablist");
-        const tabButtons = ["All Registrations", "Upcoming", "Past", "Cancelled"].map((label) => {
-            const button = el("button", null, label);
-            button.type = "button";
-            tabBox.append(button);
-            return button;
-        });
-        const searchBox = el("div", "flex flex-wrap items-center gap-gutter-sm");
-        const search = el("input");
-        search.type = "search";
-        search.placeholder = "Search event name...";
-        search.className = "cp-registration-search rounded-lg border border-light-outline-variant px-3 py-1.5 font-body text-body-sm";
-        const category = el("select", "rounded-lg border border-light-outline-variant bg-light-surface-card px-3 py-1.5 font-label text-label-sm");
+        const tabButtons = all('[role="tablist"] button', main);
+        const search = q('input[type="search"]', main);
+        const category = q("#student-reg-category", main);
+        const sort = q("#student-reg-sort", main);
+        const list = q('[aria-label="Registered events list"]', main);
+        const cardTemplate = q("#student-reg-card", main);
         for (const [value, label] of [["", "All Categories"], ...S.categories.map((item) => [item, item])]) {
-            const option = el("option", null, label);
-            option.value = value;
-            category.append(option);
+            category.add(new Option(label, value));
         }
-        const sort = el("select", "rounded-lg border border-light-outline-variant bg-light-surface-card px-3 py-1.5 font-label text-label-sm");
-        for (const [value, label] of [["event", "Sort: Event Date"], ["registered", "Sort: Registration Date"]]) {
-            const option = el("option", null, label);
-            option.value = value;
-            sort.append(option);
-        }
-        searchBox.append(search, category, sort);
-        controls.append(tabBox, searchBox);
-        main.append(controls);
-
-        const list = el("section", "flex flex-col gap-gutter-md");
-        list.setAttribute("aria-label", "Registered events list");
 
         const cancelDialog = el("dialog", "cp-modal");
         cancelDialog.id = "cancel-modal";
@@ -121,25 +97,18 @@
         function rowCard(row) {
             const type = row.type === "COMPETITION" ? 2 : row.type === "PAID"
                 || (!row.type && row.paymentRef && row.paymentRef !== "-") ? 1 : 0;
-            const article = el("article", "rounded-xl bg-light-surface-card border border-light-outline-variant"
-                + " shadow-[0_2px_10px_rgba(16,33,84,0.04)] p-card-pad flex flex-col lg:flex-row lg:items-center"
-                + " justify-between gap-gutter-lg");
-            const text = el("div", "flex flex-col gap-gutter-xs");
-            const pills = el("div", "flex flex-wrap items-center gap-2");
+            const article = cardTemplate.content.firstElementChild.cloneNode(true);
+            const pills = q("[data-reg-pills]", article);
             categoryPill(pills, row.category || "Event");
             pills.append(el("span", "rounded-full " + (row.cancelledOn
                 ? "bg-hibiscus-bg text-hibiscus-red" : "bg-success-bg text-success-green")
                 + " px-2.5 py-0.5 font-label text-label-sm", row.cancelledOn ? "Cancelled" : "Confirmed"));
             pills.append(el("span", "font-label text-label-sm text-light-on-surface-variant tabular-nums",
                 join("ID: " + row.regId, row.registeredOn ? "Registered " + shortDate(row.registeredOn) : "")));
-            text.append(pills);
-            text.append(el("h2", "font-body text-title-md text-light-on-surface", row.title || row.eventId));
-            const lines = el("div", "font-body text-body-sm text-light-on-surface-variant flex flex-col gap-0.5");
-            for (const line of [row.club, date(row.eventDate), clock(row.eventTime), row.venue]) {
-                lines.append(el("p", null, line));
-            }
-            text.append(lines);
-            const badges = el("div", "flex flex-wrap items-center gap-2 mt-1 font-label text-label-sm tabular-nums");
+            q("h2", article).textContent = row.title || row.eventId;
+            const metadata = [row.club, date(row.eventDate), clock(row.eventTime), row.venue];
+            all("p", article).forEach((field, index) => { field.textContent = metadata[index] || ""; });
+            const badges = q("[data-reg-badges]", article);
             badges.append(el("span", "rounded-full bg-light-surface-subtle text-navy-brand px-2.5 py-0.5",
                 row.cancelledOn ? "Cancelled " + date(row.cancelledOn) : countdown(row.eventDate)));
             const remind = el("span", "text-success-green", "Reminder: " + reminders[row.reminder]);
@@ -152,23 +121,14 @@
                 badges.append(el("span", "text-light-on-surface-variant", "Fee: " + (row.registrationPrice > 0
                     ? "RM " + row.registrationPrice.toFixed(2) : "Free")), remind);
             }
-            text.append(badges);
-            const actions = el("div", "flex flex-wrap items-center gap-2 shrink-0");
-            const view = el("button", "rounded-lg bg-navy-brand text-on-navy px-3.5 py-2 font-label text-label-sm hover:bg-navy-hover", "View Details");
-            view.type = "button";
+            const [view, cancel] = all("button", article);
             view.hidden = !row.eventDate;
             view.addEventListener("click", () => location.assign(eventUrl(row.eventId)));
-            const cancel = el("button", "rounded-lg border border-hibiscus-red text-hibiscus-red px-3.5 py-2"
-                + " font-label text-label-sm hover:bg-hibiscus-bg", "Cancel Registration");
-            cancel.type = "button";
-            cancel.dataset.openCancel = "";
             cancel.hidden = Boolean(row.cancelledOn) || !current(row);
             cancel.addEventListener("click", () => {
                 selection = row;
                 modal(cancelDialog, true);
             });
-            actions.append(view, cancel);
-            article.append(text, actions);
             return article;
         }
 
@@ -201,7 +161,6 @@
             updateBadge((await api.request("GET", "/api/me/student-account")).unreadCount);
             say("Registration cancelled.");
         }, confirm));
-        main.append(list);
         draw();
     });
 
@@ -536,91 +495,28 @@
     // ASK EVA
     // =================================================================
     S.page("ask-eva", async ({ main }) => {
-        main.className = S.mainClass("max-w-5xl gap-gutter-lg");
-
-        const welcome = el("section", "rounded-xl bg-light-surface-card border border-light-outline-variant"
-            + " shadow-[0_2px_10px_rgba(16,33,84,0.04)] p-card-pad flex flex-col sm:flex-row sm:items-center"
-            + " justify-between gap-gutter-md cp-anim-card");
-        const welcomeLeft = el("div", "flex items-center gap-gutter-md");
-        const welcomeIcon = el("span", "w-12 h-12 rounded-xl bg-gold-soft text-on-gold inline-flex items-center justify-center shrink-0");
-        welcomeIcon.append(el("span", "material-symbols-outlined text-[26px]", "auto_awesome"));
-        const welcomeText = el("div");
-        welcomeText.append(el("h2", "font-headline text-headline-md text-light-on-surface", "How can I help you today?"));
-        welcomeText.append(el("p", "font-body text-body-sm text-light-on-surface-variant",
-            "I'm EVA, your Event Virtual Assistant. I answer using approved CampusPulse event data only."));
-        welcomeLeft.append(welcomeIcon, welcomeText);
-        const newChat = el("button", "inline-flex items-center gap-1.5 rounded-lg border border-light-outline-variant"
-            + " bg-light-surface-card px-3.5 py-2 font-label text-label-sm text-navy-brand hover:bg-light-surface-subtle"
-            + " shrink-0 self-start sm:self-center");
-        newChat.type = "button";
-        newChat.append(el("span", "material-symbols-outlined text-[16px]", "add"), el("span", null, "New Chat"));
-        welcome.append(welcomeLeft, newChat);
-        main.append(welcome);
-
-        const suggestions = el("section", "flex flex-col gap-gutter-sm");
-        suggestions.setAttribute("aria-label", "Suggested questions");
-        suggestions.append(el("span", "font-label text-label-sm uppercase tracking-wider text-light-on-surface-variant", "Try asking"));
-        const chipBox = el("div", "flex flex-wrap gap-2");
-        const prompts = [
-            "What events are happening this week?",
-            "Are there any free workshops?",
-            "What competitions are available?",
-            "Which events are closing registration soon?",
-            "Are there any sports events?",
-            "What events are organised by PEKOM?",
-            "Which events still have available seats?"
-        ];
-        for (const prompt of prompts) {
-            const chip = el("button", "rounded-full bg-light-surface-card border border-light-outline-variant"
-                + " shadow-[0_2px_10px_rgba(16,33,84,0.04)] px-3.5 py-1.5 font-label text-label-sm text-navy-brand"
-                + " hover:bg-light-surface-subtle", prompt);
-            chip.type = "button";
-            chipBox.append(chip);
-        }
-        suggestions.append(chipBox);
-        main.append(suggestions);
-
-        const conversation = el("section", "rounded-xl bg-light-surface-card border border-light-outline-variant"
-            + " shadow-[0_2px_10px_rgba(16,33,84,0.04)] p-card-pad flex flex-col gap-gutter-lg cp-anim-card");
-        conversation.setAttribute("aria-label", "Conversation");
-        const log = el("div", "flex flex-col gap-gutter-md");
-        log.setAttribute("role", "log");
-        log.setAttribute("aria-live", "polite");
-        conversation.append(log);
-
-        const form = el("form", "flex items-center gap-gutter-sm pt-gutter-md border-t border-light-outline-variant");
-        const input = el("input", "flex-1 min-w-0 rounded-lg border border-light-outline-variant"
-            + " px-4 py-2.5"
-            + " font-body text-body-md focus:border-navy-brand focus:ring-2 focus:ring-gold-accent/40 focus:outline-none");
-        input.type = "text";
-        input.id = "eva-message";
-        input.placeholder = "Ask EVA anything about campus events...";
-        input.setAttribute("aria-label", "Ask EVA message");
-        const send = el("button", "inline-flex items-center gap-1.5 rounded-lg bg-gold-accent text-on-gold px-4 py-2.5"
-            + " font-label text-label-md hover:bg-gold-hover");
-        send.type = "submit";
-        send.append(el("span", null, "Send"), el("span", "material-symbols-outlined text-[18px]", "send"));
-        form.append(input, send);
-        conversation.append(form);
-        main.append(conversation);
+        const newChat = q("#student-eva-new-chat", main);
+        const chipBox = q('[aria-label="Suggested questions"] > div', main);
+        const log = q("#student-eva-log", main);
+        const form = q('[aria-label="Conversation"] form', main);
+        const input = q("#eva-message", form);
+        const send = q('[type="submit"]', form);
+        const userTemplate = q("#student-eva-user-bubble", main);
+        const cardTemplate = q("#student-eva-event-card", main);
 
         function userBubble(question) {
-            return el("div", "self-end max-w-lg rounded-xl bg-navy-brand text-on-navy px-4 py-3 font-body text-body-md",
-                question);
+            const bubble = userTemplate.content.firstElementChild.cloneNode(true);
+            bubble.textContent = question;
+            return bubble;
         }
         function recommendationCard(event) {
-            const card = el("article", "rounded-lg bg-light-surface-card border border-light-outline-variant"
-                + " shadow-[0_2px_10px_rgba(16,33,84,0.04)] p-gutter-md flex flex-col justify-between gap-2");
-            const pill = el("span", "rounded-full bg-purple-50 text-purple-700 px-2 py-0.5 font-label text-label-sm", event.category);
-            card.append(pill);
-            card.append(el("h3", "font-label text-label-md text-light-on-surface mt-1", event.title));
-            card.append(el("p", "font-body text-body-sm text-light-on-surface-variant",
-                join(event.club, shortDate(event.date), clock(event.time), event.venue)));
-            card.append(el("p", "font-label text-label-sm text-success-green mt-1 tabular-nums",
-                join(event.feeDisplay, event.remainingSeats + " seats left", "Closes " + shortDate(event.deadline))));
-            const link = el("a", "w-fit rounded-lg bg-navy-brand text-on-navy px-3 py-1.5 font-label text-label-sm", "View Event");
-            link.href = eventUrl(event.id);
-            card.append(link);
+            const card = cardTemplate.content.firstElementChild.cloneNode(true);
+            q("span", card).textContent = event.category;
+            q("h3", card).textContent = event.title;
+            const [description, capacity] = all("p", card);
+            description.textContent = join(event.club, shortDate(event.date), clock(event.time), event.venue);
+            capacity.textContent = join(event.feeDisplay, event.remainingSeats + " seats left", "Closes " + shortDate(event.deadline));
+            q("a", card).href = eventUrl(event.id);
             return card;
         }
         function answerBubble(question, reply) {
@@ -699,25 +595,11 @@
     // NOTIFICATIONS
     // =================================================================
     S.page("notifications", async ({ main }) => {
-        main.className = S.mainClass("max-w-5xl gap-gutter-lg");
         let rows = await api.request("GET", "/api/me/notifications");
         let tab = 0;
-
-        const tabBox = el("div", "flex flex-wrap gap-1.5");
-        tabBox.setAttribute("role", "tablist");
-        const tabLabels = ["All", "Unread", "Event Reminders", "Registration Updates", "Event Updates", "Requested Events"];
-        const tabButtons = tabLabels.map((label) => {
-            const button = el("button", null, label);
-            button.type = "button";
-            tabBox.append(button);
-            return button;
-        });
-        main.append(tabBox);
-
-        const list = el("section", "flex flex-col gap-gutter-md");
-        list.setAttribute("aria-label", "Notification list");
-        main.append(list);
-
+        const tabButtons = all('[role="tablist"] button', main);
+        const list = q('[aria-label="Notification list"]', main);
+        const template = q("#student-notice-card", main);
         const typeFilters = [null, null, "REMINDER", "REGISTRATION", "EVENT", "REQUEST"];
         const icons = { REMINDER: "notifications_active", REGISTRATION: "check_circle", EVENT: "location_on", REQUEST: "post_add" };
         const iconStyle = { REMINDER: "bg-gold-soft text-on-gold", REGISTRATION: "bg-success-bg text-success-green",
@@ -740,40 +622,29 @@
                 return;
             }
             for (const row of visible) {
-                const article = el("article", "rounded-xl bg-light-surface-card border p-gutter-lg"
-                    + (row.read ? " border-light-outline-variant shadow-[0_2px_10px_rgba(16,33,84,0.04)]"
-                        : " border-navy-brand/30 shadow-[0_4px_16px_rgba(24,49,120,0.04)]")
-                    + " flex flex-wrap items-center justify-between gap-gutter-md");
-                const left = el("div", "flex items-start gap-gutter-md");
-                const iconBox = el("span", "w-10 h-10 rounded-lg " + (iconStyle[row.type] || iconStyle.EVENT)
-                    + " inline-flex items-center justify-center shrink-0");
-                iconBox.append(el("span", "material-symbols-outlined text-[20px]", icons[row.type] || "info"));
-                const text = el("div");
-                const titleRow = el("div", "flex items-center gap-2");
-                titleRow.append(el("h2", "font-label text-label-md text-light-on-surface", row.title));
-                if (!row.read) {
-                    const dot = el("span", "w-2 h-2 rounded-full bg-navy-brand");
-                    dot.setAttribute("aria-label", "Unread");
-                    titleRow.append(dot);
-                }
-                text.append(titleRow);
-                text.append(el("p", "font-body text-body-sm text-light-on-surface-variant", row.message));
-                text.append(el("span", "font-label text-label-sm text-light-on-surface-variant",
-                    row.date ? date(row.date.slice(0, 10)) : ""));
-                left.append(iconBox, text);
-                const actions = el("div", "flex items-center gap-2");
-                const link = el("a", row.read
-                    ? "rounded-lg border border-light-outline-variant px-3 py-1.5 font-label text-label-sm text-navy-brand"
-                    : "rounded-lg bg-navy-brand text-on-navy px-3 py-1.5 font-label text-label-sm",
-                    row.type === "REQUEST" ? "View Request" : "View Event");
+                const article = template.content.firstElementChild.cloneNode(true);
+                article.classList.toggle("border-navy-brand/30", !row.read);
+                article.classList.toggle("border-light-outline-variant", row.read);
+                q("h2", article).textContent = row.title;
+                q("p", article).textContent = row.message;
+                q("[data-student-notice-dot]", article).hidden = row.read;
+                q("[data-student-notice-date]", article).textContent = row.date ? date(row.date.slice(0, 10)) : "";
+                const symbol = q(".material-symbols-outlined", article);
+                symbol.textContent = icons[row.type] || "info";
+                symbol.parentElement.classList.remove("bg-gold-soft", "text-on-gold");
+                symbol.parentElement.classList.add(...(iconStyle[row.type] || iconStyle.EVENT).split(" "));
+                const link = q("a", article);
+                link.textContent = row.type === "REQUEST" ? "View Request" : "View Event";
                 link.hidden = row.type !== "REQUEST" && !row.eventId;
                 link.href = row.type === "REQUEST" ? url("submit-event-request") : eventUrl(row.eventId);
-                const action = el("button", "rounded-lg border border-light-outline-variant px-3 py-1.5 font-label text-label-sm"
-                    + (row.read ? " text-light-on-surface-variant" : ""), row.read ? "Dismiss" : "Mark as Read");
-                action.type = "button";
+                if (row.read) {
+                    link.classList.remove("bg-navy-brand", "text-on-navy");
+                    link.classList.add("border", "border-light-outline-variant", "text-navy-brand");
+                }
+                const action = q("button", article);
+                action.textContent = row.read ? "Dismiss" : "Mark as Read";
+                action.classList.toggle("text-light-on-surface-variant", row.read);
                 action.addEventListener("click", () => change(row.read ? "dismiss" : "read", row.id, action));
-                actions.append(link, action);
-                article.append(left, actions);
                 list.append(article);
             }
         }
@@ -1012,121 +883,46 @@
     // SETTINGS
     // =================================================================
     S.page("settings", async ({ main }) => {
-        main.className = S.mainClass("max-w-4xl");
-        const section = el("section", "rounded-xl bg-light-surface-card border border-light-outline-variant"
-            + " shadow-[0_2px_10px_rgba(16,33,84,0.04)] p-card-pad flex flex-col divide-y divide-light-outline-variant cp-anim-card");
-
-        const update = (values, reload = false) => run(async () => {
-            try {
-                await S.persistPreferences(values);
-                if (reload) location.reload();
-                else say("Settings saved.");
-            } catch (error) {
-                draw();
-                throw error;
-            }
-        });
-
-        function row(labelText, description, control) {
-            const wrap = el("div", "cp-settings-row flex flex-wrap items-center justify-between gap-gutter-md");
-            const text = el("div");
-            text.append(el("h2", "font-label text-label-lg text-light-on-surface", labelText));
-            text.append(el("p", "font-body text-body-sm text-light-on-surface-variant", description));
-            wrap.append(text, control);
-            return wrap;
-        }
-
-        // language
-        const langBox = el("div", "flex flex-wrap gap-1.5");
-        const langButtons = ["English", "Bahasa Melayu"].map((label, index) => {
-            const button = el("button", null, label);
-            button.type = "button";
-            button.dataset.value = index ? "ms" : "en";
-            langBox.append(button);
-            return button;
-        });
-        const languageRow = row("Language Preferences", "Interface language (separate from AI event translation)", langBox);
-        languageRow.className = "pb-gutter-lg flex flex-wrap items-center justify-between gap-gutter-md";
-        section.append(languageRow);
-
-        // appearance
-        const appearanceBox = el("div", "flex gap-1.5");
-        const themeButtons = ["Light Mode", "Dark Mode"].map((label) => {
-            const button = el("button", null, label);
-            button.type = "button";
-            appearanceBox.append(button);
-            return button;
-        });
-        section.append(row("Appearance", "Choose Light Mode or Dark Mode", appearanceBox));
-
-        // background mode
-        const backgroundBox = el("div", "flex gap-1.5");
-        const bgButtons = ["Classic Solid", "Ambient Gradient"].map((label) => {
-            const button = el("button", null, label);
-            button.type = "button";
-            backgroundBox.append(button);
-            return button;
-        });
-        section.append(row("Backdrop", "Choose Classic Solid or the animated Ambient Gradient", backgroundBox));
-
-        // default reminder
-        const reminder = el("select", "rounded-lg border border-light-outline-variant px-3 py-1.5 font-label text-label-sm");
-        for (const [value, label] of Object.entries(reminders)) {
-            const option = el("option", null, label);
-            option.value = value;
-            reminder.append(option);
-        }
-        reminder.addEventListener("change", () => update({ reminder: reminder.value }));
-        section.append(row("Default Event Reminder", "Applied automatically when registering for new events", reminder));
-
-        // toggles
-        const toggleRow = (label) => {
-            const wrap = el("label", "flex items-center justify-between gap-gutter-md cursor-pointer");
-            wrap.append(el("span", "font-body text-body-sm", label));
-            const input = el("input", "sr-only peer");
-            input.type = "checkbox";
-            const track = el("span", "toggle-track");
-            wrap.append(input, track);
-            return [wrap, input];
-        };
-        const switches = el("div", "pt-gutter-lg flex flex-col gap-gutter-md font-body text-body-sm");
-        const keys = ["eventReminders", "registrationUpdates", "eventUpdates"];
-        const labels = ["Enable event reminders", "Registration update notifications", "Event update notifications"];
-        const checkboxes = [];
-        labels.forEach((label, index) => {
-            const [wrap, input] = toggleRow(label);
-            input.addEventListener("change", () => update({ [keys[index]]: String(input.checked) }));
-            switches.append(wrap);
-            checkboxes.push(input);
-        });
-        section.append(switches);
-        main.append(section);
+        const buttons = all("[data-setting-group]", main);
+        const reminder = q("#student-reminder", main);
+        const checks = all("[data-student-setting]", main);
 
         function draw() {
-            const pref = S.preferences;
-            const stylePair = (buttons, activeIndex) => {
-                buttons.forEach((button, index) => {
-                    button.className = index === activeIndex
-                        ? "rounded-lg bg-navy-brand text-on-navy px-3 py-1.5 font-label text-label-sm"
-                        : "rounded-lg border border-light-outline-variant px-3 py-1.5 font-label text-label-sm";
-                    button.setAttribute("aria-pressed", String(index === activeIndex));
-                });
-            };
-            stylePair(langButtons, pref.language === "ms" ? 1 : 0);
-            stylePair(themeButtons, CampusPulseTheme.current === "dark" ? 1 : 0);
-            stylePair(bgButtons, pref.backgroundMode === "solid" ? 0 : 1);
-            reminder.value = pref.reminder in reminders ? pref.reminder : "1D";
-            checkboxes.forEach((input, index) => { input.checked = pref[keys[index]] === true || pref[keys[index]] === "true"; });
+            const preferences = S.preferences;
+            for (const button of buttons) {
+                const group = button.dataset.settingGroup;
+                const selected = group === "language" ? preferences.language : CampusPulseTheme.current;
+                const active = button.dataset.value === selected;
+                button.setAttribute("aria-pressed", String(active));
+                for (const name of ["bg-navy-brand", "text-on-navy"]) button.classList.toggle(name, active);
+                for (const name of ["border", "border-light-outline-variant"]) button.classList.toggle(name, !active);
+            }
+            reminder.value = preferences.reminder in reminders ? preferences.reminder : "1D";
+            for (const input of checks) {
+                const value = preferences[input.dataset.studentSetting];
+                input.checked = value === true || value === "true";
+            }
         }
-        langButtons.forEach((button) => {
-            button.addEventListener("click", () => update({ language: button.dataset.value }, true));
-        });
-        themeButtons.forEach((button, index) => {
-            button.addEventListener("click", () => update({ theme: index ? "dark" : "light" }));
-        });
-        bgButtons.forEach((button, index) => {
-            button.addEventListener("click", () => update({ backgroundMode: index ? "gradient" : "solid" }));
-        });
+
+        function update(values) {
+            return run(async () => {
+                try {
+                    await S.persistPreferences(values);
+                    if (values.language) location.reload();
+                    else say("Settings saved.");
+                } finally {
+                    draw();
+                }
+            });
+        }
+
+        for (const button of buttons) {
+            button.addEventListener("click", () => update({ [button.dataset.settingGroup]: button.dataset.value }));
+        }
+        reminder.addEventListener("change", () => update({ reminder: reminder.value }));
+        for (const input of checks) {
+            input.addEventListener("change", () => update({ [input.dataset.studentSetting]: String(input.checked) }));
+        }
         document.addEventListener("student-preferences-saved", draw);
         document.addEventListener("campuspulse-theme", draw);
         draw();
@@ -1135,7 +931,7 @@
     // =================================================================
     // SUBMIT EVENT REQUEST
     // =================================================================
-    S.page("submit-event-request", async ({ main }) => {
+    S.page("submit-event-request", async ({ main, state }) => {
         main.className = "flex-1 p-gutter-lg sm:p-page-pad max-w-6xl w-full mx-auto grid grid-cols-1"
             + " lg:grid-cols-12 gap-gutter-xl items-start";
 
@@ -1157,7 +953,7 @@
         const field = (label, control, wrapClass = "") => {
             const wrap = el("label", "flex flex-col gap-gutter-xs w-full " + wrapClass);
             wrap.append(el("span", "font-label text-label-md text-light-on-surface", label));
-            control.className = "w-full rounded-lg border border-light-outline-variant"
+            control.className = "w-full rounded-lg border border-light-outline-variant bg-light-surface-card"
                 + " px-3.5 py-2.5 font-body text-body-md text-light-on-surface placeholder:text-light-outline"
                 + " focus:border-navy-brand focus:ring-2 focus:ring-gold-accent/30 focus:outline-none";
             control.required = true;
@@ -1205,8 +1001,12 @@
         const pair2 = el("div", "grid grid-cols-1 sm:grid-cols-2 gap-gutter-md");
         const organizer = el("input");
         organizer.type = "text";
+        organizer.autocomplete = "name";
+        organizer.defaultValue = state.user.name || "";
         const email = el("input");
         email.type = "email";
+        email.autocomplete = "email";
+        email.defaultValue = state.user.email || "";
         pair2.append(field("Lead Organizer", organizer), field("UM Contact Email", email));
         form.append(pair2);
 
@@ -1263,7 +1063,7 @@
         const guidelineItems = [
             ["check_circle", "Events must be open to Universiti Malaya students and hosted safely on or near campus."],
             ["check_circle", "Commercial promotions or external paid ticket sales are not eligible."],
-            ["schedule", "System Admins typically review independent requests within 2â€“3 working days."]
+            ["schedule", "System Admins typically review independent requests within 2–3 working days."]
         ];
         for (const [icon, text] of guidelineItems) {
             const item = el("li", "flex items-start gap-gutter-sm");
