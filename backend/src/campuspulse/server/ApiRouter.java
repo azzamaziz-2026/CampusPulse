@@ -912,7 +912,7 @@ public class ApiRouter {
         String oldReminder = reg.getReminder();
         reg.setReminder(reminder.trim().toUpperCase());
         try {
-            
+            // validation happens in the model (BUSINESS_RULES Ã‚Â§6)
             reg.validateReminder(event);
         } catch (InvalidEventDataException e) {
             // failed change never persists: restore, then rethrow
@@ -1725,22 +1725,8 @@ public class ApiRouter {
         Event[] context = eventManager.getChatbotContext(question.trim(),
                 LocalDate.now());
 
-        // seats left per context event, so the AI can answer
-        // availability questions from real registration numbers
-        int[] seatsLeft = new int[context.length];
-        for (int i = 0; i < context.length; i++) {
-            seatsLeft[i] = registrationManager.seatsLeft(eventManager, context[i]);
-        }
-
-        // a full event is dropped from the AI context unless the question
-        // names it (or its club) explicitly - the model kept mentioning
-        // full events when they were in the prompt, so it simply cannot
-        // see them for general availability/deadline questions
-        context = dropFullEventsUnlessNamed(question.trim(), context, seatsLeft);
-        seatsLeft = alignmentOf(seatsLeft, context);
-
         String answer = aiAssistant.askCampusPulseWithFallback(question.trim(),
-                context, seatsLeft, historyUser, historyAssistant);
+                context, historyUser, historyAssistant);
 
         sessionManager.appendChatHistory(token, question.trim(), answer);
 
@@ -1751,54 +1737,12 @@ public class ApiRouter {
                 JsonUtil.success("Answer ready", data));
     }
 
-    /**
-     * Removes full events (0 seats left) from the chatbot context
-     * unless the question names the event (or its club) explicitly -
-     * asking "which events still have seats" or "what is closing soon"
-     * should never surface a full event in the AI's answer. Direct
-     * questions like "Is Tiny Talk full?" still work because the
-     * named event stays in the context.
-     */
-    private Event[] dropFullEventsUnlessNamed(String question, Event[] context,
-            int[] seatsLeft) {
-        String lower = question.toLowerCase(java.util.Locale.ROOT);
-        Event[] kept = new Event[context.length];
-        int count = 0;
-        for (int i = 0; i < context.length; i++) {
-            Event event = context[i];
-            boolean full = seatsLeft[i] <= 0;
-            boolean named = lower.contains(event.getTitle().toLowerCase(java.util.Locale.ROOT))
-                    || lower.contains(event.getClub().toLowerCase(java.util.Locale.ROOT))
-                    || lower.contains(event.getId().toLowerCase(java.util.Locale.ROOT));
-            if (full && !named) {
-                continue;
-            }
-            kept[count++] = event;
-        }
-        return java.util.Arrays.copyOf(kept, count);
-    }
-
-    /** Re-aligns a per-event array after the context array shrunk. */
-    private int[] alignmentOf(int[] oldSeats, Event[] newContext) {
-        int[] result = new int[newContext.length];
-        for (int i = 0; i < newContext.length && i < oldSeats.length; i++) {
-            Event event = newContext[i];
-            // seats belong to events, so recompute rather than re-index
-            result[i] = registrationManager.seatsLeft(eventManager, event);
-        }
-        return result;
-    }
-
     private String evaRecommendations(Event[] context, String answer) {
         String[] matched = new String[Math.min(3, context.length)];
         int count = 0;
         String reply = answer.toLowerCase(java.util.Locale.ROOT);
         for (Event event : context) {
             if (count == matched.length) break;
-            // full events (no seats left) are never recommended as cards
-            if (registrationManager.seatsLeft(eventManager, event) <= 0) {
-                continue;
-            }
             if (reply.contains(event.getTitle().toLowerCase(java.util.Locale.ROOT))) {
                 matched[count++] = eventJson(event, false, false);
             }
@@ -2236,18 +2180,6 @@ public class ApiRouter {
         return jsonArray(rows);
     }
 
-    /**
-     * Seats left for the first {@code count} events of the context
-     * array, aligned so the AI chatbot gets real availability data.
-     */
-    private int[] clubSeatsLeft(Event[] context, int count) {
-        int[] seats = new int[count];
-        for (int i = 0; i < count; i++) {
-            seats[i] = registrationManager.seatsLeft(eventManager, context[i]);
-        }
-        return seats;
-    }
-
     private String clubEva(HttpExchange exchange, String method, ClubAdmin admin)
             throws IOException, CampusPulseException {
         String token = getSessionToken(exchange);
@@ -2281,8 +2213,7 @@ public class ApiRouter {
                     .append(event.getStatus()).append(", ").append(registrationManager.getByEvent(event.getId()).length)
                     .append(" registrations\n");
         }
-        String answer = aiAssistant.askClubWithFallback(question,
-                java.util.Arrays.copyOf(context, count), clubSeatsLeft(context, count),
+        String answer = aiAssistant.askClubWithFallback(question, java.util.Arrays.copyOf(context, count),
                 questions, answers, aggregate.toString());
         sessionManager.appendChatHistory(token, question, answer);
         return "{\"answer\":" + JsonUtil.quoted(answer)
