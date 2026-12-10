@@ -12,7 +12,7 @@ HTML5/CSS3/vanilla-JS frontend served by a built-in Java web server · Railway c
 
 **Deployment status:** Deployed on Railway (10 December 2026).
 
-**Live demo:** `YOUR_RAILWAY_PUBLIC_URL` <!-- Replace with the public HTTPS URL from Railway. -->
+**Live demo:** https://campuspulse-fourcorners.up.railway.app/
 
 Open the deployed URL in a desktop or mobile browser. No Java installation, local server, or tunnel is required for visitors. The application is hosted remotely and does not depend on a developer's computer being switched on.
 
