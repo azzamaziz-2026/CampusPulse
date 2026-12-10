@@ -223,5 +223,6 @@
     show(requestedRoute === "/welcome" ? "create" : "signin");
     CampusPulseApi.me().then(openWorkspace).catch(() => {
         // Guest sessions start on the selected account form.
+        setLanguage(language);
     });
 })();

@@ -120,8 +120,8 @@ const CampusPulseApi = (() => {
         post("/api/auth/register", { ...appearance, name, email, password, role });
     async function logout() {
         await CampusPulseTheme.whenSaved();
+        CampusPulseTheme.retainEntry();
         const result = await post("/api/auth/logout", {});
-        CampusPulseTheme.clearEntry();
         return result;
     }
     const me     = ()             => get("/api/auth/me");

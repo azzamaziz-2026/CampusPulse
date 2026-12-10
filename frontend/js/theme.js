@@ -49,6 +49,13 @@ const CampusPulseTheme = (() => {
         catch { /* The in-memory entry choices have already been discarded. */ }
     }
 
+    /** Keeps the last applied appearance so the login page reflects it after logout. */
+    function retainEntry() {
+        entry = { theme: current, language: root.lang === "ms" ? "ms" : "en" };
+        try { sessionStorage.setItem(guestKey, JSON.stringify(entry)); }
+        catch { /* The next document then starts from its own defaults. */ }
+    }
+
     function save(theme, write) {
         pending++;
         apply(normalize(theme));
@@ -87,5 +94,5 @@ const CampusPulseTheme = (() => {
     return { get current() { return current; },
         entryAppearance: () => ({ ...entry }), chooseEntry, clearEntry,
         createBackdrop, opposite: () => current === "dark" ? "light" : "dark",
-        whenSaved: () => queue, restore, save };
+        whenSaved: () => queue, restore, save, retainEntry };
 })();
