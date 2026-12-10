@@ -1,19 +1,19 @@
-﻿# CampusPulse Frontend Rebuild â€” Handoff
+# CampusPulse Frontend Rebuild — Handoff
 
-Updated: 10 Dec 2026 (afternoon session: login/app theme + language sync fix).
+Updated: 10 Dec 2026 (afternoon: fixed login/app theme and language sync after logout).
 
 ## Current implementation status
 
 The frontend rebuild is complete and fully verified. All reference screens are
 implemented, wired to the Java backend, and pass automated browser verification
-in light and dark mode at 1440Ã—900 (Quick Setup also at 390Ã—844).
+in light and dark mode at 1440×900 (Quick Setup also at 390×844).
 
 ## Outstanding routes
 
 **None.** The previously reported 14 outstanding routes were finished before
 this handoff; this session verified them and cleared the remaining failures.
 See `docs/TEST_PLAN.md` "Frontend rebuild reference and verification checklist"
-for the full 77-row routeâ†’reference inventory.
+for the full 77-row route→reference inventory.
 
 ## Unverified screens
 
@@ -21,23 +21,23 @@ None blocking. Remaining known limitations:
 
 - ILMU live AI is exercised only by the older live-connection checks
   (Phase 5B HTTP 200); all current automated runs use `FakeAIAssistant`
-  (simulated outage â†’ keyword fallback) so no credits are spent.
+  (simulated outage → keyword fallback) so no credits are spent.
 - Screenshot pixel-diffs above ~2% of pixels are all attributable to dynamic
   live data (event cards, EVA chat log, counts) versus static reference mocks;
   no layout/size/spacing mismatch was found on any of the 77 pairs.
 
 ## Files modified this session
 
-- `out/audit-current-pairs-robust.py` â€” patched reference-pair audit:
+- `out/audit-current-pairs-robust.py` — patched reference-pair audit:
   guest-context handling for `/#/welcome` (authenticated sessions correctly
   redirect to their workspace, so the audit now uses a guest context with the
   entry-appearance theme override), visible-`main` assertion for multi-step
   onboarding, robust error formatting, hash-route role mapping.
-- `out/verify-outstanding-workspace-flows.py` â€” fixed the AI extract assertion:
+- `out/verify-outstanding-workspace-flows.py` — fixed the AI extract assertion:
   the verification server runs FakeAIAssistant failMode, so keyword fallback
   fills venue/time but intentionally leaves the title empty ("we never guess");
   the test now fills the title manually as an admin would.
-- `docs/TEST_PLAN.md` â€” appended "Frontend rebuild regression (10 Dec 2026)"
+- `docs/TEST_PLAN.md` — appended "Frontend rebuild regression (10 Dec 2026)"
   with the full rerun results.
 - No application frontend/backend source was changed; the failures found were
   test-script artifacts, not app bugs.
@@ -53,7 +53,7 @@ and verification checklist"). Screenshots: `out/rebuild-current-pairs/`
 - Reference-pair audit: **77/77 captures, 0 issues**
   (`python out/audit-current-pairs-robust.py`, port 18885).
 - Outstanding workspace flows: Admin Profile/All Events, Club EVA, Calendar,
-  Editor, My Events, Registrations â€” passed both themes, incl. .ics/.csv
+  Editor, My Events, Registrations — passed both themes, incl. .ics/.csv
   downloads (`out/verify-outstanding-workspace-flows.py`).
 - Entry appearance persistence: all roles passed
   (`out/verify-entry-appearance.py`).
