@@ -93,8 +93,7 @@ Onboarding stays the existing V4 Quick Setup page (no V3 reference supplied).
 
 ## 7. Files removed
 
-None. (`student-v2*.js/css` remain for reference but are no longer loaded by
-the student pages; the onboarding pages still use their own sheets.)
+The retired V2 frontend files were removed during submission cleanup. The design references and this report document that implementation.
 
 ## 8. Existing functionality reused (unchanged)
 

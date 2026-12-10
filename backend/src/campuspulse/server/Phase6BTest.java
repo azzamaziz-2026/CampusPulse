@@ -5,14 +5,11 @@ import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
-import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.LocalDate;
-import java.time.format.DateTimeFormatter;
 
 import campuspulse.ai.FakeAIAssistant;
-import campuspulse.exception.InvalidFileFormatException;
 
 /**
  * Phase 6B integration tests: the student web interface API.

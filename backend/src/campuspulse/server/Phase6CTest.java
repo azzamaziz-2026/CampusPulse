@@ -778,19 +778,6 @@ public class Phase6CTest {
 
     // ---- misc ----
 
-    private static String extractId(String responseBody) {
-        if (responseBody == null) {
-            return null;
-        }
-        int idx = responseBody.indexOf("\"id\":\"");
-        if (idx < 0) {
-            return null;
-        }
-        int start = idx + 6;
-        int end = responseBody.indexOf('"', start);
-        return responseBody.substring(start, end);
-    }
-
     private static int countOccurrences(String text, String needle) {
         int count = 0;
         int idx = 0;

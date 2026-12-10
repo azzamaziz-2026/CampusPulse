@@ -147,7 +147,7 @@ Extra Phase 2 checks (not in original plan, run in the same smoke test): event v
 | ID | Steps | Expected | Result |
 |---|---|---|---|
 | T-6A-1 | Start web server, GET /api/health | 200, `success:true` | **PASS (3 Dec 2026, automated)** |
-| T-6A-2/3 | GET / and /css/global.css | text/html and text/css served | **PASS (automated)** |
+| T-6A-2/3 | GET / and /css/fixture.css | text/html and text/css served | **PASS (automated)** |
 | T-6A-4/5 | Missing asset; PUT to static path | 404 / 405 JSON errors | **PASS (automated)** |
 | T-6A-6–12 | `../config.txt`, `%2e%2e`, `/config.txt`, `/data/users.txt`, `evil.exe`, raw socket traversal | All blocked (404/405), key content never leaked | **PASS (automated)** |
 | T-6A-13–17 | JSON escape, parse round-trip, 10 malformed inputs, empty object, duplicate keys | correct | **PASS (automated)** |
@@ -617,6 +617,6 @@ Restored the full verification toolchain (Playwright + Edge) and re-ran the whol
 
 - Student and Club Admin were exercised against a local OpenAI-compatible provider through the production Java HTTP client, including a 503 outage and automatic recovery. Both roles submitted all 26 offline questions, rejected direct API custom requests, verified event-card links and cleared server chat with New Chat. Malay responses and saved appearance survived reload.
 - The separate ILMU connection smoke test returned HTTP 200. The interactive outage tests used the local provider so they could trigger and recover from a controlled failure.
-- Final paired screenshots and layout measurements are under `out/eva-final-visual`. All seven connected chips passed for both accounts. Mobile checks covered the connected screen at 390 ? 844 and opening and dismissing the offline menu. Reference sample messages were cleared for the initial-layout comparison.
+- The final browser audit included paired screenshots and layout measurements. All seven connected chips passed for both accounts. Mobile checks covered the connected screen at 390 ? 844 and opening and dismissing the offline menu. Reference sample messages were cleared for the initial-layout comparison.
 - The standalone reference paints an opaque surface over its dark mist. The live screen keeps the reference's mist visible when Ambient Gradient is selected. Navigation and account data come from the shared role headers.
 - Java 25 compilation passed. All 456 regression checks passed across the 12 offline/simulated suites.

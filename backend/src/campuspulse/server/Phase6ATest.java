@@ -53,9 +53,9 @@ public class Phase6ATest {
             "apiKey=sk-TESTKEYPLACEHOLDER1234567890\r\nmodel=test\r\n");
         Files.writeString(frontendDir.resolve("index.html"),
                 "<!DOCTYPE html><html><head><title>CP</title>"
-                + "<link rel=\"stylesheet\" href=\"/css/global.css\"></head>"
+                + "<link rel=\"stylesheet\" href=\"/css/fixture.css\"></head>"
                 + "<body><h1>CampusPulse test page</h1></body></html>");
-        Files.writeString(cssDir.resolve("global.css"), "body{color:#333}\n");
+        Files.writeString(cssDir.resolve("fixture.css"), "body{color:#333}\n");
         // a file type that is never allowed
         Files.writeString(frontendDir.resolve("evil.exe"), "MZfake");
 
@@ -81,7 +81,7 @@ public class Phase6ATest {
             test("static index.html served with text/html",
                     staticFileOk(base + "/", "text/html", "CampusPulse test page"));
             test("static css served with text/css",
-                    staticFileOk(base + "/css/global.css", "text/css", "body"));
+                    staticFileOk(base + "/css/fixture.css", "text/css", "body"));
             test("unknown asset returns 404 JSON",
                     notFoundJson(base + "/css/missing.css"));
             test("non-GET static request returns 405",

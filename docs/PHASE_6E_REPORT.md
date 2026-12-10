@@ -78,7 +78,7 @@ needed; every error reaches the frontend as a coded JSON envelope.
 ## D. Frontend changes
 
 - Routes: `/admin/*.html` static pages; login flow sends SYSTEM_ADMIN users
-  to `/admin/dashboard.html` ([app.js](frontend/js/app.js) `openAdminPage`).
+  to `/admin/dashboard.html` (the former `app.js` router).
 - Shared shell: [admin.js](frontend/js/admin.js) renders sidebar/topbar/
   notifications/profile from the session; route guard; theme; i18n; toasts;
   modal/confirm/reason dialogs; XSS-safe textContent rendering.

@@ -27,10 +27,6 @@
         return ev.club === "INDEPENDENT" || (ev.submitterId && ev.submitterId !== "-");
     }
 
-    function creatorRole(ev) {
-        return isStudentEvent(ev) ? "STUDENT" : "CLUB_ADMIN";
-    }
-
     function statusBadge(status) {
         const map = {
             PENDING: "badge-pending", APPROVED: "badge-approved", REJECTED: "badge-rejected",

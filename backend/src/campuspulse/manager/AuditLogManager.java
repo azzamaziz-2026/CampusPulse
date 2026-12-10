@@ -8,7 +8,6 @@ import java.nio.file.StandardCopyOption;
 import java.time.LocalDateTime;
 import java.util.Arrays;
 
-import campuspulse.exception.StorageFullException;
 import campuspulse.model.AuditLog;
 import campuspulse.model.User;
 

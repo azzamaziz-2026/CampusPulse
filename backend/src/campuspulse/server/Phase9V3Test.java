@@ -8,8 +8,6 @@ import java.net.http.HttpResponse;
 import java.nio.file.Files;
 import java.nio.file.Path;
 
-import campuspulse.storage.FileManager;
-import campuspulse.manager.UserManager;
 
 /**
  * Phase 9 (Student V3) integration tests: the new per-account
