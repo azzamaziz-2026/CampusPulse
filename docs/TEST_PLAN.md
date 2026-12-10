@@ -382,6 +382,8 @@ EVA weekly cards (9 Dec 2026): Phase6BTest passed 55/55, including the exact req
 
 **Student Onboarding v2 verification (5 Dec 2026)**
 
+- Dropdown alignment regression (10 Dec 2026) — PASS in headless Edge with mocked student account responses at 1479 × 793, 390 × 520 and 1024 × 450. Both menus aligned with their fields and fit the viewport after stage transitions on the normal and validation forms. Escape closed both menus.
+
 - Edge at 1440 × 1024 rendered and visually compared all five reference states. Edge at 390 × 844 rendered all five without horizontal overflow and passed keyboard validation and dark-mode checks.
 - Browser tests passed student registration followed by separate sign-in, legacy eligibility, matric suggestion and manual entry, error recovery, Back navigation, interest selection, completion with no interests, both skip paths, interrupted login, Home recommendations, and My Profile editing.
 - The API restricted onboarding to the active student and rejected missing XHR headers. Fresh Java server load preserved completed and skipped statuses, saved answers, profile edits, and empty interests. Interrupted accounts remained eligible.

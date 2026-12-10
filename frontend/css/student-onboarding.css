@@ -5,7 +5,7 @@ body { min-height: 100dvh; }
 .cp-scroll::-webkit-scrollbar-track { background: transparent; }
 .cp-scroll::-webkit-scrollbar-thumb { background: #dce2ee; border-radius: 9999px; }
 .cp-scroll::-webkit-scrollbar-thumb:hover { background: #8a96b0; }
-[data-picker-popup] { position: fixed; right: auto; bottom: auto; overflow-y: auto; }
+[data-picker-popup] { position: absolute; right: auto; bottom: auto; overflow-y: auto; }
 [data-options-list] { overscroll-behavior: contain; }
 [data-options-list] > li { flex-shrink: 0; }
 [role="option"][data-highlighted] {

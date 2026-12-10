@@ -91,17 +91,21 @@ const QuickSetupDropdowns = (() => {
             const below = Math.max(0, bottom - rect.bottom - gap - margin);
             const above = Math.max(0, rect.top - top - gap - margin);
 
-            panel.style.left = left + "px";
-            panel.style.width = width + "px";
+            // The popup is positioned within the combobox, which scales during stage transitions.
+            const anchor = root.getBoundingClientRect();
+            const scale = anchor.width / root.offsetWidth;
+            panel.style.left = (left - anchor.left) / scale + "px";
+            panel.style.width = width / scale + "px";
             panel.style.maxHeight = "";
             list.style.maxHeight = maximumListHeight + "px";
             const height = panel.getBoundingClientRect().height;
             const chrome = height - list.getBoundingClientRect().height;
             const placeAbove = height > below && above > below;
             const available = placeAbove ? above : below;
-            list.style.maxHeight = Math.max(0, Math.min(maximumListHeight, available - chrome)) + "px";
-            panel.style.maxHeight = available + "px";
-            panel.style.top = (placeAbove ? rect.top - gap - panel.getBoundingClientRect().height : rect.bottom + gap) + "px";
+            list.style.maxHeight = Math.max(0, Math.min(maximumListHeight, (available - chrome) / scale)) + "px";
+            panel.style.maxHeight = available / scale + "px";
+            const popupTop = placeAbove ? rect.top - gap - panel.getBoundingClientRect().height : rect.bottom + gap;
+            panel.style.top = (popupTop - anchor.top) / scale + "px";
         }
 
         function close() {
