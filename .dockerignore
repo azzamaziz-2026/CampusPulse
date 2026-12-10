@@ -1,0 +1,11 @@
+*
+!backend/
+!backend/src/
+!backend/src/**
+!frontend/
+!frontend/**
+!data/
+!data/*.txt
+!scripts/
+!scripts/start-cloud.sh
+!Dockerfile

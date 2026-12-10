@@ -130,7 +130,7 @@ public class CampusPulseServer {
 
         // ---- 2. start the HTTP server ----
         try {
-            server = HttpServer.create(new InetSocketAddress("127.0.0.1", port), 0);
+            server = HttpServer.create(new InetSocketAddress(System.getenv().getOrDefault("HOST", "127.0.0.1"), port), 0);
         } catch (IOException e) {
             throw new IOException("Could not start on port " + port
                     + " (is another CampusPulse server already running?): "
@@ -166,7 +166,7 @@ public class CampusPulseServer {
             }
         });
         server.start();
-        System.out.println("CampusPulse web server running at http://127.0.0.1:"
+        System.out.println("CampusPulse web server running at http://" + System.getenv().getOrDefault("HOST", "127.0.0.1") + ":"
                 + port);
     }
 
