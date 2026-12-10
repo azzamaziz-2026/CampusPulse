@@ -1,4 +1,4 @@
-﻿# TEST_PLAN.md â€” Test Cases for All Features and Exceptions
+# TEST_PLAN.md â€” Test Cases for All Features and Exceptions
 
 How to run: during Phases 2â€“5 use the temporary console driver in `main()` to call
 backend methods directly. From Phase 6, repeat the same cases through the GUI.
